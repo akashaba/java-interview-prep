@@ -1,0 +1,1374 @@
+[
+  {
+    "id": "search-a2-d-matrix",
+    "title": "Search a 2D Matrix",
+    "topics": [
+      "Matrix",
+      "Binary Search"
+    ],
+    "statement": "In an `m x n` matrix each row is sorted, and the first value of each row is greater than the last value of the previous row. Return `true` if `target` is in the matrix, in O(log(m * n)) time.\n\nImplement `boolean searchMatrix(int[][] matrix, int target)`.",
+    "examples": [
+      {
+        "input": "matrix = [[1,3,5,7],[10,11,16,20],[23,30,34,60]], target = 3",
+        "output": "true"
+      },
+      {
+        "input": "same matrix, target = 13",
+        "output": "false"
+      }
+    ],
+    "constraints": [
+      "1 <= m, n <= 100"
+    ],
+    "hints": [
+      "Read row by row, the matrix is one sorted array.",
+      "Index k maps to matrix[k / n][k % n]."
+    ],
+    "approach": "## Two binary searches (the reference)\n1. Binary search over rows for the one whose `[first, last]` range contains `target`.\n2. Binary search inside that row.\n\n## One binary search\nTreat the matrix as a sorted array of length `m * n`: element `k` is `matrix[k / n][k % n]`. A standard binary search over `0..m*n-1` finds the target in O(log(m * n)).",
+    "complexity": {
+      "time": "O(log m + log n)",
+      "space": "O(1)"
+    },
+    "videoQuery": "search a 2d matrix binary search leetcode java nikhil lohia",
+    "viz": {
+      "input": "matrix = [[1,3,5,7],[10,11,16,20],[23,30,34,60]], target = 16",
+      "panels": {
+        "m": {
+          "kind": "grid",
+          "values": [
+            [
+              1,
+              3,
+              5,
+              7
+            ],
+            [
+              10,
+              11,
+              16,
+              20
+            ],
+            [
+              23,
+              30,
+              34,
+              60
+            ]
+          ]
+        }
+      },
+      "frames": [
+        {
+          "msg": "Row search: middle row 1 covers [10, 20], which contains 16.",
+          "set": {
+            "m": {
+              "marks": {
+                "1,0": "active",
+                "1,3": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Search inside row 1: mid = 11 < 16, go right.",
+          "set": {
+            "m": {
+              "marks": {
+                "1,1": "muted",
+                "1,0": "muted"
+              }
+            }
+          }
+        },
+        {
+          "msg": "mid = 16: found. true.",
+          "set": {
+            "m": {
+              "marks": {
+                "1,0": "muted",
+                "1,1": "muted",
+                "1,2": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "search-a2-d-matrix-ii",
+    "title": "Search a 2D Matrix II",
+    "topics": [
+      "Matrix",
+      "Two Pointers",
+      "Binary Search"
+    ],
+    "statement": "In an `m x n` matrix every row is sorted left to right and every column is sorted top to bottom (but rows do not continue from each other). Return `true` if `target` is in the matrix.\n\nImplement `boolean searchMatrix(int[][] matrix, int target)`.",
+    "examples": [
+      {
+        "input": "matrix = [[1,4,7,11,15],[2,5,8,12,19],[3,6,9,16,22],[10,13,14,17,24],[18,21,23,26,30]], target = 5",
+        "output": "true"
+      },
+      {
+        "input": "same matrix, target = 20",
+        "output": "false"
+      }
+    ],
+    "constraints": [
+      "1 <= m, n <= 300"
+    ],
+    "hints": [
+      "Start at a corner where one direction increases and the other decreases.",
+      "From the bottom-left: go right if the target is larger, up if smaller."
+    ],
+    "approach": "## Staircase search from a corner\nStart at the **bottom-left** corner. From there, moving right increases values and moving up decreases them, so every comparison eliminates a whole row or column:\n- `target > value`: everything above in this column is even smaller, so move **right**.\n- `target < value`: everything to the right in this row is even larger, so move **up**.\n- equal: found.\n\nStop when you leave the matrix. At most `m + n` steps.\n\nMake sure the column bound is `col < width`; letting `col` reach the width reads past the end of the row.",
+    "complexity": {
+      "time": "O(m + n)",
+      "space": "O(1)"
+    },
+    "videoQuery": "search a 2d matrix II staircase leetcode java",
+    "tests": "package leetcode.medium;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass SearchA2DMatrixIITest {\n\n  private final SearchA2DMatrixII search = new SearchA2DMatrixII();\n\n  private final int[][] matrix = {\n      {1, 4, 7, 11, 15},\n      {2, 5, 8, 12, 19},\n      {3, 6, 9, 16, 22},\n      {10, 13, 14, 17, 24},\n      {18, 21, 23, 26, 30}\n  };\n\n  @Test\n  void testFound() {\n    assertTrue(search.searchMatrix(matrix, 5));\n    assertTrue(search.searchMatrix(matrix, 30));\n    assertTrue(search.searchMatrix(matrix, 18));\n  }\n\n  @Test\n  void testNotFound() {\n    assertFalse(search.searchMatrix(matrix, 20));\n    assertFalse(search.searchMatrix(matrix, 0));\n  }\n\n  @Test\n  void testSingleRow() {\n    assertTrue(search.searchMatrix(new int[][]{{-1, 3}}, 3));\n    assertFalse(search.searchMatrix(new int[][]{{-1, 3}}, 4));\n  }\n}\n",
+    "viz": {
+      "input": "5 x 5 matrix, target = 13",
+      "panels": {
+        "m": {
+          "kind": "grid",
+          "values": [
+            [
+              1,
+              4,
+              7,
+              11,
+              15
+            ],
+            [
+              2,
+              5,
+              8,
+              12,
+              19
+            ],
+            [
+              3,
+              6,
+              9,
+              16,
+              22
+            ],
+            [
+              10,
+              13,
+              14,
+              17,
+              24
+            ],
+            [
+              18,
+              21,
+              23,
+              26,
+              30
+            ]
+          ]
+        }
+      },
+      "frames": [
+        {
+          "msg": "Start bottom-left at 18. 13 < 18: move up.",
+          "set": {
+            "m": {
+              "marks": {
+                "4,0": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "10: 13 > 10, move right.",
+          "set": {
+            "m": {
+              "marks": {
+                "4,0": "muted",
+                "3,0": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "13 == 13: found. true.",
+          "set": {
+            "m": {
+              "marks": {
+                "4,0": "muted",
+                "3,0": "muted",
+                "3,1": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "search-in-rotated-sorted-array",
+    "title": "Search in Rotated Sorted Array",
+    "topics": [
+      "Arrays",
+      "Binary Search"
+    ],
+    "statement": "An ascending array of **distinct** integers was rotated at some unknown pivot (e.g. `[0,1,2,4,5,6,7]` -> `[4,5,6,7,0,1,2]`). Return the index of `target`, or `-1` if it is not present, in O(log n).\n\nImplement `int search(int[] nums, int target)` and `int alternateSearch(int[] nums, int target)`.",
+    "examples": [
+      {
+        "input": "nums = [4, 5, 6, 7, 0, 1, 2], target = 0",
+        "output": "4"
+      },
+      {
+        "input": "nums = [4, 5, 6, 7, 0, 1, 2], target = 3",
+        "output": "-1"
+      }
+    ],
+    "constraints": [
+      "1 <= n <= 5000",
+      "Values are distinct"
+    ],
+    "hints": [
+      "At any mid, at least one half (left or right) is sorted.",
+      "Check whether the target lies inside the sorted half's range."
+    ],
+    "approach": "## One-pass modified binary search (alternateSearch)\nAt each step at least one side of `mid` is sorted:\n- If `nums[left] <= nums[mid]`, the left half is sorted. If `nums[left] <= target < nums[mid]`, search left; otherwise search right.\n- Else the right half is sorted. If `nums[mid] < target <= nums[right]`, search right; otherwise search left.\n\n## Two-phase (search)\n1. Find the rotation point (the index of the maximum) with binary search.\n2. Decide which sorted part could contain the target (compare with `nums[0]`) and run a normal binary search there.",
+    "complexity": {
+      "time": "O(log n)",
+      "space": "O(1)"
+    },
+    "videoQuery": "search in rotated sorted array leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [4, 5, 6, 7, 0, 1, 2], target = 0",
+      "panels": {
+        "nums": {
+          "kind": "array",
+          "values": [
+            4,
+            5,
+            6,
+            7,
+            0,
+            1,
+            2
+          ],
+          "pointers": {
+            "left": 0,
+            "right": 6
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "mid = 3 (7). Left half [4..7] is sorted, but 0 is not in [4, 7]: search right.",
+          "set": {
+            "nums": {
+              "pointers": {
+                "left": 0,
+                "mid": 3,
+                "right": 6
+              },
+              "window": [
+                0,
+                3
+              ],
+              "marks": {
+                "3": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "left = 4. mid = 5 (1). Left half [0..1] is sorted and 0 is in [0, 1): search left.",
+          "set": {
+            "nums": {
+              "pointers": {
+                "left": 4,
+                "mid": 5,
+                "right": 6
+              },
+              "window": [
+                4,
+                5
+              ],
+              "marks": {
+                "0": "muted",
+                "1": "muted",
+                "2": "muted",
+                "3": "muted",
+                "5": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "mid = 4 (0): found at index 4.",
+          "set": {
+            "nums": {
+              "pointers": {
+                "mid": 4
+              },
+              "window": null,
+              "marks": {
+                "0": "muted",
+                "1": "muted",
+                "2": "muted",
+                "3": "muted",
+                "4": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "search-insert-position",
+    "title": "Search Insert Position",
+    "topics": [
+      "Arrays",
+      "Binary Search"
+    ],
+    "statement": "Given a sorted array of distinct integers and a `target`, return the index of `target` if found; otherwise return the index where it would be inserted to keep the array sorted.\n\nImplement `int searchInsert(int[] nums, int target)` in O(log n).",
+    "examples": [
+      {
+        "input": "nums = [1, 3, 5, 6], target = 5",
+        "output": "2"
+      },
+      {
+        "input": "nums = [1, 3, 5, 6], target = 2",
+        "output": "1"
+      },
+      {
+        "input": "nums = [1, 3, 5, 6], target = 7",
+        "output": "4"
+      }
+    ],
+    "constraints": [
+      "1 <= n <= 10^4"
+    ],
+    "hints": [
+      "Run a normal binary search.",
+      "When it fails, low points exactly where the target belongs."
+    ],
+    "approach": "## Binary search, return low\nRun a standard binary search. If found, return `mid`. If not, the loop ends with `low > high`, and `low` is the first index whose value is greater than `target`, which is exactly the insertion point.\n\nWhy: the loop keeps the invariant \"everything before `low` is smaller than the target, everything after `high` is larger\".",
+    "complexity": {
+      "time": "O(log n)",
+      "space": "O(1)"
+    },
+    "videoQuery": "search insert position binary search leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [1, 3, 5, 6], target = 2",
+      "panels": {
+        "nums": {
+          "kind": "array",
+          "values": [
+            1,
+            3,
+            5,
+            6
+          ],
+          "pointers": {
+            "low": 0,
+            "high": 3
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "mid = 1 (3) > 2: high = 0.",
+          "set": {
+            "nums": {
+              "pointers": {
+                "low": 0,
+                "mid": 1,
+                "high": 3
+              },
+              "marks": {
+                "1": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "mid = 0 (1) < 2: low = 1.",
+          "set": {
+            "nums": {
+              "pointers": {
+                "low": 0,
+                "mid": 0,
+                "high": 0
+              },
+              "marks": {
+                "0": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "low (1) > high (0): not found. Insert at low = 1, between 1 and 3.",
+          "set": {
+            "nums": {
+              "pointers": {
+                "low": 1,
+                "high": 0
+              },
+              "marks": {
+                "0": "muted",
+                "1": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "serialize-and-deserialize-a-binary-tree",
+    "title": "Serialize and Deserialize Binary Tree",
+    "topics": [
+      "Trees",
+      "DFS",
+      "Design",
+      "Strings"
+    ],
+    "statement": "Design a way to turn a binary tree into a string (`serialize`) and to rebuild the exact same tree from that string (`deserialize`). Values may repeat.\n\nImplement `String serialize(TreeNode root)` and `TreeNode deserialize(String data)`.",
+    "examples": [
+      {
+        "input": "root = [1, 2, 3, null, null, 4, 5]",
+        "output": "deserialize(serialize(root)) has the same structure and values"
+      }
+    ],
+    "constraints": [
+      "0 <= nodes <= 10^4"
+    ],
+    "hints": [
+      "A preorder traversal that also writes a marker for null children is enough to rebuild the tree.",
+      "Read the tokens back with the same recursive order."
+    ],
+    "approach": "## Preorder with null markers (standard)\nSerialize with preorder, writing `#` for every null child: `1,2,#,#,3,4,#,#,5,#,#`.\n\nTo deserialize, read tokens in the same order:\n```\nbuild():\n  t = next token\n  if t == '#': return null\n  node = new TreeNode(t)\n  node.left = build()\n  node.right = build()\n  return node\n```\nThe null markers fix the shape uniquely. Both directions are O(n).\n\n## The reference's approach\nIt stores an inorder and a preorder listing, tagging every value with the node's `hashCode` to tell duplicates apart, then rebuilds recursively like \"Construct from Preorder and Inorder\". It works, but the string is twice as long and rebuilding with repeated string splitting is O(n^2).",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "videoQuery": "serialize and deserialize binary tree leetcode java nikhil lohia",
+    "viz": {
+      "input": "root = [1, 2, 3, null, null, 4, 5]",
+      "panels": {
+        "tree": {
+          "kind": "tree",
+          "values": [
+            1,
+            2,
+            3,
+            null,
+            null,
+            4,
+            5
+          ]
+        },
+        "tokens": {
+          "kind": "array",
+          "label": "serialized tokens",
+          "values": [],
+          "showIndex": false
+        }
+      },
+      "frames": [
+        {
+          "msg": "Preorder: write 1, then its left subtree 2 with two null children.",
+          "set": {
+            "tree": {
+              "marks": {
+                "0": "active",
+                "1": "active"
+              }
+            },
+            "tokens": {
+              "values": [
+                "1",
+                "2",
+                "#",
+                "#"
+              ]
+            }
+          }
+        },
+        {
+          "msg": "Right subtree: 3, then 4 (two nulls), then 5 (two nulls).",
+          "set": {
+            "tree": {
+              "marks": {
+                "0": "done",
+                "1": "done",
+                "2": "active",
+                "5": "active",
+                "6": "active"
+              }
+            },
+            "tokens": {
+              "values": [
+                "1",
+                "2",
+                "#",
+                "#",
+                "3",
+                "4",
+                "#",
+                "#",
+                "5",
+                "#",
+                "#"
+              ]
+            }
+          }
+        },
+        {
+          "msg": "Deserialize: read tokens in the same order. '1' -> root, '2' -> left child, '#', '#' close it, and so on.",
+          "set": {
+            "tree": {
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "good",
+                "5": "good",
+                "6": "good"
+              }
+            },
+            "tokens": {
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "4": "good",
+                "5": "good",
+                "8": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "set-matrix-zeroes",
+    "title": "Set Matrix Zeroes",
+    "topics": [
+      "Matrix",
+      "Arrays"
+    ],
+    "statement": "If an element of an `m x n` matrix is 0, set its entire row and column to 0. Do it **in place**.\n\nImplement `void setZeroes(int[][] matrix)` with O(1) extra space.",
+    "examples": [
+      {
+        "input": "matrix = [[1,1,1],[1,0,1],[1,1,1]]",
+        "output": "[[1,0,1],[0,0,0],[1,0,1]]"
+      },
+      {
+        "input": "matrix = [[0,1,2,0],[3,4,5,2],[1,3,1,5]]",
+        "output": "[[0,0,0,0],[0,4,5,0],[0,3,1,0]]"
+      }
+    ],
+    "constraints": [
+      "1 <= m, n <= 200"
+    ],
+    "hints": [
+      "Zeroing immediately would wipe out information you still need.",
+      "Use the first row and first column as the marker arrays."
+    ],
+    "approach": "## Markers inside the matrix\nWith O(m + n) space you would keep `zeroRow[]` and `zeroCol[]`. To use O(1), store those markers in the **first row and first column**:\n1. Remember separately whether row 0 / column 0 themselves contain a zero.\n2. For every zero at `(i, j)`, set `matrix[i][0] = 0` and `matrix[0][j] = 0`.\n3. For every cell outside row 0 and column 0, set it to 0 if its row marker or column marker is 0.\n4. Finally zero row 0 and/or column 0 if step 1 said so.\n\nThe first row/column must be processed last, because they hold the markers.",
+    "complexity": {
+      "time": "O(m * n)",
+      "space": "O(1)"
+    },
+    "videoQuery": "set matrix zeroes in place leetcode java nikhil lohia",
+    "viz": {
+      "input": "matrix = [[1,1,1],[1,0,1],[1,1,1]]",
+      "panels": {
+        "m": {
+          "kind": "grid",
+          "values": [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        }
+      },
+      "frames": [
+        {
+          "msg": "Zero at (1,1). Mark its row in column 0 and its column in row 0.",
+          "set": {
+            "m": {
+              "values": [
+                [
+                  1,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "marks": {
+                "0,1": "active",
+                "1,0": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Inner cells: (1,2) has row marker 0, (2,1) has column marker 0. Zero them.",
+          "set": {
+            "m": {
+              "values": [
+                [
+                  1,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "marks": {
+                "0,1": "active",
+                "1,0": "active",
+                "1,2": "bad",
+                "2,1": "bad"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Row 0 and column 0 had no original zeros, so they stay. Done.",
+          "set": {
+            "m": {
+              "marks": {
+                "0,1": "bad",
+                "1,0": "bad",
+                "1,1": "bad",
+                "1,2": "bad",
+                "2,1": "bad"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "sher-lock-and-cost",
+    "title": "Sherlock and Cost",
+    "difficulty": "Medium",
+    "topics": [
+      "Dynamic Programming"
+    ],
+    "statement": "Given an array `B`, choose an array `A` with `1 <= A[i] <= B[i]` to **maximise** `sum |A[i] - A[i-1]|` over all neighbouring pairs. Return that maximum.\n\nImplement `int sherlockAndCostProblem(List<Integer> list)`.",
+    "examples": [
+      {
+        "input": "B = [10, 1, 10, 1, 10]",
+        "output": "36",
+        "explanation": "A = [10, 1, 10, 1, 10]: 9 * 4 = 36."
+      },
+      {
+        "input": "B = [1, 2, 3]",
+        "output": "2",
+        "explanation": "A = [1, 2, 1] or [1, 1, 3]."
+      }
+    ],
+    "constraints": [
+      "1 <= n <= 10^5",
+      "1 <= B[i] <= 100"
+    ],
+    "hints": [
+      "In an optimal A, every A[i] is either 1 or B[i] (an extreme).",
+      "Track two states per index: A[i] = 1 or A[i] = B[i]."
+    ],
+    "approach": "## Only extremes matter\nThe difference with a neighbour is largest when `A[i]` is at an end of its range, so each `A[i]` is either `1` or `B[i]`.\n\n## Two-state DP\n- `low[i]` = best sum up to `i` with `A[i] = 1`\n- `high[i]` = best sum up to `i` with `A[i] = B[i]`\n\n```\nlow[i]  = max(low[i-1] + 0,            high[i-1] + B[i-1] - 1)\nhigh[i] = max(low[i-1] + B[i] - 1,     high[i-1] + |B[i] - B[i-1]|)\n```\nThe reference keeps similar states. The answer is `max(low[n-1], high[n-1])`.",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n), or O(1)"
+    },
+    "videoQuery": "sherlock and cost hackerrank dynamic programming java",
+    "viz": {
+      "input": "B = [10, 1, 10, 1, 10]",
+      "panels": {
+        "B": {
+          "kind": "array",
+          "values": [
+            10,
+            1,
+            10,
+            1,
+            10
+          ]
+        },
+        "low": {
+          "kind": "array",
+          "label": "best if A[i] = 1",
+          "values": [
+            0,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        "high": {
+          "kind": "array",
+          "label": "best if A[i] = B[i]",
+          "values": [
+            0,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      },
+      "frames": [
+        {
+          "msg": "Index 0: no pairs yet, both states are 0.",
+          "set": {}
+        },
+        {
+          "msg": "Index 1 (B = 1, so 1 is both choices): coming from A[0] = 10 gives 9.",
+          "set": {
+            "low": {
+              "values": [
+                0,
+                9,
+                null,
+                null,
+                null
+              ]
+            },
+            "high": {
+              "values": [
+                0,
+                9,
+                null,
+                null,
+                null
+              ]
+            }
+          }
+        },
+        {
+          "msg": "Index 2: A[2] = 10 after A[1] = 1 gives 9 + 9 = 18.",
+          "set": {
+            "low": {
+              "values": [
+                0,
+                9,
+                9,
+                null,
+                null
+              ]
+            },
+            "high": {
+              "values": [
+                0,
+                9,
+                18,
+                null,
+                null
+              ],
+              "marks": {
+                "2": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Index 3: back to 1: 18 + 9 = 27. Index 4: up to 10: 27 + 9 = 36.",
+          "set": {
+            "low": {
+              "values": [
+                0,
+                9,
+                9,
+                27,
+                27
+              ]
+            },
+            "high": {
+              "values": [
+                0,
+                9,
+                18,
+                27,
+                36
+              ],
+              "marks": {
+                "4": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "sherlock-and-the-valid-string",
+    "title": "Sherlock and the Valid String",
+    "difficulty": "Medium",
+    "topics": [
+      "Strings",
+      "Hashing",
+      "Counting"
+    ],
+    "statement": "A string is **valid** if all characters appear the same number of times. It is also valid if removing **just one character** (one occurrence) makes all counts equal. Return `\"YES\"` or `\"NO\"`.\n\nImplement `String isValid(String s)`.",
+    "examples": [
+      {
+        "input": "s = \"abcc\"",
+        "output": "\"YES\"",
+        "explanation": "Remove one c."
+      },
+      {
+        "input": "s = \"aabbcd\"",
+        "output": "\"NO\""
+      },
+      {
+        "input": "s = \"abcdefghhgfedecba\"",
+        "output": "\"YES\"",
+        "explanation": "Remove one e."
+      }
+    ],
+    "constraints": [
+      "1 <= s.length <= 10^5"
+    ],
+    "hints": [
+      "Count each character, then look at the sorted list of counts.",
+      "Valid cases: all equal; one character has count 1 and the rest are equal; one character has exactly one more than all the others."
+    ],
+    "approach": "## Look at the counts\nCount each character and sort the counts. Then it is valid if:\n1. all counts are equal, or\n2. the smallest count is 1 (remove that character entirely) and all the others are equal, or\n3. all counts are equal except the largest, which is exactly one more (remove one occurrence of it).\n\nAnything else needs more than one removal.",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1) (26 letters)"
+    },
+    "videoQuery": "sherlock and the valid string hackerrank java",
+    "viz": {
+      "input": "s = \"abcdefghhgfedecba\"",
+      "panels": {
+        "counts": {
+          "kind": "map",
+          "label": "letter -> count",
+          "entries": [
+            [
+              "a",
+              2
+            ],
+            [
+              "b",
+              2
+            ],
+            [
+              "c",
+              2
+            ],
+            [
+              "d",
+              2
+            ],
+            [
+              "e",
+              3
+            ],
+            [
+              "f",
+              2
+            ],
+            [
+              "g",
+              2
+            ],
+            [
+              "h",
+              2
+            ]
+          ]
+        }
+      },
+      "frames": [
+        {
+          "msg": "Every letter appears twice, except 'e' which appears 3 times.",
+          "set": {
+            "counts": {
+              "marks": {
+                "e": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Sorted counts: 2, 2, ..., 2, 3. The largest is exactly one more than all the others.",
+          "set": {
+            "counts": {
+              "marks": {
+                "e": "bad"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Removing one 'e' makes every count 2: \"YES\".",
+          "set": {
+            "counts": {
+              "entries": [
+                [
+                  "a",
+                  2
+                ],
+                [
+                  "b",
+                  2
+                ],
+                [
+                  "c",
+                  2
+                ],
+                [
+                  "d",
+                  2
+                ],
+                [
+                  "e",
+                  2
+                ],
+                [
+                  "f",
+                  2
+                ],
+                [
+                  "g",
+                  2
+                ],
+                [
+                  "h",
+                  2
+                ]
+              ],
+              "marks": {
+                "e": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "shortest-path-in-binary-matrix",
+    "title": "Shortest Path in Binary Matrix",
+    "topics": [
+      "Matrix",
+      "BFS",
+      "Graphs"
+    ],
+    "statement": "In an `n x n` grid of 0s (open) and 1s (blocked), find the length of the shortest path from the top-left to the bottom-right cell, moving in **8 directions** (including diagonals) through open cells. The length counts cells visited. Return -1 if there is no such path.\n\nImplement `int shortestPathBinaryMatrix(int[][] grid)`.",
+    "examples": [
+      {
+        "input": "grid = [[0,1],[1,0]]",
+        "output": "2"
+      },
+      {
+        "input": "grid = [[0,0,0],[1,1,0],[1,1,0]]",
+        "output": "4"
+      },
+      {
+        "input": "grid = [[1,0,0],[1,1,0],[1,1,0]]",
+        "output": "-1"
+      }
+    ],
+    "constraints": [
+      "1 <= n <= 100"
+    ],
+    "hints": [
+      "All moves cost the same, so BFS finds the shortest path.",
+      "Mark cells visited when you enqueue them, not when you dequeue."
+    ],
+    "approach": "## BFS on the grid\nIf the start or the end is blocked, return -1. Otherwise BFS from `(0, 0)` with path length 1. For each cell, try all 8 neighbours that are inside the grid, open, and not visited; enqueue them with length + 1.\n\nThe first time the bottom-right cell is dequeued, its length is the shortest (BFS explores in order of distance).\n\nMarking visited **on enqueue** prevents the same cell from being added many times.",
+    "complexity": {
+      "time": "O(n^2)",
+      "space": "O(n^2)"
+    },
+    "videoQuery": "shortest path in binary matrix bfs leetcode java nikhil lohia",
+    "viz": {
+      "input": "grid = [[0,0,0],[1,1,0],[1,1,0]]",
+      "panels": {
+        "grid": {
+          "kind": "grid",
+          "values": [
+            [
+              1,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null
+            ]
+          ],
+          "label": "path length to each cell (blocked cells stay empty)"
+        }
+      },
+      "frames": [
+        {
+          "msg": "Start at (0,0) with length 1. Cells (1,0), (1,1), (2,0), (2,1) are blocked.",
+          "set": {
+            "grid": {
+              "marks": {
+                "0,0": "active",
+                "1,0": "muted",
+                "1,1": "muted",
+                "2,0": "muted",
+                "2,1": "muted"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Neighbours of (0,0): only (0,1) is open. Length 2.",
+          "set": {
+            "grid": {
+              "values": [
+                [
+                  1,
+                  2,
+                  null
+                ],
+                [
+                  null,
+                  null,
+                  null
+                ],
+                [
+                  null,
+                  null,
+                  null
+                ]
+              ],
+              "marks": {
+                "0,0": "done",
+                "0,1": "active",
+                "1,0": "muted",
+                "1,1": "muted",
+                "2,0": "muted",
+                "2,1": "muted"
+              }
+            }
+          }
+        },
+        {
+          "msg": "From (0,1): (0,2) and diagonal (1,2) are open. Length 3.",
+          "set": {
+            "grid": {
+              "values": [
+                [
+                  1,
+                  2,
+                  3
+                ],
+                [
+                  null,
+                  null,
+                  3
+                ],
+                [
+                  null,
+                  null,
+                  null
+                ]
+              ],
+              "marks": {
+                "0,0": "done",
+                "0,1": "done",
+                "0,2": "active",
+                "1,2": "active",
+                "1,0": "muted",
+                "1,1": "muted",
+                "2,0": "muted",
+                "2,1": "muted"
+              }
+            }
+          }
+        },
+        {
+          "msg": "From (1,2): (2,2), the goal, with length 4.",
+          "set": {
+            "grid": {
+              "values": [
+                [
+                  1,
+                  2,
+                  3
+                ],
+                [
+                  null,
+                  null,
+                  3
+                ],
+                [
+                  null,
+                  null,
+                  4
+                ]
+              ],
+              "marks": {
+                "0,0": "good",
+                "0,1": "good",
+                "1,2": "good",
+                "2,2": "good",
+                "1,0": "muted",
+                "1,1": "muted",
+                "2,0": "muted",
+                "2,1": "muted"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "shuffle-string",
+    "title": "Shuffle String",
+    "topics": [
+      "Strings",
+      "Arrays"
+    ],
+    "statement": "Given a string `s` and an array `indices` of the same length, the character at position `i` of `s` moves to position `indices[i]`. Return the shuffled string.\n\nImplement `String restoreString(String s, int[] indices)`.",
+    "examples": [
+      {
+        "input": "s = \"codeleet\", indices = [4,5,6,7,0,2,1,3]",
+        "output": "\"leetcode\""
+      },
+      {
+        "input": "s = \"abc\", indices = [0,1,2]",
+        "output": "\"abc\""
+      }
+    ],
+    "constraints": [
+      "1 <= n <= 100",
+      "indices is a permutation of 0..n-1"
+    ],
+    "hints": [
+      "Create a char array and place each character directly at its target index."
+    ],
+    "approach": "## Direct placement\nAllocate `char[] result` of length `n`. For each `i`, `result[indices[i]] = s.charAt(i)`. Return `new String(result)`.\n\nEach character is written once: O(n). (An in-place version exists with cyclic swaps, but it is rarely needed.)",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "videoQuery": "shuffle string leetcode java",
+    "viz": {
+      "input": "s = \"abc\", indices = [2, 0, 1]",
+      "panels": {
+        "s": {
+          "kind": "array",
+          "values": [
+            "a",
+            "b",
+            "c"
+          ]
+        },
+        "result": {
+          "kind": "array",
+          "values": [
+            null,
+            null,
+            null
+          ]
+        }
+      },
+      "frames": [
+        {
+          "msg": "'a' goes to index 2.",
+          "set": {
+            "s": {
+              "marks": {
+                "0": "active"
+              }
+            },
+            "result": {
+              "values": [
+                null,
+                null,
+                "a"
+              ]
+            }
+          }
+        },
+        {
+          "msg": "'b' goes to index 0.",
+          "set": {
+            "s": {
+              "marks": {
+                "0": "done",
+                "1": "active"
+              }
+            },
+            "result": {
+              "values": [
+                "b",
+                null,
+                "a"
+              ]
+            }
+          }
+        },
+        {
+          "msg": "'c' goes to index 1. Result \"bca\".",
+          "set": {
+            "s": {
+              "marks": {
+                "0": "done",
+                "1": "done",
+                "2": "done"
+              }
+            },
+            "result": {
+              "values": [
+                "b",
+                "c",
+                "a"
+              ],
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "single-number",
+    "title": "Single Number",
+    "topics": [
+      "Arrays",
+      "Bit Manipulation"
+    ],
+    "statement": "Every element of `nums` appears **twice** except for one that appears once. Find that single one, in linear time and constant extra space.\n\nImplement `int singleNumber(int[] nums)`.",
+    "examples": [
+      {
+        "input": "nums = [2, 2, 1]",
+        "output": "1"
+      },
+      {
+        "input": "nums = [4, 1, 2, 1, 2]",
+        "output": "4"
+      }
+    ],
+    "constraints": [
+      "1 <= n <= 3 * 10^4"
+    ],
+    "hints": [
+      "x ^ x = 0, x ^ 0 = x, and XOR is order independent."
+    ],
+    "approach": "## XOR all elements\nXOR-ing everything together cancels every pair (`x ^ x = 0`) and leaves the single number (`x ^ 0 = x`). Order doesn't matter because XOR is commutative and associative.\n\nA HashSet (add, remove on second sight) also works but uses O(n) memory.",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "videoQuery": "single number xor leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [4, 1, 2, 1, 2]",
+      "panels": {
+        "nums": {
+          "kind": "array",
+          "values": [
+            4,
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "xor": 0
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "XOR everything: 4 ^ 1 ^ 2 ^ 1 ^ 2.",
+          "set": {}
+        },
+        {
+          "msg": "The two 1s cancel out, and the two 2s cancel out.",
+          "set": {
+            "nums": {
+              "marks": {
+                "1": "muted",
+                "2": "muted",
+                "3": "muted",
+                "4": "muted"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Only 4 is left: the single number.",
+          "set": {
+            "nums": {
+              "marks": {
+                "0": "good",
+                "1": "muted",
+                "2": "muted",
+                "3": "muted",
+                "4": "muted"
+              }
+            },
+            "state": {
+              "values": {
+                "xor": 4
+              },
+              "marks": {
+                "xor": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

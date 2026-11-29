@@ -1,0 +1,1187 @@
+[
+  {
+    "id": "problem4",
+    "title": "Project Euler #4: Largest Palindrome Product",
+    "difficulty": "Easy",
+    "topics": [
+      "Math",
+      "Strings"
+    ],
+    "statement": "A palindromic number reads the same both ways. For each test case, print the **largest palindrome smaller than `N`** that is a product of two 3-digit numbers.\n\nInput (stdin): `T`, then `T` values of `N`. Output: one answer per line. Implement `main`.",
+    "examples": [
+      {
+        "input": "2\n101110\n800000",
+        "output": "101101\n793397",
+        "explanation": "101101 = 143 * 707, 793397 = 869 * 913."
+      }
+    ],
+    "constraints": [
+      "1 <= T <= 100",
+      "101101 < N < 10^6"
+    ],
+    "hints": [
+      "There are only 900 * 900 products of two 3-digit numbers. Precompute which are palindromes once.",
+      "Then each query scans down from N - 1."
+    ],
+    "approach": "## Precompute once, answer many\n1. For every pair `100 <= i, j <= 999`, compute `i * j` and mark it in a boolean array if it is a palindrome (compare characters from both ends).\n2. For each query, walk down from `N - 1` to the first marked value.\n\nThe precomputation is 810,000 products, done once. Each query is at most ~900,000 steps, fine for 100 queries. Collecting the palindromic products into a sorted list and binary searching would make queries O(log n).",
+    "complexity": {
+      "time": "O(900^2) precompute + O(N) per query",
+      "space": "O(10^6)"
+    },
+    "videoQuery": "project euler 4 largest palindrome product hackerrank java",
+    "tests": "package hackerrank.projecteuler;\n\nimport org.junit.jupiter.api.Test;\n\nimport java.io.ByteArrayInputStream;\nimport java.io.ByteArrayOutputStream;\nimport java.io.InputStream;\nimport java.io.PrintStream;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass Problem4Test {\n\n  private String run(String input) {\n    InputStream originalIn = System.in;\n    PrintStream originalOut = System.out;\n    ByteArrayOutputStream out = new ByteArrayOutputStream();\n    System.setIn(new ByteArrayInputStream(input.getBytes()));\n    System.setOut(new PrintStream(out));\n    try {\n      Problem4.main(new String[0]);\n    } finally {\n      System.setIn(originalIn);\n      System.setOut(originalOut);\n    }\n    return out.toString().replace(\"\\r\", \"\").trim();\n  }\n\n  @Test\n  void testSample() {\n    assertEquals(\"101101\\n793397\", run(\"2\\n101110\\n800000\\n\"));\n  }\n\n  @Test\n  void testMaximum() {\n    assertEquals(\"906609\", run(\"1\\n999999\\n\"));\n  }\n}\n",
+    "viz": {
+      "input": "N = 800000",
+      "panels": {
+        "state": {
+          "kind": "vars",
+          "values": {
+            "candidate": 799999,
+            "palindrome?": "?",
+            "product of 3-digit numbers?": "?"
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "Precompute: mark every palindromic product i * j with 100 <= i, j <= 999.",
+          "set": {}
+        },
+        {
+          "msg": "Scan down from 799999. 799997 is a palindrome, but not a product of two 3-digit numbers.",
+          "set": {
+            "state": {
+              "values": {
+                "candidate": 799997,
+                "palindrome?": true,
+                "product of 3-digit numbers?": false
+              },
+              "marks": {
+                "product of 3-digit numbers?": "bad"
+              }
+            }
+          }
+        },
+        {
+          "msg": "793397 = 869 * 913: marked. Answer 793397.",
+          "set": {
+            "state": {
+              "values": {
+                "candidate": 793397,
+                "palindrome?": true,
+                "product of 3-digit numbers?": true
+              },
+              "marks": {
+                "candidate": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "problem5",
+    "title": "Project Euler #5: Smallest Multiple",
+    "difficulty": "Easy",
+    "topics": [
+      "Math"
+    ],
+    "statement": "For each test case, print the smallest positive number that is evenly divisible by **every** number from 1 to `N`.\n\nInput (stdin): `T`, then `T` values of `N`. Output: one answer per line. Implement `main`.",
+    "examples": [
+      {
+        "input": "2\n3\n10",
+        "output": "6\n2520"
+      }
+    ],
+    "constraints": [
+      "1 <= T <= 10",
+      "1 <= N <= 40"
+    ],
+    "hints": [
+      "The answer is lcm(1, 2, ..., N).",
+      "lcm(a, b) = a / gcd(a, b) * b."
+    ],
+    "approach": "## Least common multiple\nThe smallest number divisible by all of `1..N` is their LCM. Build it incrementally:\n\n`result = lcm(result, i)` for `i = 2..N`, with `lcm(a, b) = a / gcd(a, b) * b` (divide first to keep numbers small) and Euclid's `gcd`.\n\nFor N = 40 the answer is about 5.3 * 10^15, so use `long`.\n\nThe reference does the same thing differently: it keeps a hard-coded prime factorisation of each number and multiplies in only the factors still missing.",
+    "complexity": {
+      "time": "O(N log N)",
+      "space": "O(1)"
+    },
+    "videoQuery": "project euler 5 smallest multiple lcm java",
+    "tests": "package hackerrank.projecteuler;\n\nimport org.junit.jupiter.api.Test;\n\nimport java.io.ByteArrayInputStream;\nimport java.io.ByteArrayOutputStream;\nimport java.io.InputStream;\nimport java.io.PrintStream;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass Problem5Test {\n\n  private String run(String input) {\n    InputStream originalIn = System.in;\n    PrintStream originalOut = System.out;\n    ByteArrayOutputStream out = new ByteArrayOutputStream();\n    System.setIn(new ByteArrayInputStream(input.getBytes()));\n    System.setOut(new PrintStream(out));\n    try {\n      Problem5.main(new String[0]);\n    } finally {\n      System.setIn(originalIn);\n      System.setOut(originalOut);\n    }\n    return out.toString().replace(\"\\r\", \"\").trim();\n  }\n\n  @Test\n  void testSample() {\n    assertEquals(\"6\\n2520\", run(\"2\\n3\\n10\\n\"));\n  }\n\n  @Test\n  void testOne() {\n    assertEquals(\"1\", run(\"1\\n1\\n\"));\n  }\n\n  @Test\n  void testTwenty() {\n    assertEquals(\"232792560\", run(\"1\\n20\\n\"));\n  }\n}\n",
+    "viz": {
+      "input": "N = 10",
+      "panels": {
+        "state": {
+          "kind": "vars",
+          "values": {
+            "i": 1,
+            "result": 1
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "lcm(1, 2) = 2, lcm(2, 3) = 6, lcm(6, 4) = 12.",
+          "set": {
+            "state": {
+              "values": {
+                "i": 4,
+                "result": 12
+              }
+            }
+          }
+        },
+        {
+          "msg": "lcm(12, 5) = 60. 6 already divides 60.",
+          "set": {
+            "state": {
+              "values": {
+                "i": 6,
+                "result": 60
+              }
+            }
+          }
+        },
+        {
+          "msg": "lcm(60, 7) = 420. lcm(420, 8) = 840 (needs another factor 2).",
+          "set": {
+            "state": {
+              "values": {
+                "i": 8,
+                "result": 840
+              }
+            }
+          }
+        },
+        {
+          "msg": "lcm(840, 9) = 2520 (needs another 3). 10 divides 2520. Answer 2520.",
+          "set": {
+            "state": {
+              "values": {
+                "i": 10,
+                "result": 2520
+              },
+              "marks": {
+                "result": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "problem6",
+    "title": "Project Euler #6: Sum Square Difference",
+    "difficulty": "Easy",
+    "topics": [
+      "Math"
+    ],
+    "statement": "For each test case, print the difference between the **square of the sum** and the **sum of the squares** of the first `N` natural numbers.\n\nInput (stdin): `T`, then `T` values of `N`. Output: one answer per line. Implement `main`.",
+    "examples": [
+      {
+        "input": "2\n3\n10",
+        "output": "22\n2640",
+        "explanation": "For 10: 55^2 - 385 = 2640."
+      }
+    ],
+    "constraints": [
+      "1 <= T <= 10^4",
+      "1 <= N <= 10^4"
+    ],
+    "hints": [
+      "Sum = N(N+1)/2. Sum of squares = N(N+1)(2N+1)/6.",
+      "Watch out for overflow: the answer can exceed the int range."
+    ],
+    "approach": "## Closed-form formulas\n- Sum: `S = N(N + 1) / 2`\n- Sum of squares: `Q = N(N + 1)(2N + 1) / 6`\n- Answer: `S^2 - Q`, which simplifies to `N(N - 1)(N + 1)(3N + 2) / 12`.\n\nEverything is O(1) per test. For `N = 10^4` the intermediate product is about 3 * 10^17, so all arithmetic must be done in `long` (cast `n` to `long` **before** multiplying).",
+    "complexity": {
+      "time": "O(1) per test",
+      "space": "O(1)"
+    },
+    "videoQuery": "project euler 6 sum square difference java",
+    "tests": "package hackerrank.projecteuler;\n\nimport org.junit.jupiter.api.Test;\n\nimport java.io.ByteArrayInputStream;\nimport java.io.ByteArrayOutputStream;\nimport java.io.InputStream;\nimport java.io.PrintStream;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass Problem6Test {\n\n  private String run(String input) {\n    InputStream originalIn = System.in;\n    PrintStream originalOut = System.out;\n    ByteArrayOutputStream out = new ByteArrayOutputStream();\n    System.setIn(new ByteArrayInputStream(input.getBytes()));\n    System.setOut(new PrintStream(out));\n    try {\n      Problem6.main(new String[0]);\n    } finally {\n      System.setIn(originalIn);\n      System.setOut(originalOut);\n    }\n    return out.toString().replace(\"\\r\", \"\").trim();\n  }\n\n  @Test\n  void testSample() {\n    assertEquals(\"22\\n2640\", run(\"2\\n3\\n10\\n\"));\n  }\n\n  @Test\n  void testOne() {\n    assertEquals(\"0\", run(\"1\\n1\\n\"));\n  }\n\n  @Test\n  void testLargeN() {\n    assertEquals(\"2500166641665000\", run(\"1\\n10000\\n\"));\n  }\n}\n",
+    "viz": {
+      "input": "N = 10",
+      "panels": {
+        "state": {
+          "kind": "vars",
+          "values": {
+            "sum": null,
+            "square of sum": null,
+            "sum of squares": null,
+            "answer": null
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "Sum = 10 * 11 / 2 = 55. Square of the sum = 3025.",
+          "set": {
+            "state": {
+              "values": {
+                "sum": 55,
+                "square of sum": 3025,
+                "sum of squares": null,
+                "answer": null
+              }
+            }
+          }
+        },
+        {
+          "msg": "Sum of squares = 10 * 11 * 21 / 6 = 385.",
+          "set": {
+            "state": {
+              "values": {
+                "sum": 55,
+                "square of sum": 3025,
+                "sum of squares": 385,
+                "answer": null
+              }
+            }
+          }
+        },
+        {
+          "msg": "Difference = 3025 - 385 = 2640.",
+          "set": {
+            "state": {
+              "values": {
+                "sum": 55,
+                "square of sum": 3025,
+                "sum of squares": 385,
+                "answer": 2640
+              },
+              "marks": {
+                "answer": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "problem7",
+    "title": "Project Euler #7: 10001st Prime",
+    "difficulty": "Easy",
+    "topics": [
+      "Math"
+    ],
+    "statement": "For each test case, print the `N`-th prime number (the 1st prime is 2).\n\nInput (stdin): `T`, then `T` values of `N`. Output: one answer per line. Implement `main`.",
+    "examples": [
+      {
+        "input": "2\n3\n6",
+        "output": "5\n13"
+      }
+    ],
+    "constraints": [
+      "1 <= T <= 10^3",
+      "1 <= N <= 10^4"
+    ],
+    "hints": [
+      "Read all queries first, then generate primes once up to the largest N.",
+      "The 10^4-th prime is 104729, so a sieve up to ~105,000 is enough."
+    ],
+    "approach": "## Generate once, answer every query\nFind the largest `N` among the queries, generate that many primes once, and answer each query by index.\n\n## How to generate\n- **Sieve of Eratosthenes** up to a bound (about 105,000 for N = 10^4) and collect the primes in order. Simple and fast.\n- The reference uses a counter for each known prime that counts down to the next multiple: a number is prime if no counter hits zero on it. It is a \"sieve on the fly\" that avoids choosing a bound.",
+    "complexity": {
+      "time": "O(M log log M), M ~ 1.1 * 10^5",
+      "space": "O(M)"
+    },
+    "videoQuery": "project euler 7 nth prime sieve java",
+    "tests": "package hackerrank.projecteuler;\n\nimport org.junit.jupiter.api.Test;\n\nimport java.io.ByteArrayInputStream;\nimport java.io.ByteArrayOutputStream;\nimport java.io.InputStream;\nimport java.io.PrintStream;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass Problem7Test {\n\n  private String run(String input) {\n    InputStream originalIn = System.in;\n    PrintStream originalOut = System.out;\n    ByteArrayOutputStream out = new ByteArrayOutputStream();\n    System.setIn(new ByteArrayInputStream(input.getBytes()));\n    System.setOut(new PrintStream(out));\n    try {\n      Problem7.main(new String[0]);\n    } finally {\n      System.setIn(originalIn);\n      System.setOut(originalOut);\n    }\n    return out.toString().replace(\"\\r\", \"\").trim();\n  }\n\n  @Test\n  void testSample() {\n    assertEquals(\"5\\n13\", run(\"2\\n3\\n6\\n\"));\n  }\n\n  @Test\n  void testFirst() {\n    assertEquals(\"2\", run(\"1\\n1\\n\"));\n  }\n\n  @Test\n  void testLarge() {\n    assertEquals(\"104743\", run(\"1\\n10001\\n\"));\n  }\n}\n",
+    "viz": {
+      "input": "N = 6",
+      "panels": {
+        "nums": {
+          "kind": "array",
+          "label": "numbers 2..13",
+          "values": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ],
+          "showIndex": false
+        },
+        "primes": {
+          "kind": "array",
+          "label": "primes found",
+          "values": []
+        }
+      },
+      "frames": [
+        {
+          "msg": "2 and 3 are prime. Their multiples are crossed out.",
+          "set": {
+            "nums": {
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "bad",
+                "4": "bad",
+                "6": "bad",
+                "7": "bad",
+                "8": "bad",
+                "10": "bad"
+              }
+            },
+            "primes": {
+              "values": [
+                2,
+                3
+              ]
+            }
+          }
+        },
+        {
+          "msg": "5, 7 and 11 survive: primes.",
+          "set": {
+            "nums": {
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "bad",
+                "3": "good",
+                "4": "bad",
+                "5": "good",
+                "6": "bad",
+                "7": "bad",
+                "8": "bad",
+                "9": "good",
+                "10": "bad"
+              }
+            },
+            "primes": {
+              "values": [
+                2,
+                3,
+                5,
+                7,
+                11
+              ]
+            }
+          }
+        },
+        {
+          "msg": "13 is prime: the 6th prime. Answer 13.",
+          "set": {
+            "nums": {
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "bad",
+                "3": "good",
+                "4": "bad",
+                "5": "good",
+                "6": "bad",
+                "7": "bad",
+                "8": "bad",
+                "9": "good",
+                "10": "bad",
+                "11": "good"
+              }
+            },
+            "primes": {
+              "values": [
+                2,
+                3,
+                5,
+                7,
+                11,
+                13
+              ],
+              "marks": {
+                "5": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "product-of-array-except-self",
+    "title": "Product of Array Except Self",
+    "topics": [
+      "Arrays",
+      "Prefix Sum"
+    ],
+    "statement": "Return an array `answer` where `answer[i]` is the product of all elements of `nums` **except** `nums[i]`. Do it in O(n) time and **without division**.\n\nImplement `int[] productExceptSelf(int[] nums)`.",
+    "examples": [
+      {
+        "input": "nums = [1, 2, 3, 4]",
+        "output": "[24, 12, 8, 6]"
+      },
+      {
+        "input": "nums = [-1, 1, 0, -3, 3]",
+        "output": "[0, 0, 9, 0, 0]"
+      }
+    ],
+    "constraints": [
+      "2 <= n <= 10^5",
+      "The product of any prefix or suffix fits in an int"
+    ],
+    "hints": [
+      "answer[i] = (product of everything left of i) * (product of everything right of i).",
+      "Compute prefix products and suffix products."
+    ],
+    "approach": "## Prefix x suffix\n- `left[i]` = product of `nums[0..i-1]` (with `left[0] = 1`)\n- `right[i]` = product of `nums[i+1..n-1]` (with `right[n-1] = 1`)\n- `answer[i] = left[i] * right[i]`\n\n## O(1) extra space\nStore the left products directly in `answer`, then walk from the right with a single running `suffix` variable, multiplying it in.\n\nDivision (`total / nums[i]`) is not allowed and breaks with zeros anyway.",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n), or O(1) besides the output"
+    },
+    "videoQuery": "product of array except self leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [1, 2, 3, 4]",
+      "panels": {
+        "nums": {
+          "kind": "array",
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "left": {
+          "kind": "array",
+          "label": "product of everything to the left",
+          "values": [
+            1,
+            null,
+            null,
+            null
+          ]
+        },
+        "right": {
+          "kind": "array",
+          "label": "product of everything to the right",
+          "values": [
+            null,
+            null,
+            null,
+            1
+          ]
+        },
+        "answer": {
+          "kind": "array",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      },
+      "frames": [
+        {
+          "msg": "Left products: [1, 1, 2, 6].",
+          "set": {
+            "left": {
+              "values": [
+                1,
+                1,
+                2,
+                6
+              ]
+            }
+          }
+        },
+        {
+          "msg": "Right products: [24, 12, 4, 1].",
+          "set": {
+            "right": {
+              "values": [
+                24,
+                12,
+                4,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "msg": "Multiply them position by position: [24, 12, 8, 6].",
+          "set": {
+            "answer": {
+              "values": [
+                24,
+                12,
+                8,
+                6
+              ],
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "good",
+                "3": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "queue-using-two-stacks",
+    "title": "Queue Using Two Stacks",
+    "difficulty": "Medium",
+    "topics": [
+      "Stacks",
+      "Queues",
+      "Design"
+    ],
+    "statement": "Implement a queue with `enqueue(x)`, `dequeue()`, `peek()` and `isEmpty()` using two stacks.\n\nImplement the class `QueueUsingTwoStacks`.",
+    "examples": [
+      {
+        "input": "enqueue(4), enqueue(8), enqueue(15), dequeue(), dequeue(), enqueue(16), peek()",
+        "output": "dequeue = 4, dequeue = 8, peek = 15"
+      }
+    ],
+    "constraints": [],
+    "hints": [
+      "New items go on an input stack.",
+      "Pour into an output stack only when it is empty; that reverses the order."
+    ],
+    "approach": "## Lazy transfer\n- `enqueue`: push on `input`.\n- `peek` / `dequeue`: if `output` is empty, pop everything from `input` and push it onto `output` (now the oldest item is on top). Then peek/pop `output`.\n\nEvery element moves from `input` to `output` exactly once, so operations are amortized O(1). (Same idea as LeetCode's Implement Queue using Stacks.)",
+    "complexity": {
+      "time": "Amortized O(1)",
+      "space": "O(n)"
+    },
+    "videoQuery": "queue using two stacks hackerrank java",
+    "viz": {
+      "input": "enqueue 4, 8, 15; dequeue; dequeue; enqueue 16; peek",
+      "panels": {
+        "input": {
+          "kind": "stack",
+          "label": "input stack",
+          "values": [
+            4,
+            8,
+            15
+          ]
+        },
+        "output": {
+          "kind": "stack",
+          "label": "output stack",
+          "values": []
+        }
+      },
+      "frames": [
+        {
+          "msg": "Three enqueues land on the input stack.",
+          "set": {}
+        },
+        {
+          "msg": "dequeue(): output is empty, so pour: output becomes [15, 8, 4] with 4 on top. Pop 4.",
+          "set": {
+            "input": {
+              "values": []
+            },
+            "output": {
+              "values": [
+                15,
+                8
+              ]
+            }
+          }
+        },
+        {
+          "msg": "dequeue(): pop 8 straight from output.",
+          "set": {
+            "output": {
+              "values": [
+                15
+              ]
+            }
+          }
+        },
+        {
+          "msg": "enqueue(16) goes to input. peek(): output still has 15 on top.",
+          "set": {
+            "input": {
+              "values": [
+                16
+              ]
+            },
+            "output": {
+              "marks": {
+                "0": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "quick-sort",
+    "title": "Quick Sort",
+    "topics": [
+      "Arrays",
+      "Sorting",
+      "Recursion"
+    ],
+    "statement": "Sort an integer array in place with **quicksort**: pick a pivot, partition the array so smaller elements come before it and larger after it, then sort both sides recursively.\n\nImplement `static void quickSort(int[] arr, int begin, int end)` (Lomuto partition with the last element as pivot).",
+    "examples": [
+      {
+        "input": "arr = [7, 3, 9, 5, 4, 8, 0, 1]",
+        "output": "[0, 1, 3, 4, 5, 7, 8, 9]"
+      }
+    ],
+    "constraints": [],
+    "hints": [
+      "After partitioning, the pivot is at its final sorted position.",
+      "Track the boundary of the 'smaller than pivot' region with an index i."
+    ],
+    "approach": "## Lomuto partition\nTake `pivot = arr[end]`. Index `i` marks the end of the region of elements smaller than the pivot (starts at `begin - 1`).\n\nFor `j` from `begin` to `end - 1`: if `arr[j] < pivot`, grow the region (`i++`) and swap `arr[j]` into it. Finally swap the pivot into position `i + 1`. Everything left of it is smaller, everything right is >= pivot.\n\nThen recurse on `[begin, p - 1]` and `[p + 1, end]`.\n\n## Cost\nAverage O(n log n), in place. Worst case O(n^2) when the pivot is always the smallest or largest (e.g. already sorted input with the last-element pivot); a random pivot makes that unlikely.",
+    "complexity": {
+      "time": "O(n log n) average, O(n^2) worst",
+      "space": "O(log n) recursion average"
+    },
+    "videoQuery": "quick sort algorithm java nikhil lohia",
+    "viz": {
+      "input": "arr = [7, 2, 1, 6, 8, 5, 3, 4]  (first partition)",
+      "panels": {
+        "arr": {
+          "kind": "array",
+          "values": [
+            7,
+            2,
+            1,
+            6,
+            8,
+            5,
+            3,
+            4
+          ],
+          "pointers": {
+            "i": null,
+            "j": 0
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "Pivot = 4 (last element). i = -1: nothing is in the smaller region yet.",
+          "set": {
+            "arr": {
+              "marks": {
+                "7": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "j = 0: 7 >= 4, skip. j = 1: 2 < 4, i = 0, swap -> [2, 7, ...].",
+          "set": {
+            "arr": {
+              "values": [
+                2,
+                7,
+                1,
+                6,
+                8,
+                5,
+                3,
+                4
+              ],
+              "pointers": {
+                "i": 0,
+                "j": 1
+              },
+              "marks": {
+                "0": "good",
+                "7": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "j = 2: 1 < 4, i = 1, swap with 7 -> [2, 1, 7, ...].",
+          "set": {
+            "arr": {
+              "values": [
+                2,
+                1,
+                7,
+                6,
+                8,
+                5,
+                3,
+                4
+              ],
+              "pointers": {
+                "i": 1,
+                "j": 2
+              },
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "7": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "6, 8, 5 are >= 4. j = 6: 3 < 4, i = 2, swap with 7 -> [2, 1, 3, 6, 8, 5, 7, 4].",
+          "set": {
+            "arr": {
+              "values": [
+                2,
+                1,
+                3,
+                6,
+                8,
+                5,
+                7,
+                4
+              ],
+              "pointers": {
+                "i": 2,
+                "j": 6
+              },
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "good",
+                "7": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Swap the pivot into i + 1 = 3: [2, 1, 3, 4, 8, 5, 7, 6]. 4 is in its final place. Recurse on both sides.",
+          "set": {
+            "arr": {
+              "values": [
+                2,
+                1,
+                3,
+                4,
+                8,
+                5,
+                7,
+                6
+              ],
+              "pointers": {},
+              "window": null,
+              "marks": {
+                "0": "done",
+                "1": "done",
+                "2": "done",
+                "3": "good",
+                "4": "done",
+                "5": "done",
+                "6": "done",
+                "7": "done"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "radix-sort",
+    "title": "Radix Sort",
+    "topics": [
+      "Arrays",
+      "Sorting",
+      "Counting"
+    ],
+    "statement": "Sort an integer array with **radix sort** (least significant digit first): sort by the ones digit, then by the tens digit, and so on, using a stable counting sort for each digit. Negative numbers must work.\n\nImplement `void radixSort(int[] arr)`.",
+    "examples": [
+      {
+        "input": "arr = [170, 45, 75, 90, 802, 24, 2, 66]",
+        "output": "[2, 24, 45, 66, 75, 90, 170, 802]"
+      },
+      {
+        "input": "arr = [3, -1, 2]",
+        "output": "[-1, 2, 3]"
+      }
+    ],
+    "constraints": [],
+    "hints": [
+      "Each pass is a counting sort on one digit (0-9), so the count array always has 10 slots.",
+      "Each pass must be stable so earlier digit orderings are kept."
+    ],
+    "approach": "## Digit by digit\nFor `place = 1, 10, 100, ...` while `max / place > 0`, run a **stable** counting sort keyed on `(x / place) % 10`:\n1. Count how many numbers have each digit (10 counters).\n2. Prefix-sum the counts to get end positions.\n3. Place numbers into the output **from right to left** (keeps the sort stable).\n\nAfter the pass on the highest digit, the array is sorted, because each stable pass keeps the order established by lower digits among equal higher digits.\n\n**Negatives:** shift every value by `-min` first and shift back at the end.",
+    "complexity": {
+      "time": "O(d * (n + 10)), d = number of digits",
+      "space": "O(n)"
+    },
+    "videoQuery": "radix sort algorithm java nikhil lohia",
+    "viz": {
+      "input": "arr = [170, 45, 75, 90, 802, 24, 2, 66]",
+      "panels": {
+        "arr": {
+          "kind": "array",
+          "values": [
+            170,
+            45,
+            75,
+            90,
+            802,
+            24,
+            2,
+            66
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "place": 1
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "Pass 1 (ones digit): stable sort by the last digit 0, 5, 5, 0, 2, 4, 2, 6.",
+          "set": {
+            "arr": {
+              "values": [
+                170,
+                90,
+                802,
+                2,
+                24,
+                45,
+                75,
+                66
+              ]
+            }
+          }
+        },
+        {
+          "msg": "Pass 2 (tens digit): 802 and 2 have tens 0; 24 has 2; 45 has 4; 66 has 6; 170, 75 have 7; 90 has 9.",
+          "set": {
+            "arr": {
+              "values": [
+                802,
+                2,
+                24,
+                45,
+                66,
+                170,
+                75,
+                90
+              ]
+            },
+            "state": {
+              "values": {
+                "place": 10
+              }
+            }
+          }
+        },
+        {
+          "msg": "Pass 3 (hundreds digit): 2, 24, 45, 66, 75, 90 have 0; 170 has 1; 802 has 8.",
+          "set": {
+            "arr": {
+              "values": [
+                2,
+                24,
+                45,
+                66,
+                75,
+                90,
+                170,
+                802
+              ],
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "good",
+                "3": "good",
+                "4": "good",
+                "5": "good",
+                "6": "good",
+                "7": "good"
+              }
+            },
+            "state": {
+              "values": {
+                "place": 100
+              }
+            }
+          }
+        },
+        {
+          "msg": "max / 1000 = 0: done. Sorted.",
+          "set": {}
+        }
+      ]
+    }
+  },
+  {
+    "id": "randomized-set",
+    "title": "Insert Delete GetRandom O(1)",
+    "difficulty": "Medium",
+    "topics": [
+      "Design",
+      "Hashing",
+      "Arrays"
+    ],
+    "statement": "Implement a set that supports, each in **average O(1)** time:\n- `boolean insert(int val)`: add `val` if missing; return whether it was added\n- `boolean remove(int val)`: remove `val` if present; return whether it was removed\n- `int getRandom()`: return a random element, each with equal probability\n\nImplement the class `RandomizedSet`.",
+    "examples": [
+      {
+        "input": "insert(1), remove(2), insert(2), getRandom(), remove(1), insert(2), getRandom()",
+        "output": "true, false, true, 1 or 2, true, false, 2"
+      }
+    ],
+    "constraints": [
+      "getRandom is only called on a non-empty set"
+    ],
+    "hints": [
+      "A HashMap gives O(1) insert/remove but not O(1) random access.",
+      "An ArrayList gives O(1) random access. To remove in O(1), swap the element with the last one, then remove the last."
+    ],
+    "approach": "## HashMap + ArrayList\n- `list` stores the values (random access by index).\n- `map` stores `value -> index in list`.\n\n**insert**: if present, false. Else append to `list` and record its index.\n\n**remove**: if missing, false. Else move the **last** element into the removed element's slot (update its index in the map), then remove the last slot. Removing from the end of an ArrayList is O(1).\n\n**getRandom**: `list.get(random.nextInt(list.size()))`.\n\nNote: the reference keeps only a HashMap and walks its entries to the random position, so its `getRandom` is O(n), not O(1).",
+    "complexity": {
+      "time": "O(1) average per operation",
+      "space": "O(n)"
+    },
+    "videoQuery": "insert delete getrandom O(1) leetcode java nikhil lohia",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport java.util.HashSet;\nimport java.util.Set;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass RandomizedSetTest {\n\n  @Test\n  void testInsertRemove() {\n    RandomizedSet set = new RandomizedSet();\n    assertTrue(set.insert(1));\n    assertFalse(set.remove(2));\n    assertTrue(set.insert(2));\n    assertTrue(set.remove(1));\n    assertFalse(set.insert(2));\n    assertEquals(2, set.getRandom());\n  }\n\n  @Test\n  void testRandomReturnsMembers() {\n    RandomizedSet set = new RandomizedSet();\n    set.insert(10);\n    set.insert(20);\n    set.insert(30);\n    Set<Integer> seen = new HashSet<>();\n    for (int i = 0; i < 300; i++) {\n      int r = set.getRandom();\n      assertTrue(r == 10 || r == 20 || r == 30);\n      seen.add(r);\n    }\n    assertEquals(3, seen.size());\n  }\n}\n",
+    "viz": {
+      "input": "insert 10, 20, 30; remove 10",
+      "panels": {
+        "list": {
+          "kind": "array",
+          "label": "list",
+          "values": [
+            10,
+            20,
+            30
+          ]
+        },
+        "map": {
+          "kind": "map",
+          "label": "value -> index",
+          "entries": [
+            [
+              10,
+              0
+            ],
+            [
+              20,
+              1
+            ],
+            [
+              30,
+              2
+            ]
+          ]
+        }
+      },
+      "frames": [
+        {
+          "msg": "After three inserts, the list and the map agree.",
+          "set": {}
+        },
+        {
+          "msg": "remove(10): it is at index 0. Move the last element (30) into index 0.",
+          "set": {
+            "list": {
+              "values": [
+                30,
+                20,
+                30
+              ],
+              "marks": {
+                "0": "active"
+              }
+            },
+            "map": {
+              "entries": [
+                [
+                  10,
+                  0
+                ],
+                [
+                  20,
+                  1
+                ],
+                [
+                  30,
+                  0
+                ]
+              ],
+              "marks": {
+                "30": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Drop the last slot and delete 10 from the map. Both steps are O(1).",
+          "set": {
+            "list": {
+              "values": [
+                30,
+                20
+              ],
+              "marks": {}
+            },
+            "map": {
+              "entries": [
+                [
+                  20,
+                  1
+                ],
+                [
+                  30,
+                  0
+                ]
+              ],
+              "marks": {}
+            }
+          }
+        },
+        {
+          "msg": "getRandom(): pick a random index 0..1 in the list. Each value is equally likely.",
+          "set": {
+            "list": {
+              "marks": {
+                "0": "good",
+                "1": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "range-addition2",
+    "title": "Range Addition II",
+    "difficulty": "Easy",
+    "topics": [
+      "Matrix",
+      "Math"
+    ],
+    "statement": "Start with an `m x n` matrix of zeros. Each operation `[a, b]` adds 1 to every cell `(i, j)` with `i < a` and `j < b` (a top-left rectangle). After all operations, return how many cells hold the **maximum** value.\n\nImplement `int maxCount(int m, int n, int[][] ops)`.",
+    "examples": [
+      {
+        "input": "m = 3, n = 3, ops = [[2, 2], [3, 3]]",
+        "output": "4"
+      },
+      {
+        "input": "m = 3, n = 3, ops = []",
+        "output": "9"
+      }
+    ],
+    "constraints": [
+      "1 <= m, n <= 4 * 10^4",
+      "0 <= ops.length <= 10^4"
+    ],
+    "hints": [
+      "Every operation covers the top-left corner.",
+      "The cells covered by every operation form the intersection of all rectangles."
+    ],
+    "approach": "## Intersection of rectangles\nAll rectangles share the top-left corner, so the cells incremented by **every** operation form the rectangle `min(a) x min(b)`. Those cells have the maximum value (the number of operations); every other cell missed at least one operation.\n\nAnswer: `min(a) * min(b)`, or `m * n` if there are no operations. No need to build the matrix.",
+    "complexity": {
+      "time": "O(ops)",
+      "space": "O(1)"
+    },
+    "videoQuery": "range addition II leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass RangeAddition2Test {\n\n  private final RangeAddition2 range = new RangeAddition2();\n\n  @Test\n  void testTwoOps() {\n    assertEquals(4, range.maxCount(3, 3, new int[][]{{2, 2}, {3, 3}}));\n  }\n\n  @Test\n  void testNoOps() {\n    assertEquals(9, range.maxCount(3, 3, new int[][]{}));\n  }\n\n  @Test\n  void testThinIntersection() {\n    assertEquals(2, range.maxCount(4, 4, new int[][]{{1, 3}, {3, 2}}));\n  }\n}\n",
+    "viz": {
+      "input": "m = 3, n = 3, ops = [[2, 2], [3, 3]]",
+      "panels": {
+        "grid": {
+          "kind": "grid",
+          "values": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      },
+      "frames": [
+        {
+          "msg": "Op [2, 2]: add 1 to the top-left 2 x 2.",
+          "set": {
+            "grid": {
+              "values": [
+                [
+                  1,
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "msg": "Op [3, 3]: add 1 to everything.",
+          "set": {
+            "grid": {
+              "values": [
+                [
+                  2,
+                  2,
+                  1
+                ],
+                [
+                  2,
+                  2,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "msg": "The max (2) is in the 2 x 2 intersection: min(2, 3) * min(2, 3) = 4 cells.",
+          "set": {
+            "grid": {
+              "marks": {
+                "0,0": "good",
+                "0,1": "good",
+                "1,0": "good",
+                "1,1": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

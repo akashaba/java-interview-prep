@@ -1,0 +1,22 @@
+# Render Blueprint: New > Blueprint, pick this repo. Fill in the values marked sync: false when asked.
+services:
+  - type: web
+    name: java-interview-prep
+    runtime: docker
+    plan: starter # 512 MB, 0.5 CPU. "free" works too but sleeps when idle and compiles slowly.
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_URL # e.g. https://java-interview-prep.onrender.com (no trailing slash)
+        sync: false
+      - key: DATABASE_URL # Neon Postgres connection string
+        sync: false
+      - key: GITHUB_CLIENT_ID
+        sync: false
+      - key: GITHUB_CLIENT_SECRET
+        sync: false
+      - key: ALLOWED_USERS # GitHub usernames allowed to sign in, comma separated
+        sync: false
+      - key: AUTH_SECRET # signs the session cookie
+        generateValue: true
+      - key: YOUTUBE_API_KEY # optional
+        sync: false

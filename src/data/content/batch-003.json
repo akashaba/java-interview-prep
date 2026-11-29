@@ -1,0 +1,323 @@
+[
+  {
+    "id": "binary-tree-in-order-traversal",
+    "title": "Binary Tree Inorder Traversal",
+    "difficulty": "Easy",
+    "topics": ["Trees", "Stacks"],
+    "statement": "Given the `root` of a binary tree, return the values of its nodes in **inorder**: left subtree, then the node, then right subtree.\n\nImplement `List<Integer> inorderTraversal(TreeNode root)` **iteratively** (without recursion).",
+    "examples": [
+      { "input": "root = [4, 2, 6, 1, 3]", "output": "[1, 2, 3, 4, 6]" },
+      { "input": "root = []", "output": "[]" }
+    ],
+    "constraints": ["0 <= number of nodes <= 100"],
+    "hints": ["Recursion uses the call stack. Use your own Stack instead.", "Go left as far as you can, pushing nodes. Then pop, visit, and go right."],
+    "approach": "## Recursive version\n`inorder(node)`: `inorder(node.left)`, add `node.val`, `inorder(node.right)`.\n\n## Iterative with a stack\nThe stack remembers the ancestors you still have to visit.\n```\ncur = root\nwhile cur != null or stack not empty:\n    while cur != null:      // slide down to the leftmost node\n        stack.push(cur); cur = cur.left\n    cur = stack.pop()       // leftmost unvisited node\n    list.add(cur.val)\n    cur = cur.right         // then handle its right subtree\n```\nFor a binary **search** tree, inorder visits the values in sorted order, which is useful in many other problems.",
+    "complexity": { "time": "O(n)", "space": "O(h)" },
+    "videoQuery": "binary tree inorder traversal iterative stack java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\nimport util.TreeNode;\n\nimport java.util.Arrays;\nimport java.util.Collections;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass BinaryTreeInOrderTraversalTest {\n\n  private final BinaryTreeInOrderTraversal traversal = new BinaryTreeInOrderTraversal();\n\n  @Test\n  void testBst() {\n    TreeNode root = new TreeNode(4);\n    root.left = new TreeNode(2);\n    root.right = new TreeNode(6);\n    root.left.left = new TreeNode(1);\n    root.left.right = new TreeNode(3);\n    assertEquals(Arrays.asList(1, 2, 3, 4, 6), traversal.inorderTraversal(root));\n  }\n\n  @Test\n  void testRightChain() {\n    TreeNode root = new TreeNode(1);\n    root.right = new TreeNode(2);\n    root.right.left = new TreeNode(3);\n    assertEquals(Arrays.asList(1, 3, 2), traversal.inorderTraversal(root));\n  }\n\n  @Test\n  void testEmpty() {\n    assertEquals(Collections.emptyList(), traversal.inorderTraversal(null));\n  }\n}\n",
+    "viz": {
+      "input": "root = [4, 2, 6, 1, 3]",
+      "panels": {
+        "tree": { "kind": "tree", "values": [4, 2, 6, 1, 3] },
+        "stack": { "kind": "stack", "values": [] },
+        "out": { "kind": "array", "label": "result", "values": [], "showIndex": false }
+      },
+      "frames": [
+        { "msg": "Slide left from the root, pushing every node: 4, 2, 1.", "set": { "tree": { "marks": { "0": "active", "1": "active", "3": "active" } }, "stack": { "values": [4, 2, 1] } } },
+        { "msg": "1 has no left child. Pop 1 and visit it. It has no right child either.", "set": { "tree": { "marks": { "0": "active", "1": "active", "3": "good" } }, "stack": { "values": [4, 2] }, "out": { "values": [1] } } },
+        { "msg": "Pop 2 and visit it. Go to its right child 3 and push it.", "set": { "tree": { "marks": { "0": "active", "1": "good", "3": "good", "4": "active" } }, "stack": { "values": [4, 3] }, "out": { "values": [1, 2] } } },
+        { "msg": "Pop 3 and visit it. No right child.", "set": { "tree": { "marks": { "0": "active", "1": "good", "3": "good", "4": "good" } }, "stack": { "values": [4] }, "out": { "values": [1, 2, 3] } } },
+        { "msg": "Pop 4 and visit it. Go right to 6 and push it.", "set": { "tree": { "marks": { "0": "good", "1": "good", "3": "good", "4": "good", "2": "active" } }, "stack": { "values": [6] }, "out": { "values": [1, 2, 3, 4] } } },
+        { "msg": "Pop 6 and visit it. Stack empty and cur is null: done. [1, 2, 3, 4, 6] is sorted because this is a BST.", "set": { "tree": { "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good" } }, "stack": { "values": [] }, "out": { "values": [1, 2, 3, 4, 6] } } }
+      ]
+    }
+  },
+  {
+    "id": "binary-tree-level-order-traversal",
+    "title": "Binary Tree Level Order Traversal",
+    "topics": ["Trees", "BFS", "Queues"],
+    "statement": "Given the `root` of a binary tree, return the values level by level, from left to right: a list with one inner list per level.\n\nImplement `List<List<Integer>> levelOrder(TreeNode root)`.",
+    "examples": [
+      { "input": "root = [3, 9, 20, null, null, 15, 7]", "output": "[[3], [9, 20], [15, 7]]" },
+      { "input": "root = []", "output": "[]" }
+    ],
+    "constraints": ["0 <= number of nodes <= 2000"],
+    "hints": ["Breadth-first search visits nodes in level order.", "At the start of each level, the queue holds exactly that level's nodes. Read its size."],
+    "approach": "## BFS, one level at a time\n1. Put the root in a queue.\n2. While the queue is not empty:\n   - `levelNum = queue.size()`: that many nodes belong to the current level.\n   - Poll exactly `levelNum` nodes, add their values to a new list, and enqueue their children (left then right).\n   - Add the list to the answer.\n\nChildren added during a level are only processed in the next iteration, because the loop stops after `levelNum` polls.",
+    "complexity": { "time": "O(n)", "space": "O(w), w = widest level" },
+    "videoQuery": "binary tree level order traversal leetcode java nikhil lohia",
+    "tests": "package leetcode.medium;\n\nimport org.junit.jupiter.api.Test;\nimport util.TreeNode;\n\nimport java.util.Arrays;\nimport java.util.Collections;\nimport java.util.List;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass BinaryTreeLevelOrderTraversalTest {\n\n  private final BinaryTreeLevelOrderTraversal traversal = new BinaryTreeLevelOrderTraversal();\n\n  @Test\n  void testThreeLevels() {\n    TreeNode root = new TreeNode(3);\n    root.left = new TreeNode(9);\n    root.right = new TreeNode(20);\n    root.right.left = new TreeNode(15);\n    root.right.right = new TreeNode(7);\n    List<List<Integer>> expected = Arrays.asList(Arrays.asList(3), Arrays.asList(9, 20), Arrays.asList(15, 7));\n    assertEquals(expected, traversal.levelOrder(root));\n  }\n\n  @Test\n  void testSingle() {\n    assertEquals(Collections.singletonList(Collections.singletonList(1)), traversal.levelOrder(new TreeNode(1)));\n  }\n\n  @Test\n  void testEmpty() {\n    assertTrue(traversal.levelOrder(null).isEmpty());\n  }\n}\n",
+    "viz": {
+      "input": "root = [3, 9, 20, null, null, 15, 7]",
+      "panels": {
+        "tree": { "kind": "tree", "values": [3, 9, 20, null, null, 15, 7] },
+        "queue": { "kind": "queue", "values": [3] },
+        "levels": { "kind": "text", "label": "result", "value": "[]" }
+      },
+      "frames": [
+        { "msg": "The queue holds level 0: just the root.", "set": { "tree": { "marks": { "0": "active" } } } },
+        { "msg": "levelNum = 1. Poll 3, enqueue 9 and 20. Level list [3].", "set": { "tree": { "marks": { "0": "good", "1": "active", "2": "active" } }, "queue": { "values": [9, 20] }, "levels": { "value": "[[3]]" } } },
+        { "msg": "levelNum = 2. Poll 9 (no children) and 20 (enqueue 15, 7). Level list [9, 20].", "set": { "tree": { "marks": { "0": "done", "1": "good", "2": "good", "5": "active", "6": "active" } }, "queue": { "values": [15, 7] }, "levels": { "value": "[[3], [9, 20]]" } } },
+        { "msg": "levelNum = 2. Poll 15 and 7. Level list [15, 7]. The queue is empty: done.", "set": { "tree": { "marks": { "0": "done", "1": "done", "2": "done", "5": "good", "6": "good" } }, "queue": { "values": [] }, "levels": { "value": "[[3], [9, 20], [15, 7]]" } } }
+      ]
+    }
+  },
+  {
+    "id": "binary-tree-right-side-view",
+    "title": "Binary Tree Right Side View",
+    "topics": ["Trees", "BFS"],
+    "statement": "Imagine standing on the right side of a binary tree. Return the values of the nodes you can see, from top to bottom: the **rightmost node of each level**.\n\nImplement `List<Integer> rightSideView(TreeNode root)`.",
+    "examples": [
+      { "input": "root = [1, 2, 3, null, 5, null, 4]", "output": "[1, 3, 4]" },
+      { "input": "root = [1, 2]", "output": "[1, 2]", "explanation": "Node 2 is a left child, but it is the only node on its level." }
+    ],
+    "constraints": ["0 <= number of nodes <= 100"],
+    "hints": ["Visible node = last node of its level.", "Level order traversal gives you each level in left-to-right order."],
+    "approach": "## Last node of every level\nRun a level-order BFS. For each level, read `levelSize = queue.size()`, poll that many nodes and remember the value of the **last** one polled. That is the rightmost node of the level.\n\nNote that the visible node is not always a right child: if the right subtree is shorter, a node from the left subtree can be the rightmost one at a deeper level.\n\n## DFS alternative\nVisit right child before left, and add a node's value when its depth equals the current size of the result list (the first node reached at each depth).",
+    "complexity": { "time": "O(n)", "space": "O(w)" },
+    "videoQuery": "binary tree right side view leetcode java nikhil lohia",
+    "viz": {
+      "input": "root = [1, 2, 3, null, 5, null, 4]",
+      "panels": {
+        "tree": { "kind": "tree", "values": [1, 2, 3, null, 5, null, 4] },
+        "queue": { "kind": "queue", "values": [1] },
+        "view": { "kind": "array", "label": "right side view", "values": [], "showIndex": false }
+      },
+      "frames": [
+        { "msg": "Level 0 has only node 1. It is the last of its level, so we see it.", "set": { "tree": { "marks": { "0": "good" } }, "queue": { "values": [2, 3] }, "view": { "values": [1] } } },
+        { "msg": "Level 1 = [2, 3]. The last one polled is 3.", "set": { "tree": { "marks": { "0": "done", "1": "muted", "2": "good" } }, "queue": { "values": [5, 4] }, "view": { "values": [1, 3] } } },
+        { "msg": "Level 2 = [5, 4]. The last one polled is 4.", "set": { "tree": { "marks": { "0": "done", "1": "muted", "2": "done", "4": "muted", "6": "good" } }, "queue": { "values": [] }, "view": { "values": [1, 3, 4] } } },
+        { "msg": "Queue empty. The right side view is [1, 3, 4].", "set": { "tree": { "marks": { "0": "good", "2": "good", "6": "good" } }, "view": { "marks": { "0": "good", "1": "good", "2": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "binary-tree-zigzag-level-order-traversal",
+    "title": "Binary Tree Zigzag Level Order Traversal",
+    "topics": ["Trees", "BFS", "Stacks"],
+    "statement": "Given the `root` of a binary tree, return its level order traversal in **zigzag** order: the first level left to right, the next right to left, and so on, alternating.\n\nImplement `List<List<Integer>> zigzagLevelOrder(TreeNode root)`.",
+    "examples": [
+      { "input": "root = [3, 9, 20, null, null, 15, 7]", "output": "[[3], [20, 9], [15, 7]]" }
+    ],
+    "constraints": ["0 <= number of nodes <= 2000"],
+    "hints": ["Do a normal level order traversal.", "Reverse every second level before adding it."],
+    "approach": "## Normal BFS, flip every other level\nThe order in which nodes are **visited** stays the normal left-to-right BFS. Only the order in which a level's values are **written** changes.\n\n1. BFS level by level using `size = queue.size()`.\n2. Keep a boolean `flag`. On normal levels, append values to the list. On flipped levels, push values on a stack, then pop them all into the list (reversing them).\n3. Toggle `flag` after each level.\n\nAlternatives: `Collections.reverse(level)`, or `addFirst` into a `LinkedList`.",
+    "complexity": { "time": "O(n)", "space": "O(w)" },
+    "videoQuery": "binary tree zigzag level order traversal leetcode java nikhil lohia",
+    "viz": {
+      "input": "root = [3, 9, 20, null, null, 15, 7]",
+      "panels": {
+        "tree": { "kind": "tree", "values": [3, 9, 20, null, null, 15, 7] },
+        "state": { "kind": "vars", "values": { "flag (reverse?)": false } },
+        "levels": { "kind": "text", "label": "result", "value": "[]" }
+      },
+      "frames": [
+        { "msg": "Level 0, left to right: [3].", "set": { "tree": { "marks": { "0": "good" } }, "levels": { "value": "[[3]]" } } },
+        { "msg": "Level 1 is visited as 9, 20 but flag is true, so the stack reverses it: [20, 9].", "set": { "tree": { "marks": { "0": "done", "1": "active", "2": "active" } }, "state": { "values": { "flag (reverse?)": true }, "marks": { "flag (reverse?)": "active" } }, "levels": { "value": "[[3], [20, 9]]" } } },
+        { "msg": "Level 2 is back to left to right: [15, 7].", "set": { "tree": { "marks": { "0": "done", "1": "done", "2": "done", "5": "good", "6": "good" } }, "state": { "values": { "flag (reverse?)": false }, "marks": {} }, "levels": { "value": "[[3], [20, 9], [15, 7]]" } } }
+      ]
+    }
+  },
+  {
+    "id": "birthday-cake-candles",
+    "title": "Birthday Cake Candles",
+    "difficulty": "Easy",
+    "topics": ["Arrays", "Counting"],
+    "statement": "You are given the heights of the candles on a birthday cake. A child can only blow out the **tallest** candles. Count how many candles are tallest.\n\nImplement `int birthdayCakeCandles(List<Integer> candles)` and a single-pass version `birthdayCakeCandlesStream(List<Integer> candles)`.",
+    "examples": [
+      { "input": "candles = [3, 2, 1, 3]", "output": "2" },
+      { "input": "candles = [4, 4, 1, 3]", "output": "2" }
+    ],
+    "constraints": ["1 <= n <= 10^5", "1 <= candles[i] <= 10^7"],
+    "hints": ["Find the maximum, then count how often it appears.", "Can you do both in one pass?"],
+    "approach": "## Two passes\nFind the maximum height, then count how many candles have that height.\n\n## One pass\nKeep `maximum` and `count` together:\n- taller candle than `maximum`: new maximum, `count = 1`\n- equal to `maximum`: `count++`\n- shorter: ignore\n\nThe one-pass version works even if the data arrives as a stream you can only read once.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "birthday cake candles hackerrank java",
+    "viz": {
+      "input": "candles = [3, 2, 1, 3]  (single pass)",
+      "panels": {
+        "candles": { "kind": "array", "values": [3, 2, 1, 3] },
+        "state": { "kind": "vars", "values": { "maximum": "-inf", "count": 0 } }
+      },
+      "frames": [
+        { "msg": "3 is taller than anything seen: maximum = 3, count = 1.", "set": { "candles": { "pointers": { "i": 0 }, "marks": { "0": "good" } }, "state": { "values": { "maximum": 3, "count": 1 } } } },
+        { "msg": "2 is shorter. Ignore it.", "set": { "candles": { "pointers": { "i": 1 }, "marks": { "0": "good", "1": "muted" } } } },
+        { "msg": "1 is shorter. Ignore it.", "set": { "candles": { "pointers": { "i": 2 }, "marks": { "0": "good", "1": "muted", "2": "muted" } } } },
+        { "msg": "3 equals the maximum: count = 2. Answer: 2.", "set": { "candles": { "pointers": { "i": 3 }, "marks": { "0": "good", "1": "muted", "2": "muted", "3": "good" } }, "state": { "values": { "maximum": 3, "count": 2 }, "marks": { "count": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "boats-to-save-people",
+    "title": "Boats to Save People",
+    "topics": ["Arrays", "Two Pointers", "Greedy", "Sorting"],
+    "statement": "`people[i]` is the weight of person `i`. Every boat can carry at most **two** people, and their total weight must be at most `limit` (no person is heavier than `limit`).\n\nReturn the minimum number of boats needed to carry everyone. Implement `int numRescueBoats(int[] people, int limit)`.",
+    "examples": [
+      { "input": "people = [1, 2], limit = 3", "output": "1" },
+      { "input": "people = [3, 2, 2, 1], limit = 3", "output": "3", "explanation": "(1, 2), (2), (3)." },
+      { "input": "people = [3, 5, 3, 4], limit = 5", "output": "4" }
+    ],
+    "constraints": ["1 <= people.length <= 5 * 10^4", "1 <= people[i] <= limit <= 3 * 10^4"],
+    "hints": ["The heaviest person needs a boat no matter what. Who is the best partner for them?", "Sort, then use two pointers from both ends."],
+    "approach": "## Greedy with two pointers\nSort the weights. Point `left` at the lightest and `right` at the heaviest person.\n\nThe heaviest person always needs a boat. If the lightest person fits with them, put them together (`left++`); if not, nobody else fits either, so the heaviest goes alone. Either way, `right--` and `boats++`.\n\nPairing the heaviest with the lightest is never worse than any other choice: if the lightest cannot fit, no one can.",
+    "complexity": { "time": "O(n log n)", "space": "O(1) extra" },
+    "videoQuery": "boats to save people leetcode java nikhil lohia",
+    "viz": {
+      "input": "people = [3, 2, 2, 1], limit = 3",
+      "panels": {
+        "people": { "kind": "array", "values": [3, 2, 2, 1] },
+        "state": { "kind": "vars", "values": { "boats": 0 } }
+      },
+      "frames": [
+        { "msg": "Sort the weights: [1, 2, 2, 3]. left = lightest, right = heaviest.", "set": { "people": { "values": [1, 2, 2, 3], "pointers": { "left": 0, "right": 3 } } } },
+        { "msg": "1 + 3 = 4 > 3. The heaviest (3) goes alone. boats = 1.", "set": { "people": { "pointers": { "left": 0, "right": 2 }, "marks": { "3": "done" } }, "state": { "values": { "boats": 1 } } } },
+        { "msg": "1 + 2 = 3 <= 3. They share a boat. boats = 2.", "set": { "people": { "pointers": { "left": 1, "right": 1 }, "marks": { "3": "done", "0": "good", "2": "good" } }, "state": { "values": { "boats": 2 } } } },
+        { "msg": "left == right: one person left (2), who takes the last boat. boats = 3.", "set": { "people": { "pointers": {}, "marks": { "3": "done", "0": "done", "2": "done", "1": "good" } }, "state": { "values": { "boats": 3 }, "marks": { "boats": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "braces",
+    "title": "Braces",
+    "difficulty": "Easy",
+    "topics": ["Strings", "Stacks"],
+    "statement": "You are given an array of strings, each made of the characters `(){}[]`. For each string decide whether its braces are balanced and properly nested.\n\nImplement `static String[] braces(String[] values)` which returns `\"YES\"` or `\"NO\"` for each input string, in order.",
+    "examples": [
+      { "input": "values = [\"{}[]()\", \"{[}]}\"]", "output": "[\"YES\", \"NO\"]" }
+    ],
+    "constraints": ["1 <= values.length <= 15", "1 <= values[i].length <= 100"],
+    "hints": ["Solve the single-string version first (Valid Parentheses).", "Then apply it to every string."],
+    "approach": "## Reuse a validator\nWrite `isValid(String s)` with a stack: for an opening bracket push the closing bracket you expect; for a closing bracket, the stack must be non-empty and the popped value must equal it. At the end the stack must be empty.\n\nThen map each string to `\"YES\"` or `\"NO\"` using that helper.",
+    "complexity": { "time": "O(total length)", "space": "O(longest string)" },
+    "videoQuery": "valid parentheses stack java",
+    "tests": "package hackerrank.expedia;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass BracesTest {\n\n  @Test\n  void testExample() {\n    assertArrayEquals(new String[]{\"YES\", \"NO\"}, Braces.braces(new String[]{\"{}[]()\", \"{[}]}\"}));\n  }\n\n  @Test\n  void testNested() {\n    assertArrayEquals(new String[]{\"YES\", \"NO\", \"NO\"}, Braces.braces(new String[]{\"{[()]}\", \"((\", \")(\"}));\n  }\n}\n",
+    "viz": {
+      "input": "values[1] = \"{[}]}\"",
+      "panels": {
+        "s": { "kind": "array", "values": ["{", "[", "}", "]", "}"] },
+        "stack": { "kind": "stack", "label": "expected closers", "values": [] }
+      },
+      "frames": [
+        { "msg": "'{' pushes '}', '[' pushes ']'.", "set": { "s": { "pointers": { "i": 1 }, "marks": { "0": "active", "1": "active" } }, "stack": { "values": ["}", "]"] } } },
+        { "msg": "'}' arrives, but the top of the stack expects ']'. Mismatch.", "set": { "s": { "pointers": { "i": 2 }, "marks": { "0": "active", "1": "bad", "2": "bad" } }, "stack": { "values": ["}"] } } },
+        { "msg": "So this string gets \"NO\". The first string \"{}[]()\" matches every pair and gets \"YES\".", "set": { "s": { "pointers": {} } } }
+      ]
+    }
+  },
+  {
+    "id": "brackets",
+    "title": "Unmatched Brackets",
+    "difficulty": "Easy",
+    "topics": ["Strings", "Stacks"],
+    "statement": "You are given a string of round brackets in which every `)` has a matching `(` before it. Some `(` may never be closed.\n\nReturn how many `(` are left unmatched. Implement `static int bracketMatch(String bracketString)`.",
+    "examples": [
+      { "input": "\"(()\"", "output": "1" },
+      { "input": "\"()()\"", "output": "0" },
+      { "input": "\"(((\"", "output": "3" }
+    ],
+    "constraints": ["Every ')' is guaranteed to have a '(' before it"],
+    "hints": ["A ')' always cancels the most recent unmatched '('.", "You only need a counter, not a real stack."],
+    "approach": "## Stack (or a counter)\nPush on `(` and pop on `)`. Every pop cancels one open bracket, so whatever remains on the stack at the end is unmatched. Return the stack size.\n\nBecause there is only one bracket type, the stack only ever holds `(` characters, so an integer counter does the same job in O(1) space: `+1` for `(`, `-1` for `)`.\n\nIf the input could contain a `)` with nothing to match, you would also count those separately (when the counter is already 0).",
+    "complexity": { "time": "O(n)", "space": "O(n) with a stack, O(1) with a counter" },
+    "videoQuery": "minimum add to make parentheses valid java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass BracketsTest {\n\n  @Test\n  void testOneOpen() {\n    assertEquals(1, Brackets.bracketMatch(\"(()\"));\n  }\n\n  @Test\n  void testBalanced() {\n    assertEquals(0, Brackets.bracketMatch(\"()()\"));\n    assertEquals(0, Brackets.bracketMatch(\"\"));\n  }\n\n  @Test\n  void testAllOpen() {\n    assertEquals(3, Brackets.bracketMatch(\"(((\"));\n  }\n}\n",
+    "viz": {
+      "input": "\"(()\"",
+      "panels": {
+        "s": { "kind": "array", "values": ["(", "(", ")"] },
+        "stack": { "kind": "stack", "values": [] }
+      },
+      "frames": [
+        { "msg": "'(' opens: push.", "set": { "s": { "pointers": { "i": 0 }, "marks": { "0": "active" } }, "stack": { "values": ["("] } } },
+        { "msg": "'(' opens: push.", "set": { "s": { "pointers": { "i": 1 }, "marks": { "0": "active", "1": "active" } }, "stack": { "values": ["(", "("] } } },
+        { "msg": "')' closes the most recent '(': pop.", "set": { "s": { "pointers": { "i": 2 }, "marks": { "0": "active", "1": "good", "2": "good" } }, "stack": { "values": ["("] } } },
+        { "msg": "One '(' is still on the stack. Answer: 1.", "set": { "s": { "pointers": {}, "marks": { "0": "bad", "1": "good", "2": "good" } }, "stack": { "marks": { "0": "bad" } } } }
+      ]
+    }
+  },
+  {
+    "id": "bucket-sort",
+    "title": "Bucket Sort",
+    "topics": ["Arrays", "Sorting"],
+    "statement": "Sort an integer array in place using **bucket sort**: spread the values into a number of buckets that each cover a range of values, sort each bucket, and then concatenate the buckets.\n\nImplement `static void bucketSort(int[] arr, int noOfBuckets)`. The array may contain negative numbers.",
+    "examples": [
+      { "input": "arr = [7, 3, 9, 5, 4, 8, 0, 1], noOfBuckets = 5", "output": "[0, 1, 3, 4, 5, 7, 8, 9]" }
+    ],
+    "constraints": ["noOfBuckets >= 1"],
+    "hints": ["Shift all values so the minimum becomes 0, so negatives are handled.", "bucket = value / bucketRange, where bucketRange = ceil(range / noOfBuckets)."],
+    "approach": "## Idea\nIf values are spread fairly evenly, putting them into buckets by value range means each bucket only holds a few items, which are cheap to sort.\n\n## Steps\n1. **Shift** every value by the minimum (`offset`) so all values are `>= 0`.\n2. `bucketRange = ceil((max - min) / noOfBuckets)`.\n3. Put each value `v` in bucket `v / bucketRange` (the max value would land one past the end, so clamp it into the last bucket).\n4. Sort each bucket (any sort works; insertion sort is classic for small buckets).\n5. Read the buckets in order back into the array, then add the `offset` back.\n\nBecause bucket `k` only holds values smaller than bucket `k + 1`, the concatenation is sorted.",
+    "complexity": { "time": "O(n + k) average, O(n log n) worst", "space": "O(n + k)" },
+    "videoQuery": "bucket sort algorithm java nikhil lohia",
+    "viz": {
+      "input": "arr = [7, 3, 9, 5, 4, 8, 0, 1], 5 buckets",
+      "panels": {
+        "arr": { "kind": "array", "values": [7, 3, 9, 5, 4, 8, 0, 1] },
+        "buckets": { "kind": "map", "label": "buckets (range of 2 each)", "entries": [["0: 0-1", ""], ["1: 2-3", ""], ["2: 4-5", ""], ["3: 6-7", ""], ["4: 8-9", ""]] }
+      },
+      "frames": [
+        { "msg": "min = 0, max = 9, range = 9. bucketRange = ceil(9 / 5) = 2. Bucket of v is v / 2.", "set": {} },
+        { "msg": "Drop each value into its bucket: 7 -> 3, 3 -> 1, 9 -> 4, 5 -> 2, 4 -> 2, 8 -> 4, 0 -> 0, 1 -> 0.", "set": { "arr": { "marks": { "0": "done", "1": "done", "2": "done", "3": "done", "4": "done", "5": "done", "6": "done", "7": "done" } }, "buckets": { "entries": [["0: 0-1", "0, 1"], ["1: 2-3", "3"], ["2: 4-5", "5, 4"], ["3: 6-7", "7"], ["4: 8-9", "9, 8"]] } } },
+        { "msg": "Sort each small bucket on its own.", "set": { "buckets": { "entries": [["0: 0-1", "0, 1"], ["1: 2-3", "3"], ["2: 4-5", "4, 5"], ["3: 6-7", "7"], ["4: 8-9", "8, 9"]], "marks": { "2: 4-5": "active", "4: 8-9": "active" } } } },
+        { "msg": "Concatenate buckets 0..4 back into the array. It is sorted.", "set": { "arr": { "values": [0, 1, 3, 4, 5, 7, 8, 9], "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good", "5": "good", "6": "good", "7": "good" } }, "buckets": { "marks": {} } } }
+      ]
+    }
+  },
+  {
+    "id": "camel-case",
+    "title": "CamelCase",
+    "difficulty": "Easy",
+    "topics": ["Strings"],
+    "statement": "A camelCase string joins words together: the first word is all lowercase and every following word starts with an uppercase letter. Return the number of words.\n\nImplement `int camelcase(String s)`.",
+    "examples": [
+      { "input": "s = \"oneTwoThree\"", "output": "3" },
+      { "input": "s = \"saveChangesInTheEditor\"", "output": "5" }
+    ],
+    "constraints": ["1 <= s.length <= 10^5"],
+    "hints": ["Every uppercase letter starts a new word.", "Don't forget the first word, which has no uppercase letter."],
+    "approach": "## Count the capitals\nEvery word after the first starts with an uppercase letter, so:\n\n`words = (number of uppercase letters) + 1`\n\nCheck uppercase with `c >= 'A' && c <= 'Z'` or `Character.isUpperCase(c)`.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "camelcase hackerrank java",
+    "viz": {
+      "input": "s = \"oneTwoThree\"",
+      "panels": {
+        "s": { "kind": "array", "values": ["o", "n", "e", "T", "w", "o", "T", "h", "r", "e", "e"] },
+        "state": { "kind": "vars", "values": { "capitals": 0 } }
+      },
+      "frames": [
+        { "msg": "Scan for uppercase letters.", "set": {} },
+        { "msg": "'T' at index 3 starts a word. capitals = 1.", "set": { "s": { "marks": { "3": "good" } }, "state": { "values": { "capitals": 1 } } } },
+        { "msg": "'T' at index 6 starts another word. capitals = 2.", "set": { "s": { "marks": { "3": "good", "6": "good" } }, "state": { "values": { "capitals": 2 } } } },
+        { "msg": "Add 1 for the first word \"one\": 2 + 1 = 3 words.", "set": { "s": { "window": [0, 2], "marks": { "3": "good", "6": "good" } }, "state": { "values": { "capitals": 2, "words": 3 }, "marks": { "words": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "candy",
+    "title": "Candy",
+    "topics": ["Arrays", "Greedy"],
+    "statement": "Children stand in a line, each with a `rating`. Hand out candies so that:\n- every child gets at least one candy, and\n- a child with a **higher** rating than a direct neighbour gets **more** candies than that neighbour.\n\nReturn the minimum total number of candies. Implement `int candy(int[] ratings)`.",
+    "examples": [
+      { "input": "ratings = [1, 0, 2]", "output": "5", "explanation": "Candies [2, 1, 2]." },
+      { "input": "ratings = [1, 2, 2]", "output": "4", "explanation": "Candies [1, 2, 1]. Equal ratings have no constraint." }
+    ],
+    "constraints": ["1 <= n <= 2 * 10^4", "0 <= ratings[i] <= 2 * 10^4"],
+    "hints": ["Handle the left neighbour rule and the right neighbour rule separately.", "Pass left to right, then right to left, keeping the max."],
+    "approach": "## Two passes\nEach child has two rules: compared with the left neighbour and with the right neighbour. Satisfy them one direction at a time.\n\n1. Give everyone 1 candy.\n2. **Left to right**: if `ratings[i] > ratings[i-1]`, set `candies[i] = candies[i-1] + 1`. Now every left-neighbour rule holds.\n3. **Right to left**: if `ratings[i] > ratings[i+1]`, set `candies[i] = max(candies[i], candies[i+1] + 1)`. Taking the max keeps the left rule satisfied while fixing the right rule.\n4. Sum the array.\n\nEach value is the smallest that satisfies both rules, so the total is minimal.",
+    "complexity": { "time": "O(n)", "space": "O(n)" },
+    "videoQuery": "candy leetcode hard java nikhil lohia",
+    "viz": {
+      "input": "ratings = [1, 3, 2, 2, 1]",
+      "panels": {
+        "ratings": { "kind": "array", "values": [1, 3, 2, 2, 1] },
+        "candies": { "kind": "array", "values": [1, 1, 1, 1, 1] }
+      },
+      "frames": [
+        { "msg": "Everyone starts with 1 candy.", "set": {} },
+        { "msg": "Left to right: 3 > 1, so child 1 gets 1 + 1 = 2. Nobody else is higher than their left neighbour.", "set": { "ratings": { "marks": { "1": "active" } }, "candies": { "values": [1, 2, 1, 1, 1], "marks": { "1": "good" } } } },
+        { "msg": "Right to left: 2 > 1 at index 3, so it needs max(1, 1 + 1) = 2.", "set": { "ratings": { "marks": { "3": "active" } }, "candies": { "values": [1, 2, 1, 2, 1], "marks": { "3": "good" } } } },
+        { "msg": "Index 2: 2 is not greater than 2, no change. Index 1: 3 > 2, needs max(2, 1 + 1) = 2, already fine.", "set": { "ratings": { "marks": { "1": "active", "2": "muted" } }, "candies": { "marks": { "1": "done", "3": "done" } } } },
+        { "msg": "Final candies [1, 2, 1, 2, 1]. Total = 7.", "set": { "ratings": { "marks": {} }, "candies": { "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good" } } } }
+      ]
+    }
+  }
+]

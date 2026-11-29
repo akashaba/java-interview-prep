@@ -1,0 +1,1190 @@
+[
+  {
+    "id": "valid-anagram",
+    "title": "Valid Anagram",
+    "topics": [
+      "Strings",
+      "Hashing",
+      "Counting",
+      "Sorting"
+    ],
+    "statement": "Return `true` if `t` is an anagram of `s`: the same letters with the same counts, in any order. (The reference also ignores case and spaces.)\n\nImplement `boolean isAnagram(String str1, String str2)`.",
+    "examples": [
+      {
+        "input": "s = \"anagram\", t = \"nagaram\"",
+        "output": "true"
+      },
+      {
+        "input": "s = \"rat\", t = \"car\"",
+        "output": "false"
+      }
+    ],
+    "constraints": [
+      "1 <= lengths <= 5 * 10^4"
+    ],
+    "hints": [
+      "Count letters of s up and letters of t down. All counts must end at 0."
+    ],
+    "approach": "## One counter array\nUse `int[26]`: increment for each letter of `s`, decrement for each letter of `t`. The strings are anagrams exactly when every counter ends at 0. (Different lengths can be rejected immediately.)\n\n## Sorting alternative\nSort both strings and compare: O(n log n). For Unicode input, use a `HashMap<Character, Integer>` instead of a fixed array.",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "videoQuery": "valid anagram leetcode java nikhil lohia",
+    "viz": {
+      "input": "s = \"rat\", t = \"car\"",
+      "panels": {
+        "counts": {
+          "kind": "map",
+          "label": "count in s minus count in t",
+          "entries": []
+        }
+      },
+      "frames": [
+        {
+          "msg": "Count s = \"rat\": r +1, a +1, t +1.",
+          "set": {
+            "counts": {
+              "entries": [
+                [
+                  "r",
+                  1
+                ],
+                [
+                  "a",
+                  1
+                ],
+                [
+                  "t",
+                  1
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "msg": "Subtract t = \"car\": c -1, a 0, r 0.",
+          "set": {
+            "counts": {
+              "entries": [
+                [
+                  "r",
+                  0
+                ],
+                [
+                  "a",
+                  0
+                ],
+                [
+                  "t",
+                  1
+                ],
+                [
+                  "c",
+                  -1
+                ]
+              ],
+              "marks": {
+                "r": "good",
+                "a": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "t and c are not 0: not an anagram. false.",
+          "set": {
+            "counts": {
+              "marks": {
+                "r": "good",
+                "a": "good",
+                "t": "bad",
+                "c": "bad"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "valid-palindrome",
+    "title": "Valid Palindrome",
+    "topics": [
+      "Strings",
+      "Two Pointers"
+    ],
+    "statement": "Return `true` if the string reads the same forwards and backwards. (The classic LeetCode version first lowercases it and removes non-alphanumeric characters; the reference compares the raw characters.)\n\nImplement `boolean validPalindrome(String s)`.",
+    "examples": [
+      {
+        "input": "s = \"racecar\"",
+        "output": "true"
+      },
+      {
+        "input": "s = \"race a car\"",
+        "output": "false"
+      }
+    ],
+    "constraints": [
+      "1 <= s.length <= 2 * 10^5"
+    ],
+    "hints": [
+      "Compare characters from both ends moving inward."
+    ],
+    "approach": "## Two pointers\n`left` at the start, `right` at the end. While `left < right`, the characters must match; move both inward. Any mismatch means it is not a palindrome.\n\nFor the LeetCode variant, skip characters that aren't letters or digits (`Character.isLetterOrDigit`) and compare with `Character.toLowerCase`. No extra string is needed.",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "videoQuery": "valid palindrome two pointers leetcode java nikhil lohia",
+    "viz": {
+      "input": "s = \"racecar\"",
+      "panels": {
+        "s": {
+          "kind": "array",
+          "values": [
+            "r",
+            "a",
+            "c",
+            "e",
+            "c",
+            "a",
+            "r"
+          ],
+          "pointers": {
+            "left": 0,
+            "right": 6
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "r == r. Move inward.",
+          "set": {
+            "s": {
+              "pointers": {
+                "left": 1,
+                "right": 5
+              },
+              "marks": {
+                "0": "good",
+                "6": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "a == a, c == c.",
+          "set": {
+            "s": {
+              "pointers": {
+                "left": 3,
+                "right": 3
+              },
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "good",
+                "4": "good",
+                "5": "good",
+                "6": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "The pointers meet at 'e'. Everything matched: true.",
+          "set": {
+            "s": {
+              "pointers": {},
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "good",
+                "3": "good",
+                "4": "good",
+                "5": "good",
+                "6": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "valid-palindrome-ii",
+    "title": "Valid Palindrome II",
+    "topics": [
+      "Strings",
+      "Two Pointers",
+      "Greedy"
+    ],
+    "statement": "Return `true` if `s` can become a palindrome after deleting **at most one** character.\n\nImplement `boolean validPalindrome(String s)`.",
+    "examples": [
+      {
+        "input": "s = \"aba\"",
+        "output": "true"
+      },
+      {
+        "input": "s = \"abca\"",
+        "output": "true",
+        "explanation": "Delete 'b' or 'c'."
+      },
+      {
+        "input": "s = \"abc\"",
+        "output": "false"
+      }
+    ],
+    "constraints": [
+      "1 <= s.length <= 10^5"
+    ],
+    "hints": [
+      "Use two pointers. At the first mismatch you must delete one of the two characters.",
+      "Try both options: skip left, or skip right, and check the rest is a palindrome."
+    ],
+    "approach": "## Two pointers with one skip\nMove `left` and `right` inward while characters match. At the first mismatch, the deleted character must be one of the two. So the answer is:\n\n`isPalindrome(left + 1, right) || isPalindrome(left, right - 1)`\n\nEach check is linear and they run at most once, so the total is O(n). (Trying to delete every character would be O(n^2).)",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "videoQuery": "valid palindrome II leetcode java nikhil lohia",
+    "viz": {
+      "input": "s = \"abca\"",
+      "panels": {
+        "s": {
+          "kind": "array",
+          "values": [
+            "a",
+            "b",
+            "c",
+            "a"
+          ],
+          "pointers": {
+            "left": 0,
+            "right": 3
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "a == a. Move inward.",
+          "set": {
+            "s": {
+              "pointers": {
+                "left": 1,
+                "right": 2
+              },
+              "marks": {
+                "0": "good",
+                "3": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "b != c: one of them must be deleted.",
+          "set": {
+            "s": {
+              "marks": {
+                "0": "good",
+                "1": "bad",
+                "2": "bad",
+                "3": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Skip 'b': the rest \"c\" is a palindrome. true.",
+          "set": {
+            "s": {
+              "pointers": {},
+              "marks": {
+                "0": "good",
+                "1": "muted",
+                "2": "good",
+                "3": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "valid-perfect-square",
+    "title": "Valid Perfect Square",
+    "topics": [
+      "Math",
+      "Binary Search"
+    ],
+    "statement": "Return `true` if `num` is a perfect square (the square of an integer), without using `sqrt`.\n\nImplement `isPerfectSquareBinary(int num)` (binary search) and `isPerfectSquareMaths(int num)` (sum of odd numbers).",
+    "examples": [
+      {
+        "input": "num = 16",
+        "output": "true"
+      },
+      {
+        "input": "num = 14",
+        "output": "false"
+      }
+    ],
+    "constraints": [
+      "1 <= num <= 2^31 - 1"
+    ],
+    "hints": [
+      "Binary search for x with x * x == num (use long).",
+      "1 + 3 + 5 + ... + (2k - 1) = k^2."
+    ],
+    "approach": "## Binary search\nSearch `x` in `[1, num]`: compute `x * x` as a `long` (it can overflow `int`). Equal: true; smaller: go right; larger: go left. O(log n).\n\n## Sum of odd numbers\nThe perfect squares are the running sums of odd numbers: 1, 1+3 = 4, 4+5 = 9, 9+7 = 16, ... Keep adding the next odd number until the sum reaches or passes `num`. O(sqrt(n)).\n\n## Newton's method\n`x = (x + num / x) / 2` converges very quickly to the integer square root.",
+    "complexity": {
+      "time": "O(log n) binary search",
+      "space": "O(1)"
+    },
+    "videoQuery": "valid perfect square binary search leetcode java nikhil lohia",
+    "viz": {
+      "input": "num = 16  (sum of odd numbers)",
+      "panels": {
+        "state": {
+          "kind": "vars",
+          "values": {
+            "odd": 1,
+            "sum": 1
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "sum = 1 (1^2). Less than 16: add the next odd number 3 -> 4 (2^2).",
+          "set": {
+            "state": {
+              "values": {
+                "odd": 3,
+                "sum": 4
+              }
+            }
+          }
+        },
+        {
+          "msg": "Add 5 -> 9 (3^2). Add 7 -> 16 (4^2).",
+          "set": {
+            "state": {
+              "values": {
+                "odd": 7,
+                "sum": 16
+              },
+              "marks": {
+                "sum": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "sum == 16: it is a perfect square.",
+          "set": {}
+        }
+      ]
+    }
+  },
+  {
+    "id": "valid-sudoku",
+    "title": "Valid Sudoku",
+    "topics": [
+      "Matrix",
+      "Hashing"
+    ],
+    "statement": "Determine whether a partially filled 9x9 Sudoku board is **valid**: each row, each column and each of the nine 3x3 boxes must not contain a repeated digit 1-9. Empty cells are `'.'`. (The board doesn't have to be solvable.)\n\nImplement `boolean isValidSudoku(char[][] board)`.",
+    "examples": [
+      {
+        "input": "a standard valid partially filled board",
+        "output": "true"
+      },
+      {
+        "input": "the same board with an extra 8 in the top-left box",
+        "output": "false"
+      }
+    ],
+    "constraints": [
+      "board is 9 x 9",
+      "Cells are digits or '.'"
+    ],
+    "hints": [
+      "Use a set per row, per column and per box.",
+      "Box index of (r, c) is (r / 3) * 3 + c / 3."
+    ],
+    "approach": "## Sets for rows, columns and boxes\nFor each unit (row, column, box), a digit may appear at most once. Add each filled cell's digit to the three sets it belongs to; if an add fails (`set.add` returns false), the board is invalid.\n\nThe reference loops `i` over the 9 units and, in the same inner loop, checks row `i`, column `i`, and box `i` (whose cells are `(3 * (i / 3) + j / 3, 3 * (i % 3) + j % 3)`).\n\nThe board is always 9x9, so this is O(81) = O(1).",
+    "complexity": {
+      "time": "O(81)",
+      "space": "O(81)"
+    },
+    "videoQuery": "valid sudoku leetcode java nikhil lohia",
+    "viz": {
+      "input": "top-left box with a duplicate 8",
+      "panels": {
+        "box": {
+          "kind": "grid",
+          "label": "top-left 3x3 box",
+          "values": [
+            [
+              "8",
+              "3",
+              "."
+            ],
+            [
+              "6",
+              ".",
+              "."
+            ],
+            [
+              ".",
+              "9",
+              "8"
+            ]
+          ]
+        },
+        "seen": {
+          "kind": "map",
+          "label": "digits seen in this box",
+          "entries": []
+        }
+      },
+      "frames": [
+        {
+          "msg": "Add 8, 3, 6, 9 to the box set: all new.",
+          "set": {
+            "box": {
+              "marks": {
+                "0,0": "good",
+                "0,1": "good",
+                "1,0": "good",
+                "2,1": "good"
+              }
+            },
+            "seen": {
+              "entries": [
+                [
+                  "8",
+                  ""
+                ],
+                [
+                  "3",
+                  ""
+                ],
+                [
+                  "6",
+                  ""
+                ],
+                [
+                  "9",
+                  ""
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "msg": "The 8 at (2,2) is already in the box set: invalid. return false.",
+          "set": {
+            "box": {
+              "marks": {
+                "0,0": "bad",
+                "0,1": "good",
+                "1,0": "good",
+                "2,1": "good",
+                "2,2": "bad"
+              }
+            },
+            "seen": {
+              "marks": {
+                "8": "bad"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "valid-tic-tac-toe-state",
+    "title": "Valid Tic-Tac-Toe State",
+    "topics": [
+      "Matrix",
+      "Strings",
+      "Simulation"
+    ],
+    "statement": "Given a 3x3 tic-tac-toe board (rows of `'X'`, `'O'` and `' '`), return `true` if this position could be reached in a valid game. X always moves first, players alternate, and the game stops as soon as someone wins.\n\nImplement `boolean validTicTacToe(String[] board)`.",
+    "examples": [
+      {
+        "input": "board = [\"O  \", \"   \", \"   \"]",
+        "output": "false",
+        "explanation": "O can't move first."
+      },
+      {
+        "input": "board = [\"XOX\", \" X \", \"   \"]",
+        "output": "false",
+        "explanation": "X has played two more moves than O."
+      },
+      {
+        "input": "board = [\"XOX\", \"O O\", \"XOX\"]",
+        "output": "true"
+      }
+    ],
+    "constraints": [
+      "board is 3 x 3"
+    ],
+    "hints": [
+      "Count X's and O's: xCount must be oCount or oCount + 1.",
+      "If X won, X must have just moved (xCount = oCount + 1). If O won, counts must be equal."
+    ],
+    "approach": "## Rules to check\n1. `xCount == oCount` or `xCount == oCount + 1` (X starts, turns alternate).\n2. If X has a line, X made the last move: `xCount == oCount + 1`.\n3. If O has a line, O made the last move: `xCount == oCount`.\n(Both winning is ruled out by 2 and 3 together.)\n\nThe reference tracks one signed counter per row, column and diagonal (+1 for X, -1 for O) plus a global `turns` counter, so a line is won when its counter hits +3 or -3.",
+    "complexity": {
+      "time": "O(1)",
+      "space": "O(1)"
+    },
+    "videoQuery": "valid tic tac toe state leetcode java",
+    "viz": {
+      "input": "board = [\"XXX\", \"OO \", \"   \"]",
+      "panels": {
+        "board": {
+          "kind": "grid",
+          "values": [
+            [
+              "X",
+              "X",
+              "X"
+            ],
+            [
+              "O",
+              "O",
+              null
+            ],
+            [
+              null,
+              null,
+              null
+            ]
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "X count": 3,
+            "O count": 2,
+            "X wins": true
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "Counts: 3 X's and 2 O's. That difference is allowed.",
+          "set": {
+            "state": {
+              "marks": {
+                "X count": "good",
+                "O count": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "X has the top row. So X must have made the last move: X = O + 1, which holds.",
+          "set": {
+            "board": {
+              "marks": {
+                "0,0": "good",
+                "0,1": "good",
+                "0,2": "good"
+              }
+            },
+            "state": {
+              "marks": {
+                "X wins": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "O has no line. Every rule holds: true.",
+          "set": {}
+        }
+      ]
+    }
+  },
+  {
+    "id": "word-break",
+    "title": "Word Break",
+    "topics": [
+      "Strings",
+      "Dynamic Programming",
+      "Hashing"
+    ],
+    "statement": "Return `true` if `s` can be split into a sequence of one or more dictionary words from `wordDict` (words may be reused).\n\nImplement `boolean wordBreak(String s, List<String> wordDict)`.",
+    "examples": [
+      {
+        "input": "s = \"leetcode\", wordDict = [\"leet\", \"code\"]",
+        "output": "true"
+      },
+      {
+        "input": "s = \"applepenapple\", wordDict = [\"apple\", \"pen\"]",
+        "output": "true"
+      },
+      {
+        "input": "s = \"catsandog\", wordDict = [\"cats\", \"dog\", \"sand\", \"and\", \"cat\"]",
+        "output": "false"
+      }
+    ],
+    "constraints": [
+      "1 <= s.length <= 300",
+      "1 <= wordDict.length <= 1000"
+    ],
+    "hints": [
+      "dp[i] = can the first i characters be split?",
+      "dp[i] is true if some dp[j] is true and s[j..i) is a word."
+    ],
+    "approach": "## Prefix DP\n`dp[i]` = the prefix `s[0..i)` can be segmented. `dp[0] = true` (empty prefix).\n\nFor each `i`, look for a split point `j < i` with `dp[j]` true and `s.substring(j, i)` in the dictionary (a `HashSet`). If found, `dp[i] = true`.\n\nOptimisation (in the reference): only try `j` within the longest dictionary word length of `i`, since a longer last piece can't be a word.\n\nThe answer is `dp[n]`. Plain recursion without memoization is exponential on inputs like `\"aaaa...b\"`.",
+    "complexity": {
+      "time": "O(n * L) substring checks, L = longest word",
+      "space": "O(n)"
+    },
+    "videoQuery": "word break dynamic programming leetcode java nikhil lohia",
+    "viz": {
+      "input": "s = \"leetcode\", wordDict = [\"leet\", \"code\"]",
+      "panels": {
+        "s": {
+          "kind": "array",
+          "values": [
+            "l",
+            "e",
+            "e",
+            "t",
+            "c",
+            "o",
+            "d",
+            "e"
+          ]
+        },
+        "dp": {
+          "kind": "array",
+          "label": "dp[i] (prefix of length i can be split)",
+          "values": [
+            true,
+            false,
+            false,
+            false,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      },
+      "frames": [
+        {
+          "msg": "dp[0] = true: the empty prefix.",
+          "set": {
+            "dp": {
+              "marks": {
+                "0": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "dp[4]: dp[0] is true and \"leet\" is a word. true.",
+          "set": {
+            "s": {
+              "window": [
+                0,
+                3
+              ]
+            },
+            "dp": {
+              "values": [
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                null
+              ],
+              "marks": {
+                "0": "active",
+                "4": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "dp[5..7]: no valid split ends there.",
+          "set": {
+            "s": {
+              "window": null
+            },
+            "dp": {
+              "values": [
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                null
+              ],
+              "marks": {
+                "4": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "dp[8]: dp[4] is true and \"code\" is a word. true: \"leet code\".",
+          "set": {
+            "s": {
+              "window": [
+                4,
+                7
+              ]
+            },
+            "dp": {
+              "values": [
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true
+              ],
+              "marks": {
+                "4": "active",
+                "8": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "word-ladder",
+    "title": "Word Ladder",
+    "topics": [
+      "Strings",
+      "BFS",
+      "Graphs",
+      "Hashing"
+    ],
+    "statement": "Transform `beginWord` into `endWord` by changing **one letter at a time**; every intermediate word must be in `wordList`. Return the number of words in the **shortest** such sequence (including both ends), or 0 if impossible.\n\nImplement `int ladderLength(String beginWord, String endWord, List<String> wordList)`.",
+    "examples": [
+      {
+        "input": "beginWord = \"hit\", endWord = \"cog\", wordList = [\"hot\",\"dot\",\"dog\",\"lot\",\"log\",\"cog\"]",
+        "output": "5",
+        "explanation": "hit -> hot -> dot -> dog -> cog."
+      },
+      {
+        "input": "same, without \"cog\" in the list",
+        "output": "0"
+      }
+    ],
+    "constraints": [
+      "1 <= word length <= 10",
+      "1 <= wordList.length <= 5000"
+    ],
+    "hints": [
+      "Words are nodes; two words are connected if they differ by one letter.",
+      "Shortest path in an unweighted graph: BFS."
+    ],
+    "approach": "## BFS over words\nStart BFS from `beginWord`. To find a word's neighbours, try changing each position to each of `a..z` and keep the results that are in the word list and not yet visited.\n\nProcess level by level (the reference uses a `null` marker between levels); the level at which `endWord` is dequeued is the answer.\n\n**Speed tip:** put `wordList` into a `HashSet`. With a `List`, every `contains` is O(n), which makes the reference much slower on big inputs. Bidirectional BFS (from both ends) cuts the search further.",
+    "complexity": {
+      "time": "O(N * L * 26) with a HashSet",
+      "space": "O(N * L)"
+    },
+    "videoQuery": "word ladder bfs leetcode hard java nikhil lohia",
+    "viz": {
+      "input": "hit -> cog, list [hot, dot, dog, lot, log, cog]",
+      "panels": {
+        "levels": {
+          "kind": "map",
+          "label": "BFS level -> words",
+          "entries": [
+            [
+              1,
+              "hit"
+            ]
+          ]
+        }
+      },
+      "frames": [
+        {
+          "msg": "Level 1: hit. Changing one letter gives only \"hot\" from the list.",
+          "set": {
+            "levels": {
+              "entries": [
+                [
+                  1,
+                  "hit"
+                ],
+                [
+                  2,
+                  "hot"
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "msg": "Level 3: from hot -> dot, lot.",
+          "set": {
+            "levels": {
+              "entries": [
+                [
+                  1,
+                  "hit"
+                ],
+                [
+                  2,
+                  "hot"
+                ],
+                [
+                  3,
+                  "dot, lot"
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "msg": "Level 4: dot -> dog, lot -> log.",
+          "set": {
+            "levels": {
+              "entries": [
+                [
+                  1,
+                  "hit"
+                ],
+                [
+                  2,
+                  "hot"
+                ],
+                [
+                  3,
+                  "dot, lot"
+                ],
+                [
+                  4,
+                  "dog, log"
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "msg": "Level 5: dog -> cog. Reached the end: the ladder has 5 words.",
+          "set": {
+            "levels": {
+              "entries": [
+                [
+                  1,
+                  "hit"
+                ],
+                [
+                  2,
+                  "hot"
+                ],
+                [
+                  3,
+                  "dot, lot"
+                ],
+                [
+                  4,
+                  "dog, log"
+                ],
+                [
+                  5,
+                  "cog"
+                ]
+              ],
+              "marks": {
+                "5": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "word-ladder-ii",
+    "title": "Word Ladder II",
+    "difficulty": "Hard",
+    "topics": [
+      "Strings",
+      "BFS",
+      "DFS",
+      "Backtracking",
+      "Graphs"
+    ],
+    "statement": "Same rules as Word Ladder, but return **all** shortest transformation sequences from `start` to `end`, each as a list of words.\n\nImplement `List<List<String>> findLadders(String start, String end, List<String> wordList)`.",
+    "examples": [
+      {
+        "input": "start = \"hit\", end = \"cog\", wordList = [\"hot\",\"dot\",\"dog\",\"lot\",\"log\",\"cog\"]",
+        "output": "[[hit,hot,dot,dog,cog], [hit,hot,lot,log,cog]]"
+      },
+      {
+        "input": "same, without \"cog\"",
+        "output": "[]"
+      }
+    ],
+    "constraints": [
+      "1 <= word length <= 5",
+      "1 <= wordList.length <= 500"
+    ],
+    "hints": [
+      "First run BFS to get every word's distance from start, stopping at the level where end is found.",
+      "Then DFS from start, only stepping to neighbours exactly one level further."
+    ],
+    "approach": "## BFS for distances, DFS for paths\n1. **BFS** from `start`, recording each word's distance and its neighbours. Stop after the level that reaches `end` (longer paths are never needed).\n2. **DFS / backtracking** from `start`: only move to a neighbour whose distance is exactly `current + 1`. Every time you reach `end`, record the path.\n\nThe distance filter guarantees that every path the DFS builds is a shortest one, and avoids exploring longer detours. (Doing DFS backwards from `end` over \"parent\" links is a common optimisation.)",
+    "complexity": {
+      "time": "O(N * L * 26 + number of paths * path length)",
+      "space": "O(N * L)"
+    },
+    "videoQuery": "word ladder II leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport java.util.ArrayList;\nimport java.util.Arrays;\nimport java.util.Collections;\nimport java.util.List;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass WordLadderIITest {\n\n  private final WordLadderII ladder = new WordLadderII();\n\n  private List<String> asStrings(List<List<String>> paths) {\n    List<String> out = new ArrayList<>();\n    for (List<String> p : paths) out.add(String.join(\">\", p));\n    Collections.sort(out);\n    return out;\n  }\n\n  @Test\n  void testTwoShortestPaths() {\n    List<String> words = Arrays.asList(\"hot\", \"dot\", \"dog\", \"lot\", \"log\", \"cog\");\n    assertEquals(Arrays.asList(\"hit>hot>dot>dog>cog\", \"hit>hot>lot>log>cog\"),\n        asStrings(ladder.findLadders(\"hit\", \"cog\", words)));\n  }\n\n  @Test\n  void testThreePaths() {\n    List<String> words = Arrays.asList(\"ted\", \"tex\", \"red\", \"tax\", \"tad\", \"den\", \"rex\", \"pee\");\n    assertEquals(Arrays.asList(\"red>rex>tex>tax\", \"red>ted>tad>tax\", \"red>ted>tex>tax\"),\n        asStrings(ladder.findLadders(\"red\", \"tax\", words)));\n  }\n\n  @Test\n  void testUnreachable() {\n    List<String> words = Arrays.asList(\"hot\", \"dot\", \"dog\", \"lot\", \"log\");\n    assertTrue(ladder.findLadders(\"hit\", \"cog\", words).isEmpty());\n  }\n}\n",
+    "viz": {
+      "input": "hit -> cog, list [hot, dot, dog, lot, log, cog]",
+      "panels": {
+        "dist": {
+          "kind": "map",
+          "label": "BFS distance from hit",
+          "entries": []
+        },
+        "paths": {
+          "kind": "text",
+          "label": "shortest paths",
+          "value": ""
+        }
+      },
+      "frames": [
+        {
+          "msg": "BFS distances: hit 0, hot 1, dot 2, lot 2, dog 3, log 3, cog 4.",
+          "set": {
+            "dist": {
+              "entries": [
+                [
+                  "hit",
+                  0
+                ],
+                [
+                  "hot",
+                  1
+                ],
+                [
+                  "dot",
+                  2
+                ],
+                [
+                  "lot",
+                  2
+                ],
+                [
+                  "dog",
+                  3
+                ],
+                [
+                  "log",
+                  3
+                ],
+                [
+                  "cog",
+                  4
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "msg": "DFS from hit, only stepping to distance + 1: hit > hot > dot > dog > cog.",
+          "set": {
+            "dist": {
+              "marks": {
+                "hit": "good",
+                "hot": "good",
+                "dot": "good",
+                "dog": "good",
+                "cog": "good"
+              }
+            },
+            "paths": {
+              "value": "hit > hot > dot > dog > cog"
+            }
+          }
+        },
+        {
+          "msg": "Backtrack to hot and take the other branch: hit > hot > lot > log > cog.",
+          "set": {
+            "dist": {
+              "marks": {
+                "hit": "good",
+                "hot": "good",
+                "lot": "good",
+                "log": "good",
+                "cog": "good",
+                "dot": "muted",
+                "dog": "muted"
+              }
+            },
+            "paths": {
+              "value": "hit > hot > dot > dog > cog\nhit > hot > lot > log > cog"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "zombie-clusters",
+    "title": "Zombie Clusters (Friend Circles)",
+    "difficulty": "Medium",
+    "topics": [
+      "Graphs",
+      "DFS",
+      "Union Find"
+    ],
+    "statement": "`zombies[i]` is a string of `'0'`/`'1'` where character `j` is `'1'` if zombie `i` knows zombie `j` (the relation is mutual and transitive for clusters). A **cluster** is a group of zombies connected directly or indirectly.\n\nReturn the number of clusters. Implement `int zombieClusterDFS(String[] zombies)`.",
+    "examples": [
+      {
+        "input": "zombies = [\"1100\", \"1110\", \"0110\", \"0001\"]",
+        "output": "2",
+        "explanation": "{0, 1, 2} and {3}."
+      },
+      {
+        "input": "zombies = [\"101\", \"011\", \"111\"]",
+        "output": "1",
+        "explanation": "0 and 1 are both connected to 2."
+      }
+    ],
+    "constraints": [
+      "1 <= n <= 300"
+    ],
+    "hints": [
+      "Each zombie is a node, the matrix is an adjacency matrix.",
+      "Count connected components with DFS or Union-Find."
+    ],
+    "approach": "## Connected components\nTreat the matrix as a graph. For each zombie not yet visited, start a DFS that visits **every** zombie it knows (all `j` with `M[i][j] == 1`, in any column), marking them visited. Each new DFS start is a new cluster.\n\n## Union-Find\nUnion `i` and `j` for every `M[i][j] == 1`; the number of distinct roots is the number of clusters.\n\nA common mistake is to only follow connections to **higher-numbered** zombies (`j > s`): a zombie linked only through a lower number is then missed.",
+    "complexity": {
+      "time": "O(n^2)",
+      "space": "O(n)"
+    },
+    "videoQuery": "number of provinces friend circles dfs java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass ZombieClustersTest {\n\n  private final ZombieClusters clusters = new ZombieClusters();\n\n  @Test\n  void testTwoClusters() {\n    assertEquals(2, clusters.zombieClusterDFS(new String[]{\"1100\", \"1110\", \"0110\", \"0001\"}));\n  }\n\n  @Test\n  void testAllSeparate() {\n    assertEquals(3, clusters.zombieClusterDFS(new String[]{\"100\", \"010\", \"001\"}));\n  }\n\n  @Test\n  void testConnectedThroughLowerIndex() {\n    assertEquals(1, clusters.zombieClusterDFS(new String[]{\"101\", \"011\", \"111\"}));\n  }\n}\n",
+    "viz": {
+      "input": "zombies = [\"1100\", \"1110\", \"0110\", \"0001\"]",
+      "panels": {
+        "m": {
+          "kind": "grid",
+          "values": [
+            [
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "rowLabels": [
+            "z0",
+            "z1",
+            "z2",
+            "z3"
+          ],
+          "colLabels": [
+            "z0",
+            "z1",
+            "z2",
+            "z3"
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "clusters": 0
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "Zombie 0 is unvisited: new cluster (1). DFS: 0 knows 1.",
+          "set": {
+            "m": {
+              "marks": {
+                "0,1": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "clusters": 1
+              }
+            }
+          }
+        },
+        {
+          "msg": "1 knows 2. So 0, 1, 2 form one cluster.",
+          "set": {
+            "m": {
+              "marks": {
+                "0,1": "good",
+                "1,2": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Zombie 3 is unvisited and knows no one else: cluster 2. Answer: 2.",
+          "set": {
+            "m": {
+              "marks": {
+                "0,1": "good",
+                "1,2": "good",
+                "3,3": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "clusters": 2
+              },
+              "marks": {
+                "clusters": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

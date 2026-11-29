@@ -1,0 +1,98 @@
+{
+  "lcof/面试题50. 第一个只出现一次的字符": {
+    "title": "First Character That Appears Only Once",
+    "topics": ["Strings", "Hashing", "Counting"],
+    "statement": "Find the first character in the string `s` that appears exactly once. If there is none, return a single space. `s` contains only lowercase letters.\n\n**Example 1:**\n\n```\nInput: s = \"abaccdeff\"\nOutput: 'b'\n```\n\n**Example 2:**\n\n```\nInput: s = \"\"\nOutput: ' '\n```\n\n**Constraints:**\n\n- `0 <= length of s <= 50000`",
+    "approach": "## Solution 1: Counting array or hash map\n\n> **Thinking**\n>\n> We need both how often each character appears and where it first appears. With only 26 letters, count first and then scan the string again in its original order.\n\nCount every character in an array $\\textit{cnt}$ (or a hash map). Then scan $s$ again and return the first character whose count is $1$; if none exists, return a space.\n\nTime complexity $O(n)$, space complexity $O(C)$, where $C = 26$ is the alphabet size."
+  },
+  "lcof/面试题51. 数组中的逆序对": {
+    "title": "Reverse Pairs in an Array",
+    "topics": ["Arrays", "Divide and Conquer", "Merge Sort"],
+    "statement": "Two numbers in an array form a reverse pair if the earlier one is greater than the later one. Given an array, return the total number of reverse pairs.\n\n**Example 1:**\n\n```\nInput: [7,5,6,4]\nOutput: 5\n```\n\n**Constraints:**\n\n- `0 <= array length <= 50000`",
+    "approach": "## Solution 1: Merge sort\n\n> **Thinking**\n>\n> Comparing every pair is quadratic. During a merge, both halves are already sorted: whenever a value is taken from the right half because it is smaller, it forms a reverse pair with every element still left in the left half, so all of them can be counted at once.\n\nRecursively count the pairs inside the left half and inside the right half, then count the pairs that cross the halves while merging: when the right element is smaller than the left element $a[i]$, add the number of remaining left elements ($\\textit{mid} - i + 1$).\n\nTime complexity $O(n \\log n)$, space complexity $O(n)$."
+  },
+  "lcof/面试题53 - II. 0～n-1中缺失的数字": {
+    "title": "Missing Number in 0 to n-1",
+    "topics": ["Arrays", "Binary Search"],
+    "statement": "A sorted array of length `n-1` holds distinct numbers, each in the range `0` to `n-1`. Exactly one of the `n` numbers in that range is missing from the array. Find it.\n\n**Example 1:**\n\n```\nInput: [0,1,3]\nOutput: 2\n```\n\n**Example 2:**\n\n```\nInput: [0,1,2,3,4,5,6,7,9]\nOutput: 8\n```\n\n**Constraints:**\n\n- `1 <= array length <= 10000`",
+    "approach": "## Solution 1: Binary search\n\n> **Thinking**\n>\n> Before the gap, $\\textit{nums}[i] = i$; after the gap, $\\textit{nums}[i] = i + 1$. So the middle element tells us which side of the gap we are on.\n\nSet $l = 0$, $r = n$ (the array length). While $l < r$, take $\\textit{mid}$: if $\\textit{nums}[\\textit{mid}] > \\textit{mid}$, the missing number is in $[l, \\textit{mid}]$, so set $r = \\textit{mid}$; otherwise it is in $[\\textit{mid} + 1, r]$. Return $l$.\n\nTime complexity $O(\\log n)$, space complexity $O(1)$."
+  },
+  "lcof/面试题54. 二叉搜索树的第k大节点": {
+    "title": "k-th Largest Node in a Binary Search Tree",
+    "topics": ["Trees", "Binary Search Trees", "DFS"],
+    "statement": "Given a binary search tree, return the value of its `k`-th largest node.\n\n**Example 1:**\n\n```\nInput: root = [3,1,4,null,2], k = 1\n   3\n  / \\\n 1   4\n  \\\n   2\nOutput: 4\n```\n\n**Example 2:**\n\n```\nInput: root = [5,3,6,2,4,null,null,1], k = 3\n       5\n      / \\\n     3   6\n    / \\\n   2   4\n  /\n 1\nOutput: 4\n```\n\n**Constraints:**\n\n- `1 <= k <= number of nodes in the tree`",
+    "approach": "## Solution 1: Reverse in-order traversal\n\n> **Thinking**\n>\n> An in-order traversal of a BST visits values in ascending order, so visiting right subtree, root, then left subtree gives descending order. The $k$-th node visited that way is the $k$-th largest.\n\nTraverse right, node, left. Decrease $k$ at each visited node; when it reaches $0$, record the node's value and stop.\n\nTime complexity $O(n)$, space complexity $O(n)$ for the recursion."
+  },
+  "lcof/面试题56 - I. 数组中数字出现的次数": {
+    "title": "Two Numbers That Appear Once",
+    "topics": ["Arrays", "Bit Manipulation"],
+    "statement": "In the integer array `nums`, every number appears twice except two numbers. Find the two numbers that appear only once. Use O(n) time and O(1) space.\n\n**Example 1:**\n\n```\nInput: nums = [4,1,4,6]\nOutput: [1,6] or [6,1]\n```\n\n**Example 2:**\n\n```\nInput: nums = [1,2,10,4,1,4,3,3]\nOutput: [2,10] or [10,2]\n```\n\n**Constraints:**\n\n- `2 <= nums.length <= 10000`",
+    "approach": "## Solution 1: Bit manipulation\n\n> **Thinking**\n>\n> XOR-ing everything cancels the pairs and leaves $x \\oplus y$ of the two single numbers. Since $x \\ne y$, that result has at least one set bit, and that bit splits $x$ and $y$ into different groups.\n\n1. XOR all numbers to get $s = x \\oplus y$.\n2. Take its lowest set bit, $\\textit{lb} = s \\mathbin{\\&} -s$.\n3. XOR together every number that has that bit set; the pairs cancel and $x$ remains. Then $y = s \\oplus x$.\n\nTime complexity $O(n)$, space complexity $O(1)$."
+  },
+  "lcof/面试题56 - II. 数组中数字出现的次数 II": {
+    "title": "Number That Appears Once When Others Appear Three Times",
+    "topics": ["Arrays", "Bit Manipulation"],
+    "statement": "In the array `nums`, every number appears three times except one, which appears once. Find that number.\n\n**Example 1:**\n\n```\nInput: nums = [3,4,3,3]\nOutput: 4\n```\n\n**Example 2:**\n\n```\nInput: nums = [9,1,7,9,7,9,7]\nOutput: 1\n```\n\n**Constraints:**\n\n- `1 <= nums.length <= 10000`\n- `1 <= nums[i] < 2^31`",
+    "approach": "## Solution 1: Count each bit\n\n> **Thinking**\n>\n> XOR cannot cancel numbers that appear three times. Instead, count the $1$s at each bit position: the count modulo $3$ is exactly that bit of the single number.\n\nUse an array $\\textit{cnt}$ of length 32. For every number, add each of its bits to the matching counter. Then build the answer: bit $i$ is $1$ when $\\textit{cnt}[i] \\bmod 3 = 1$.\n\nTime complexity $O(n \\times C)$, space complexity $O(C)$, where $C = 32$."
+  },
+  "lcof/面试题57 - II. 和为s的连续正数序列": {
+    "title": "Consecutive Positive Sequences with Sum s",
+    "topics": ["Math", "Two Pointers", "Sliding Window"],
+    "statement": "Given a positive integer `target`, return every sequence of consecutive positive integers (at least two numbers) whose sum is `target`.\n\nNumbers inside a sequence go from small to large, and sequences are ordered by their first number.\n\n**Example 1:**\n\n```\nInput: target = 9\nOutput: [[2,3,4],[4,5]]\n```\n\n**Example 2:**\n\n```\nInput: target = 15\nOutput: [[1,2,3,4,5],[4,5,6],[7,8]]\n```\n\n**Constraints:**\n\n- `1 <= target <= 10^5`",
+    "approach": "## Solution 1: Two pointers\n\n> **Thinking**\n>\n> The sum of a run $[l, r]$ is $(l + r)(r - l + 1) / 2$. If it is too small, extend the right end; if it is too big, drop numbers from the left.\n\nStart with $l = 1$, $r = 2$. While $l < r$: compute the sum $s$ of $[l, r]$. If $s = \\textit{target}$, record the run and move $l$ right; if $s < \\textit{target}$, move $r$ right; otherwise move $l$ right. The loop ends once $l$ passes half of the target.\n\nTime complexity $O(\\textit{target})$, space complexity $O(1)$."
+  },
+  "lcof/面试题57. 和为s的两个数字": {
+    "title": "Two Numbers with Sum s",
+    "topics": ["Arrays", "Two Pointers", "Binary Search"],
+    "statement": "Given an array sorted in increasing order and a number `s`, find two numbers in the array whose sum is exactly `s`. If several pairs work, return any one.\n\n**Example 1:**\n\n```\nInput: nums = [2,7,11,15], target = 9\nOutput: [2,7] or [7,2]\n```\n\n**Example 2:**\n\n```\nInput: nums = [10,26,30,31,47,60], target = 40\nOutput: [10,30] or [30,10]\n```\n\n**Constraints:**\n\n- `1 <= nums.length <= 10^5`\n- `1 <= nums[i] <= 10^6`",
+    "approach": "## Solution 1: Two pointers\n\n> **Thinking**\n>\n> The array is sorted, so the pair sum moves predictably with the pointers: moving the left pointer right increases it, moving the right pointer left decreases it. No hash table is needed.\n\nStart with $l = 0$ and $r = n - 1$. If $\\textit{nums}[l] + \\textit{nums}[r] = \\textit{target}$, return the pair. If the sum is smaller, move $l$ right; if larger, move $r$ left.\n\nTime complexity $O(n)$, space complexity $O(1)$."
+  },
+  "lcof/面试题58 - II. 左旋转字符串": {
+    "title": "Left Rotate a String",
+    "topics": ["Strings", "Two Pointers"],
+    "statement": "Left-rotating a string moves some characters from its front to its end. Implement left rotation: for example, given the string \"abcdefg\" and the number 2, return \"cdefgab\".\n\n**Example 1:**\n\n```\nInput: s = \"abcdefg\", k = 2\nOutput: \"cdefgab\"\n```\n\n**Example 2:**\n\n```\nInput: s = \"lrloseumgh\", k = 6\nOutput: \"umghlrlose\"\n```\n\n**Constraints:**\n\n- `1 <= k < s.length <= 10000`",
+    "approach": "## Solution 1: Simulation\n\n> **Thinking**\n>\n> Rotating left by $n$ just moves the prefix to the end.\n\nReturn `s.substring(n) + s.substring(0, n)`. Alternatively, reverse the first $n$ characters, reverse the rest, then reverse the whole string; the result is the same.\n\nTime complexity $O(n)$, space complexity $O(n)$."
+  },
+  "lcof/面试题59 - II. 队列的最大值": {
+    "title": "Max Queue",
+    "topics": ["Queues", "Design", "Monotonic Queue"],
+    "statement": "Design a queue with a function `max_value` that returns the largest value in the queue. `max_value`, `push_back` and `pop_front` must all run in **amortised** O(1) time.\n\nIf the queue is empty, `pop_front` and `max_value` return `-1`.\n\n**Example 1:**\n\n```\nInput:\n[\"MaxQueue\",\"push_back\",\"push_back\",\"max_value\",\"pop_front\",\"max_value\"]\n[[],[1],[2],[],[],[]]\nOutput: [null,null,null,2,1,2]\n```\n\n**Example 2:**\n\n```\nInput:\n[\"MaxQueue\",\"pop_front\",\"max_value\"]\n[[],[],[]]\nOutput: [null,-1,-1]\n```\n\n**Constraints:**\n\n- `1 <= total calls to push_back, pop_front and max_value <= 10000`\n- `1 <= value <= 10^5`",
+    "approach": "## Solution 1: Queue plus monotonic deque\n\n> **Thinking**\n>\n> Scanning a plain queue for its maximum is linear. As in the sliding window maximum problem, keep a second deque whose values decrease from front to back; its front is always the maximum.\n\nKeep $q_1$ with all elements and $q_2$ as the decreasing deque.\n\n- `max_value()`: return the front of $q_2$, or $-1$ if it is empty.\n- `push_back(x)`: pop from the back of $q_2$ every value smaller than $x$, then append $x$ to both $q_1$ and $q_2$.\n- `pop_front()`: if $q_1$ is empty, return $-1$. Otherwise, if the front of $q_1$ equals the front of $q_2$, pop $q_2$ too; then pop and return the front of $q_1$.\n\nAll operations are amortised $O(1)$; space complexity $O(n)$."
+  },
+  "lcof/面试题60. n个骰子的点数": {
+    "title": "Dice Sum Probabilities",
+    "topics": ["Dynamic Programming", "Math"],
+    "statement": "Throw `n` dice; the sum of the faces showing is `s`. Given `n`, return the probability of every possible value of `s`.\n\nReturn the answer as an array of doubles, where element `i` is the probability of the `i`-th smallest possible sum.\n\n**Example 1:**\n\n```\nInput: 1\nOutput: [0.16667,0.16667,0.16667,0.16667,0.16667,0.16667]\n```\n\n**Example 2:**\n\n```\nInput: 2\nOutput: [0.02778,0.05556,0.08333,0.11111,0.13889,0.16667,0.13889,0.11111,0.08333,0.05556,0.02778]\n```\n\n**Constraints:**\n\n- `1 <= n <= 11`",
+    "approach": "## Solution 1: Dynamic programming\n\n> **Thinking**\n>\n> Each die shows $1$ to $6$, so the distribution for $i$ dice comes from the distribution for $i - 1$ dice.\n\nLet $f[i][j]$ be the number of ways $i$ dice can sum to $j$:\n\n$$\nf[i][j] = \\sum_{k=1}^{6} f[i-1][j-k]\n$$\n\nwith $f[1][j] = 1$ for $j = 1..6$. The answer is $f[n][j] / 6^n$ for $j$ from $n$ to $6n$.\n\nTime complexity $O(n^2)$, space complexity $O(6n)$."
+  },
+  "lcof/面试题61. 扑克牌中的顺子": {
+    "title": "Straight in Poker",
+    "topics": ["Arrays", "Sorting", "Hashing"],
+    "statement": "Draw `5` cards at random from **several decks** of playing cards and decide whether they form a straight, that is, five consecutive values. Cards 2 to 10 are their face values, A is 1, J is 11, Q is 12 and K is 13. Jokers are 0 and can stand for any value. A cannot be treated as 14.\n\n**Example 1:**\n\n```\nInput: [1,2,3,4,5]\nOutput: True\n```\n\n**Example 2:**\n\n```\nInput: [0,0,1,2,5]\nOutput: True\n```\n\n**Constraints:**\n\n- The array has length 5.\n- Values are in the range [0, 13].",
+    "approach": "## Solution 1: One pass\n\n> **Thinking**\n>\n> Five cards fail to be a straight only if (1) a non-zero value repeats, or (2) ignoring jokers, the largest and smallest values differ by more than $4$.\n\nScan the cards, skipping $0$s. Use a set (or a boolean array) to detect repeats, returning `false` on one, and track the minimum $mi$ and maximum $mx$. At the end return $mx - mi \\le 4$.\n\nTime complexity $O(n)$, space complexity $O(n)$."
+  },
+  "lcof/面试题62. 圆圈中最后剩下的数字": {
+    "title": "Last Number Remaining in a Circle",
+    "topics": ["Math", "Recursion"],
+    "statement": "The numbers `0, 1, ..., n-1` are arranged in a circle. Starting from 0, repeatedly remove the `m`-th number (counting continues from the number after the removed one). Return the last number left in the circle.\n\nFor example, with the 5 numbers 0, 1, 2, 3, 4 and removing every 3rd number, the first four removed are 2, 0, 4, 1, so the last remaining number is 3.\n\n**Example 1:**\n\n```\nInput: n = 5, m = 3\nOutput: 3\n```\n\n**Example 2:**\n\n```\nInput: n = 10, m = 17\nOutput: 2\n```\n\n**Constraints:**\n\n- `1 <= n <= 10^5`\n- `1 <= m <= 10^6`",
+    "approach": "## Solution 1: Math (Josephus recurrence)\n\n> **Thinking**\n>\n> Simulating the circle with a list costs linear extra space and quadratic time. After one removal, the remaining $n - 1$ numbers form the same problem, and their positions map back to the original ones by a shift of $m$.\n\nLet $f(n, m)$ be the position of the survivor among $n$ numbers. Removing the $m$-th number leaves $n - 1$ numbers starting from position $m \\bmod n$, so with $x = f(n - 1, m)$:\n\n$$\nf(n, m) = (m \\bmod n + x) \\bmod n, \\quad f(1, m) = 0\n$$\n\nCompute it recursively, or iteratively from $1$ up to $n$.\n\nTime complexity $O(n)$; space $O(n)$ recursive or $O(1)$ iterative."
+  },
+  "lcof/面试题64. 求1+2+…+n": {
+    "title": "Sum 1 + 2 + ... + n",
+    "topics": ["Math", "Recursion", "Bit Manipulation"],
+    "statement": "Compute `1+2+...+n` without using multiplication or division, `for`, `while`, `if`, `else`, `switch`, `case`, or the conditional operator (`A?B:C`).\n\n**Example 1:**\n\n```\nInput: n = 3\nOutput: 6\n```\n\n**Example 2:**\n\n```\nInput: n = 9\nOutput: 45\n```\n\n**Constraints:**\n\n- `1 <= n <= 10000`",
+    "approach": "## Solution 1: Short-circuit recursion\n\n> **Thinking**\n>\n> The arithmetic-series formula needs multiplication and a loop needs `for`/`while`, both forbidden. Logical AND short-circuits, though: once $n$ reaches $0$, the right-hand side is not evaluated, so it can stop a recursion without an `if`.\n\nWrite `boolean stop = n > 0 && (n += sumNums(n - 1)) > 0;` and return `n`. The recursion adds $n - 1, n - 2, \\ldots$ down to $0$.\n\nTime complexity $O(n)$, space complexity $O(n)$."
+  },
+  "lcof/面试题65. 不用加减乘除做加法": {
+    "title": "Add Without Arithmetic Operators",
+    "topics": ["Math", "Bit Manipulation"],
+    "statement": "Write a function that returns the sum of two integers without using the operators `+`, `-`, `*` or `/` anywhere in the function body.\n\n**Example:**\n\n```\nInput: a = 1, b = 1\nOutput: 2\n```\n\n**Notes:**\n\n- `a` and `b` may be negative or 0.\n- The result fits in a 32-bit integer.",
+    "approach": "## Solution 1: Bit manipulation\n\n> **Thinking**\n>\n> Split addition into \"sum without carry\" and \"carry\". For one bit:\n>\n> | $a_i$ | $b_i$ | sum without carry | carry |\n> | ----- | ----- | ----------------- | ----- |\n> | 0 | 0 | 0 | 0 |\n> | 0 | 1 | 1 | 0 |\n> | 1 | 0 | 1 | 0 |\n> | 1 | 1 | 0 | 1 |\n>\n> The sum without carry is XOR, and the carry is AND shifted left by one.\n\nRepeat until the carry is $0$: compute `carry = (a & b) << 1`, set `a = a ^ b`, then `b = carry`. Return `a`.\n\nTime complexity $O(\\log M)$ where $M$ is the largest integer, space complexity $O(1)$."
+  },
+  "lcof/面试题66. 构建乘积数组": {
+    "title": "Product Array",
+    "topics": ["Arrays", "Prefix Sum"],
+    "statement": "Given an array `A[0,1,...,n-1]`, build an array `B[0,1,...,n-1]` where `B[i]` is the product of every element of `A` except the one at index `i`, that is `B[i]=A[0]*A[1]*...*A[i-1]*A[i+1]*...*A[n-1]`. Do not use division.\n\n**Example:**\n\n```\nInput: [1,2,3,4,5]\nOutput: [120,60,40,30,24]\n```\n\n**Notes:**\n\n- The products fit in a 32-bit integer.\n- `a.length <= 100000`",
+    "approach": "## Solution 1: Two passes\n\n> **Thinking**\n>\n> Multiplying every other element for each position is quadratic, and dividing the total would need special cases for zeros (and is forbidden here). $\\textit{ans}[i]$ is simply the product of everything on its left times everything on its right.\n\nCreate $\\textit{ans}$ of length $n$. Scan left to right with $\\textit{left} = 1$: set $\\textit{ans}[i] = \\textit{left}$, then $\\textit{left} \\leftarrow \\textit{left} \\times a[i]$. Then scan right to left with $\\textit{right} = 1$: multiply $\\textit{ans}[i]$ by $\\textit{right}$, then $\\textit{right} \\leftarrow \\textit{right} \\times a[i]$.\n\nTime complexity $O(n)$, space complexity $O(1)$ besides the answer."
+  }
+}

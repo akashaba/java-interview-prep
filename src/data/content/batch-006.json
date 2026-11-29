@@ -1,0 +1,297 @@
+[
+  {
+    "id": "cropped-message",
+    "title": "Cropped Message",
+    "topics": ["Strings"],
+    "statement": "You need to shorten a message to at most `k` characters without cutting any word in half. Words are separated by single spaces. Keep as many whole words from the beginning as fit, and do not leave a trailing space.\n\nImplement `String solution(String message, int k)`. If even the first word does not fit, return an empty string.",
+    "examples": [
+      { "input": "message = \"Codility We test coders\", k = 14", "output": "\"Codility We\"" },
+      { "input": "message = \"Why not\", k = 100", "output": "\"Why not\"" },
+      { "input": "message = \"The quick brown fox jumps over the lazy dog\", k = 39", "output": "\"The quick brown fox jumps over the lazy\"" }
+    ],
+    "constraints": ["message has no leading or trailing spaces", "k may be smaller than the first word"],
+    "hints": ["Adding a word costs 1 (space) + its length.", "Stop at the first word that would push the length past k."],
+    "approach": "## Greedy word by word\nSplit the message into words. Start with the first word (or return `\"\"` if it is already longer than `k`). Then for each next word, the new length would be `current + 1 + word.length()`:\n- if it is at most `k`, append a space and the word\n- otherwise stop: no later word can be added either, because words must stay in order\n\nReturn what you built. Since you never add a space without a word after it, there is no trailing space.",
+    "complexity": { "time": "O(n)", "space": "O(n)" },
+    "videoQuery": "codility cropped message java",
+    "tests": "package codility.painless;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass CroppedMessageTest {\n\n  private final CroppedMessage cropper = new CroppedMessage();\n\n  @Test\n  void testCropsAtWordBoundary() {\n    assertEquals(\"Codility We\", cropper.solution(\"Codility We test coders\", 14));\n  }\n\n  @Test\n  void testEverythingFits() {\n    assertEquals(\"Why not\", cropper.solution(\"Why not\", 100));\n  }\n\n  @Test\n  void testExactFit() {\n    assertEquals(\"The quick brown fox jumps over the lazy\", cropper.solution(\"The quick brown fox jumps over the lazy dog\", 39));\n  }\n\n  @Test\n  void testFirstWordTooLong() {\n    assertEquals(\"\", cropper.solution(\"asda\", 3));\n  }\n}\n",
+    "viz": {
+      "input": "message = \"Codility We test coders\", k = 14",
+      "panels": {
+        "words": { "kind": "array", "values": ["Codility", "We", "test", "coders"] },
+        "state": { "kind": "vars", "values": { "result": "\"\"", "length": 0, "k": 14 } }
+      },
+      "frames": [
+        { "msg": "\"Codility\" has 8 characters, it fits.", "set": { "words": { "marks": { "0": "good" } }, "state": { "values": { "result": "\"Codility\"", "length": 8, "k": 14 } } } },
+        { "msg": "Adding \" We\" makes 8 + 1 + 2 = 11 <= 14. Add it.", "set": { "words": { "marks": { "0": "good", "1": "good" } }, "state": { "values": { "result": "\"Codility We\"", "length": 11, "k": 14 } } } },
+        { "msg": "Adding \" test\" would make 11 + 1 + 4 = 16 > 14. Stop here.", "set": { "words": { "marks": { "0": "good", "1": "good", "2": "bad", "3": "muted" } }, "state": { "marks": { "result": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "cycle-detection",
+    "title": "Linked List Cycle Detection",
+    "difficulty": "Medium",
+    "topics": ["Linked Lists", "Two Pointers", "Hashing"],
+    "statement": "Given the `head` of a linked list, determine whether the list contains a **cycle** (some node's `next` points back to an earlier node).\n\nImplement `hasCycleHashSet(ListNode head)` and `hasCycleFloyd(ListNode head)`. Also implement `ListNode detectCycleMergePoint(ListNode head)`, which returns the node where the cycle starts (or `null`).",
+    "examples": [
+      { "input": "1 -> 2 -> 3 -> 4 -> 5 -> back to 3", "output": "true, cycle starts at node 3" },
+      { "input": "1 -> 2 -> null", "output": "false" }
+    ],
+    "constraints": ["0 <= number of nodes <= 10^4"],
+    "hints": ["Remember the nodes you have visited.", "Or: a fast pointer moving 2 steps will eventually lap a slow pointer moving 1 step if there is a loop."],
+    "approach": "## HashSet\nWalk the list, storing each node (by reference). Meeting a node twice means a cycle. O(n) memory.\n\n## Floyd's tortoise and hare (O(1) memory)\nMove `slow` one step and `fast` two steps at a time.\n- No cycle: `fast` reaches `null`.\n- Cycle: once both are inside the loop, `fast` gains one step per move, so it must land on `slow`.\n\n## Finding where the cycle starts\nAfter they meet, put one pointer back at `head` and move both **one** step at a time. They meet again exactly at the start of the cycle. (If the tail before the cycle has length `a` and they met `b` steps into the cycle, then `a` is congruent to the remaining distance around the loop, so both pointers arrive together.)",
+    "complexity": { "time": "O(n)", "space": "O(1) with Floyd, O(n) with a set" },
+    "videoQuery": "linked list cycle floyd tortoise hare java nikhil lohia",
+    "viz": {
+      "input": "1 -> 2 -> 3 -> 4 -> 5 -> back to 3",
+      "panels": {
+        "list": { "kind": "list", "values": [1, 2, 3, 4, 5], "cycleTo": 2, "pointers": { "slow": 0, "fast": 0 } }
+      },
+      "frames": [
+        { "msg": "Both pointers start at the head. The last node links back to node 3.", "set": {} },
+        { "msg": "slow moves 1 (to 2), fast moves 2 (to 3).", "set": { "list": { "pointers": { "slow": 1, "fast": 2 } } } },
+        { "msg": "slow to 3, fast to 5.", "set": { "list": { "pointers": { "slow": 2, "fast": 4 } } } },
+        { "msg": "slow to 4, fast goes 5 -> 3 -> 4. They meet at 4: there is a cycle.", "set": { "list": { "pointers": { "slow": 3, "fast": 3 }, "marks": { "3": "bad" } } } },
+        { "msg": "To find the start: move one pointer back to head, then step both by 1. head 1 -> 2 -> 3 and meeting point 4 -> 5 -> 3.", "set": { "list": { "pointers": { "p1": 2, "p2": 2 }, "marks": { "3": "done", "2": "good" } } } },
+        { "msg": "They meet at node 3, where the cycle begins.", "set": {} }
+      ]
+    }
+  },
+  {
+    "id": "cyclic-rotation",
+    "title": "Cyclic Rotation",
+    "topics": ["Arrays", "Two Pointers"],
+    "statement": "Rotate an array to the right by `k` steps: each element moves `k` positions to the right, and elements that fall off the end wrap around to the front.\n\nImplement `int[] solution(int[] nums, int k)`.",
+    "examples": [
+      { "input": "nums = [3, 8, 9, 7, 6], k = 3", "output": "[9, 7, 6, 3, 8]" },
+      { "input": "nums = [0, 0, 0], k = 1", "output": "[0, 0, 0]" },
+      { "input": "nums = [1, 2, 3, 4], k = 4", "output": "[1, 2, 3, 4]" }
+    ],
+    "constraints": ["0 <= n, k <= 100"],
+    "hints": ["Rotating by n is the same as not rotating, so use k % n.", "Three reversals do it in place."],
+    "approach": "## Three reversals (in place)\nAfter rotating right by `k`, the last `k` elements are at the front, followed by the first `n - k` elements.\n1. Reverse the whole array: the last `k` elements are now at the front, but backwards.\n2. Reverse the first `k` elements: they are in the right order.\n3. Reverse the remaining `n - k` elements: also in the right order.\n\nTake `k %= n` first so large `k` does not overflow the ranges. Handle the empty array separately.\n\n## Simpler alternative\nCopy into a new array: `result[(i + k) % n] = nums[i]`. O(n) extra space.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "rotate array reverse method java",
+    "tests": "package codility.painless;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass CyclicRotationTest {\n\n  private final CyclicRotation rotation = new CyclicRotation();\n\n  @Test\n  void testRotateThree() {\n    assertArrayEquals(new int[]{9, 7, 6, 3, 8}, rotation.solution(new int[]{3, 8, 9, 7, 6}, 3));\n  }\n\n  @Test\n  void testFullRotation() {\n    assertArrayEquals(new int[]{1, 2, 3, 4}, rotation.solution(new int[]{1, 2, 3, 4}, 4));\n  }\n\n  @Test\n  void testLargeK() {\n    assertArrayEquals(new int[]{4, 1, 2, 3}, rotation.solution(new int[]{1, 2, 3, 4}, 9));\n  }\n\n  @Test\n  void testEmpty() {\n    assertArrayEquals(new int[]{}, rotation.solution(new int[]{}, 3));\n  }\n}\n",
+    "viz": {
+      "input": "nums = [3, 8, 9, 7, 6], k = 3",
+      "panels": {
+        "nums": { "kind": "array", "values": [3, 8, 9, 7, 6] }
+      },
+      "frames": [
+        { "msg": "Goal: the last 3 elements [9, 7, 6] should move to the front.", "set": { "nums": { "marks": { "2": "active", "3": "active", "4": "active" } } } },
+        { "msg": "Reverse everything: [6, 7, 9, 8, 3].", "set": { "nums": { "values": [6, 7, 9, 8, 3], "window": [0, 4], "marks": { "0": "active", "1": "active", "2": "active" } } } },
+        { "msg": "Reverse the first k = 3: [9, 7, 6, 8, 3].", "set": { "nums": { "values": [9, 7, 6, 8, 3], "window": [0, 2], "marks": { "0": "good", "1": "good", "2": "good" } } } },
+        { "msg": "Reverse the rest: [9, 7, 6, 3, 8]. Done.", "set": { "nums": { "values": [9, 7, 6, 3, 8], "window": [3, 4], "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "daily-temperatures",
+    "title": "Daily Temperatures",
+    "topics": ["Arrays", "Stacks"],
+    "statement": "Given daily `temperatures`, return an array `answer` where `answer[i]` is the number of days you have to wait after day `i` for a **warmer** temperature. If no warmer day comes, `answer[i] = 0`.\n\nImplement `int[] dailyTemperatures(int[] temperatures)`.",
+    "examples": [
+      { "input": "temperatures = [73, 74, 75, 71, 69, 72, 76, 73]", "output": "[1, 1, 4, 2, 1, 1, 0, 0]" },
+      { "input": "temperatures = [30, 60, 90]", "output": "[1, 1, 0]" }
+    ],
+    "constraints": ["1 <= n <= 10^5", "30 <= temperatures[i] <= 100"],
+    "hints": ["For each day you want the next greater element to its right.", "A monotonic stack of indices finds all of them in one pass."],
+    "approach": "## Monotonic stack, right to left\nWalk from the last day to the first, keeping a stack of **indices** whose temperatures are strictly decreasing from bottom to top (the candidates for \"next warmer day\").\n\nFor day `idx`:\n1. Pop every index whose temperature is `<=` today's. They can never be the answer for today or for any earlier day (today is closer and at least as warm).\n2. If the stack is not empty, its top is the nearest warmer day: `answer[idx] = top - idx`.\n3. Push `idx`.\n\nEach index is pushed and popped at most once, so the whole thing is linear.",
+    "complexity": { "time": "O(n)", "space": "O(n)" },
+    "videoQuery": "daily temperatures monotonic stack leetcode java nikhil lohia",
+    "viz": {
+      "input": "temperatures = [73, 74, 75, 71, 69, 72, 76, 73]",
+      "panels": {
+        "temps": { "kind": "array", "values": [73, 74, 75, 71, 69, 72, 76, 73] },
+        "stack": { "kind": "stack", "label": "stack of indices", "values": [] },
+        "answer": { "kind": "array", "values": [0, 0, 0, 0, 0, 0, 0, 0] }
+      },
+      "frames": [
+        { "msg": "Day 7 (73): stack empty, no warmer day. Push 7.", "set": { "temps": { "pointers": { "idx": 7 } }, "stack": { "values": [7] } } },
+        { "msg": "Day 6 (76): pop 7 (73 <= 76). Empty: answer 0. Push 6.", "set": { "temps": { "pointers": { "idx": 6 } }, "stack": { "values": [6] } } },
+        { "msg": "Day 5 (72): top is day 6 (76) > 72. answer = 6 - 5 = 1. Push 5.", "set": { "temps": { "pointers": { "idx": 5 } }, "stack": { "values": [6, 5] }, "answer": { "values": [0, 0, 0, 0, 0, 1, 0, 0], "marks": { "5": "good" } } } },
+        { "msg": "Day 4 (69): top is day 5 (72). answer = 1. Push 4.", "set": { "temps": { "pointers": { "idx": 4 } }, "stack": { "values": [6, 5, 4] }, "answer": { "values": [0, 0, 0, 0, 1, 1, 0, 0], "marks": { "4": "good" } } } },
+        { "msg": "Day 3 (71): pop day 4 (69). Top is day 5 (72): answer = 2. Push 3.", "set": { "temps": { "pointers": { "idx": 3 } }, "stack": { "values": [6, 5, 3] }, "answer": { "values": [0, 0, 0, 2, 1, 1, 0, 0], "marks": { "3": "good" } } } },
+        { "msg": "Day 2 (75): pop days 3 (71) and 5 (72). Top is day 6 (76): answer = 4. Push 2.", "set": { "temps": { "pointers": { "idx": 2 } }, "stack": { "values": [6, 2] }, "answer": { "values": [0, 0, 4, 2, 1, 1, 0, 0], "marks": { "2": "good" } } } },
+        { "msg": "Days 1 and 0 each find the next day warmer: answer 1, 1. Result [1, 1, 4, 2, 1, 1, 0, 0].", "set": { "temps": { "pointers": {} }, "stack": { "values": [6, 2, 1, 0] }, "answer": { "values": [1, 1, 4, 2, 1, 1, 0, 0], "marks": { "0": "good", "1": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "day-of-the-year",
+    "title": "Day of the Year",
+    "topics": ["Math", "Strings"],
+    "statement": "Given a date string in the format `YYYY-MM-DD`, return which day of the year it is (January 1st is day 1).\n\nImplement `int dayOfYear(String date)`.",
+    "examples": [
+      { "input": "date = \"2019-01-09\"", "output": "9" },
+      { "input": "date = \"2019-02-10\"", "output": "41" },
+      { "input": "date = \"2004-03-01\"", "output": "61", "explanation": "2004 is a leap year, so February has 29 days." }
+    ],
+    "constraints": ["date is a valid date between 1900 and 2019"],
+    "hints": ["Add up the days of all the full months before this one.", "Leap year: divisible by 4, except centuries unless divisible by 400."],
+    "approach": "## Library way\n`LocalDate.parse(date).getDayOfYear()` does everything.\n\n## By hand (what an interviewer usually wants)\n1. Parse year, month and day with `substring` + `Integer.parseInt`.\n2. Month lengths: `{31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}`. If it is a leap year, February has 29.\n3. Answer = sum of the lengths of months `1..month-1` + `day`.\n\nLeap year rule: `(y % 4 == 0 && y % 100 != 0) || y % 400 == 0`.",
+    "complexity": { "time": "O(1)", "space": "O(1)" },
+    "videoQuery": "day of the year leetcode java",
+    "tests": "package leetcode.easy;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass DayOfTheYearTest {\n\n  private final DayOfTheYear dayOfTheYear = new DayOfTheYear();\n\n  @Test\n  void testJanuary() {\n    assertEquals(9, dayOfTheYear.dayOfYear(\"2019-01-09\"));\n  }\n\n  @Test\n  void testFebruary() {\n    assertEquals(41, dayOfTheYear.dayOfYear(\"2019-02-10\"));\n  }\n\n  @Test\n  void testLeapYear() {\n    assertEquals(61, dayOfTheYear.dayOfYear(\"2004-03-01\"));\n    assertEquals(60, dayOfTheYear.dayOfYear(\"1900-03-01\"));\n  }\n\n  @Test\n  void testLastDay() {\n    assertEquals(365, dayOfTheYear.dayOfYear(\"2019-12-31\"));\n  }\n}\n",
+    "viz": {
+      "input": "date = \"2004-03-01\"",
+      "panels": {
+        "months": { "kind": "array", "label": "days per month (2004 is a leap year)", "values": [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] },
+        "state": { "kind": "vars", "values": { "year": 2004, "month": 3, "day": 1, "total": 0 } }
+      },
+      "frames": [
+        { "msg": "2004 % 4 == 0 and it is not a century, so February has 29 days.", "set": { "months": { "marks": { "1": "active" } } } },
+        { "msg": "Add the full months before March: 31 + 29 = 60.", "set": { "months": { "marks": { "0": "good", "1": "good" } }, "state": { "values": { "year": 2004, "month": 3, "day": 1, "total": 60 } } } },
+        { "msg": "Add the day of the month: 60 + 1 = 61.", "set": { "state": { "values": { "year": 2004, "month": 3, "day": 1, "total": 61 }, "marks": { "total": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "decode-string",
+    "title": "Decode String",
+    "topics": ["Strings", "Stacks"],
+    "statement": "An encoded string uses the rule `k[encoded]`: the part inside the brackets is repeated exactly `k` times. Brackets can be nested. Return the decoded string.\n\nImplement `String decodeString(String s)`.",
+    "examples": [
+      { "input": "s = \"3[a]2[bc]\"", "output": "\"aaabcbc\"" },
+      { "input": "s = \"3[a2[c]]\"", "output": "\"accaccacc\"" },
+      { "input": "s = \"2[abc]3[cd]ef\"", "output": "\"abcabccdcdcdef\"" }
+    ],
+    "constraints": ["1 <= s.length <= 30", "k can have several digits"],
+    "hints": ["Inner brackets must be expanded before outer ones.", "Use one stack for the counts and one for the text built so far."],
+    "approach": "## Two stacks\n- `numStack` holds repeat counts waiting for their `]`.\n- `stringStack` holds pieces of text and `[` markers.\n\nScan the string:\n- **digit**: build the number `k = k * 10 + digit` (counts can be multi-digit).\n- **`[`**: push `k` on `numStack`, reset `k`, push the `[` marker.\n- **letter**: push it.\n- **`]`**: pop pieces until the `[` marker and join them (this is the inner text, already decoded), pop the marker, repeat the text `numStack.pop()` times and push the result back as one piece.\n\nAt the end, join everything left on `stringStack`. Nested brackets work because the inner `]` is always processed before the outer one.",
+    "complexity": { "time": "O(output length)", "space": "O(output length)" },
+    "videoQuery": "decode string leetcode stack java nikhil lohia",
+    "viz": {
+      "input": "s = \"3[a2[c]]\"",
+      "panels": {
+        "s": { "kind": "array", "values": ["3", "[", "a", "2", "[", "c", "]", "]"] },
+        "nums": { "kind": "stack", "label": "numStack", "values": [] },
+        "strs": { "kind": "stack", "label": "stringStack", "values": [] }
+      },
+      "frames": [
+        { "msg": "'3' then '[': push count 3 and a '[' marker.", "set": { "s": { "pointers": { "i": 1 } }, "nums": { "values": [3] }, "strs": { "values": ["["] } } },
+        { "msg": "'a' is pushed. '2' then '[': push count 2 and another marker.", "set": { "s": { "pointers": { "i": 4 } }, "nums": { "values": [3, 2] }, "strs": { "values": ["[", "a", "["] } } },
+        { "msg": "'c' is pushed.", "set": { "s": { "pointers": { "i": 5 } }, "strs": { "values": ["[", "a", "[", "c"] } } },
+        { "msg": "']': pop until '[' -> \"c\". Repeat 2 times -> \"cc\". Push it.", "set": { "s": { "pointers": { "i": 6 } }, "nums": { "values": [3] }, "strs": { "values": ["[", "a", "cc"], "marks": { "2": "good" } } } },
+        { "msg": "']': pop until '[' -> \"a\" + \"cc\" = \"acc\". Repeat 3 times -> \"accaccacc\".", "set": { "s": { "pointers": { "i": 7 } }, "nums": { "values": [] }, "strs": { "values": ["accaccacc"], "marks": { "0": "good" } } } },
+        { "msg": "Join what is left: \"accaccacc\".", "set": { "s": { "pointers": {} } } }
+      ]
+    }
+  },
+  {
+    "id": "decode-ways",
+    "title": "Decode Ways",
+    "topics": ["Strings", "Dynamic Programming"],
+    "statement": "Letters are encoded as numbers: `A -> 1`, `B -> 2`, ..., `Z -> 26`. Given a string `s` of digits, return the number of ways to decode it back into letters.\n\nA `0` can only be decoded as part of `10` or `20`. Implement `int numDecodings(String s)`.",
+    "examples": [
+      { "input": "s = \"12\"", "output": "2", "explanation": "\"AB\" (1 2) or \"L\" (12)." },
+      { "input": "s = \"226\"", "output": "3", "explanation": "2 2 6, 22 6, 2 26." },
+      { "input": "s = \"06\"", "output": "0" }
+    ],
+    "constraints": ["1 <= s.length <= 100", "s contains only digits"],
+    "hints": ["The last letter decoded uses either the last digit or the last two digits.", "This is Climbing Stairs with conditions."],
+    "approach": "## DP over prefixes\n`dp[i]` = number of ways to decode the first `i` characters. `dp[0] = 1` (the empty prefix), `dp[1] = 1` unless the first character is `0`.\n\nFor `i >= 2`, look at the last letter:\n- **one digit** `s[i-1]`: valid if it is `1..9`, then add `dp[i-1]`\n- **two digits** `s[i-2..i-1]`: valid if it is `10..26`, then add `dp[i-2]`\n\nThe answer is `dp[n]`. Like Climbing Stairs, only the last two values are needed, so O(1) space is possible.",
+    "complexity": { "time": "O(n)", "space": "O(n), or O(1)" },
+    "videoQuery": "decode ways dynamic programming leetcode java nikhil lohia",
+    "viz": {
+      "input": "s = \"226\"",
+      "panels": {
+        "s": { "kind": "array", "values": ["2", "2", "6"] },
+        "dp": { "kind": "array", "label": "dp[i] = ways for first i chars", "values": [1, 1, null, null] }
+      },
+      "frames": [
+        { "msg": "dp[0] = 1 (empty). dp[1] = 1: \"2\" is B.", "set": { "dp": { "marks": { "0": "good", "1": "good" } } } },
+        { "msg": "dp[2]: last digit \"2\" is valid (+dp[1] = 1); last two \"22\" is valid (+dp[0] = 1). dp[2] = 2.", "set": { "s": { "window": [0, 1] }, "dp": { "values": [1, 1, 2, null], "marks": { "0": "active", "1": "active", "2": "good" } } } },
+        { "msg": "dp[3]: \"6\" is valid (+dp[2] = 2); \"26\" is valid (+dp[1] = 1). dp[3] = 3.", "set": { "s": { "window": [1, 2] }, "dp": { "values": [1, 1, 2, 3], "marks": { "1": "active", "2": "active", "3": "good" } } } },
+        { "msg": "3 ways: BBF (2 2 6), VF (22 6), BZ (2 26).", "set": { "s": { "window": null } } }
+      ]
+    }
+  },
+  {
+    "id": "delete-duplicates-from-sorted-list-ii",
+    "title": "Remove Duplicates from Sorted List II",
+    "topics": ["Linked Lists", "Two Pointers"],
+    "statement": "Given the `head` of a **sorted** linked list, delete **all** nodes that have a duplicate value, leaving only values that appeared exactly once. Return the sorted result.\n\nImplement `ListNode deleteDuplicates(ListNode head)`.",
+    "examples": [
+      { "input": "1 -> 2 -> 3 -> 3 -> 4 -> 4 -> 5", "output": "1 -> 2 -> 5" },
+      { "input": "1 -> 1 -> 1 -> 2 -> 3", "output": "2 -> 3" }
+    ],
+    "constraints": ["0 <= number of nodes <= 300", "The list is sorted"],
+    "hints": ["The head itself might be deleted. A dummy node helps.", "Keep a pointer to the last node you are sure to keep."],
+    "approach": "## Dummy head + prev pointer\nPut a dummy node before the head so deleting the first nodes needs no special case. `prev` always points at the last node that is definitely kept.\n\nWalk with `curr`:\n- If `curr` has the same value as `curr.next`, skip forward over the whole run of that value, then link `prev.next` past the run (dropping every copy).\n- Otherwise `curr` is unique: advance `prev` to it.\n\nMove `curr` forward and repeat. Return `dummy.next`.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "remove duplicates from sorted list II leetcode java",
+    "viz": {
+      "input": "1 -> 2 -> 3 -> 3 -> 4 -> 4 -> 5",
+      "panels": {
+        "list": { "kind": "list", "values": ["dummy", 1, 2, 3, 3, 4, 4, 5], "pointers": { "prev": 0, "curr": 1 } }
+      },
+      "frames": [
+        { "msg": "prev at dummy, curr at 1.", "set": {} },
+        { "msg": "1 and 2 are unique: prev moves along to 2.", "set": { "list": { "pointers": { "prev": 2, "curr": 3 }, "marks": { "1": "good", "2": "good" } } } },
+        { "msg": "3 equals the next 3: skip the whole run and link 2 directly to 4.", "set": { "list": { "values": ["dummy", 1, 2, 4, 4, 5], "pointers": { "prev": 2, "curr": 3 }, "marks": { "1": "good", "2": "good" } } } },
+        { "msg": "4 equals the next 4: skip that run too and link 2 to 5.", "set": { "list": { "values": ["dummy", 1, 2, 5], "pointers": { "prev": 2, "curr": 3 } } } },
+        { "msg": "5 is unique. Result: 1 -> 2 -> 5.", "set": { "list": { "pointers": { "prev": 3 }, "marks": { "1": "good", "2": "good", "3": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "detect-capital",
+    "title": "Detect Capital",
+    "difficulty": "Easy",
+    "topics": ["Strings"],
+    "statement": "Capital letters in a word are used correctly if one of these is true:\n- all letters are capitals, like `\"USA\"`\n- no letters are capitals, like `\"leetcode\"`\n- only the first letter is a capital, like `\"Google\"`\n\nImplement `boolean detectCapitalUse(String word)`.",
+    "examples": [
+      { "input": "word = \"USA\"", "output": "true" },
+      { "input": "word = \"FlaG\"", "output": "false" }
+    ],
+    "constraints": ["1 <= word.length <= 100", "Only English letters"],
+    "hints": ["Count the uppercase letters.", "Valid if the count is 0, equals the length, or is 1 and the first letter is uppercase."],
+    "approach": "## Regex (the reference)\n`word.matches(\"[A-Z]+|[a-z]+|[A-Z][a-z]+\")` states the three rules directly.\n\n## Counting (faster, no regex)\nCount uppercase letters `caps`. The word is valid when:\n- `caps == 0`, or\n- `caps == word.length()`, or\n- `caps == 1` and the first character is uppercase.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "detect capital leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass DetectCapitalTest {\n\n  private final DetectCapital detectCapital = new DetectCapital();\n\n  @Test\n  void testValid() {\n    assertTrue(detectCapital.detectCapitalUse(\"USA\"));\n    assertTrue(detectCapital.detectCapitalUse(\"leetcode\"));\n    assertTrue(detectCapital.detectCapitalUse(\"Google\"));\n    assertTrue(detectCapital.detectCapitalUse(\"g\"));\n  }\n\n  @Test\n  void testInvalid() {\n    assertFalse(detectCapital.detectCapitalUse(\"FlaG\"));\n    assertFalse(detectCapital.detectCapitalUse(\"mL\"));\n  }\n}\n",
+    "viz": {
+      "input": "word = \"FlaG\"",
+      "panels": {
+        "word": { "kind": "array", "values": ["F", "l", "a", "G"] },
+        "state": { "kind": "vars", "values": { "caps": 0, "length": 4 } }
+      },
+      "frames": [
+        { "msg": "Count the capitals: F and G. caps = 2.", "set": { "word": { "marks": { "0": "active", "3": "active" } }, "state": { "values": { "caps": 2, "length": 4 } } } },
+        { "msg": "caps is not 0, not 4, and not 1. None of the three rules hold: false.", "set": { "word": { "marks": { "0": "active", "3": "bad" } }, "state": { "marks": { "caps": "bad" } } } }
+      ]
+    }
+  },
+  {
+    "id": "diameter-of-a-binary-tree",
+    "title": "Diameter of Binary Tree",
+    "topics": ["Trees", "DFS"],
+    "statement": "The **diameter** of a binary tree is the number of edges on the longest path between any two nodes. The path does not have to pass through the root.\n\nImplement `int diameterOfBinaryTree(TreeNode root)`.",
+    "examples": [
+      { "input": "root = [1, 2, 3, 4, 5]", "output": "3", "explanation": "Path 4 -> 2 -> 1 -> 3 (or 5 -> 2 -> 1 -> 3)." },
+      { "input": "root = [1, 2]", "output": "1" }
+    ],
+    "constraints": ["1 <= number of nodes <= 10^4"],
+    "hints": ["The longest path through a node uses its left depth plus its right depth.", "Compute depths bottom-up and track the best sum along the way."],
+    "approach": "## Depth plus depth at every node\nAny path has a highest node. The longest path whose highest node is `x` goes down to the deepest leaf on the left and the deepest leaf on the right: its length is `depth(x.left) + depth(x.right)`.\n\nSo compute depths in **post-order** (children before parent), and at each node update `diameter = max(diameter, leftDepth + rightDepth)`. Return `1 + max(leftDepth, rightDepth)` as the node's depth.\n\nThe reference does this iteratively with a stack and a map from node to depth; the recursive version is shorter:\n```\ndepth(node):\n  if node == null: return 0\n  l = depth(node.left); r = depth(node.right)\n  diameter = max(diameter, l + r)\n  return 1 + max(l, r)\n```",
+    "complexity": { "time": "O(n)", "space": "O(h) (O(n) for the map)" },
+    "videoQuery": "diameter of binary tree leetcode java nikhil lohia",
+    "viz": {
+      "input": "root = [1, 2, 3, 4, 5]",
+      "panels": {
+        "tree": { "kind": "tree", "values": [1, 2, 3, 4, 5] },
+        "depth": { "kind": "map", "label": "depth(node)", "entries": [] },
+        "state": { "kind": "vars", "values": { "diameter": 0 } }
+      },
+      "frames": [
+        { "msg": "Leaves 4 and 5 have depth 1 (left + right = 0).", "set": { "tree": { "marks": { "3": "good", "4": "good" } }, "depth": { "entries": [[4, 1], [5, 1]] } } },
+        { "msg": "Node 2: left 1 + right 1 = 2 edges through it. diameter = 2. depth(2) = 2.", "set": { "tree": { "marks": { "3": "done", "4": "done", "1": "active" } }, "depth": { "entries": [[4, 1], [5, 1], [2, 2]] }, "state": { "values": { "diameter": 2 } } } },
+        { "msg": "Leaf 3 has depth 1.", "set": { "tree": { "marks": { "3": "done", "4": "done", "1": "done", "2": "good" } }, "depth": { "entries": [[4, 1], [5, 1], [2, 2], [3, 1]] } } },
+        { "msg": "Root 1: left 2 + right 1 = 3 edges. diameter = 3 (path 4 -> 2 -> 1 -> 3).", "set": { "tree": { "marks": { "3": "good", "1": "good", "0": "good", "2": "good" } }, "depth": { "entries": [[4, 1], [5, 1], [2, 2], [3, 1], [1, 3]] }, "state": { "values": { "diameter": 3 }, "marks": { "diameter": "good" } } } }
+      ]
+    }
+  }
+]

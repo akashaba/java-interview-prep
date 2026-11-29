@@ -1,0 +1,1807 @@
+[
+  {
+    "id": "contiguous-array",
+    "title": "Contiguous Array",
+    "topics": [
+      "Arrays",
+      "Hashing",
+      "Prefix Sum"
+    ],
+    "statement": "Given a binary array `nums` (only 0s and 1s), return the length of the longest contiguous subarray that contains an **equal number of 0s and 1s**.\n\nImplement `int findMaxLength(int[] nums)`.",
+    "examples": [
+      {
+        "input": "nums = [0, 1]",
+        "output": "2"
+      },
+      {
+        "input": "nums = [0, 1, 0]",
+        "output": "2"
+      },
+      {
+        "input": "nums = [0, 1, 1, 0, 1, 1, 1, 0]",
+        "output": "4"
+      }
+    ],
+    "constraints": [
+      "1 <= nums.length <= 10^5"
+    ],
+    "hints": [
+      "Replace every 0 with -1. Now you need the longest subarray with sum 0.",
+      "Two equal prefix sums mean the part between them sums to 0."
+    ],
+    "approach": "## Turn it into a sum problem\nReplace `0` with `-1`. A subarray with equal 0s and 1s now has **sum 0**.\n\n## Prefix sums + first occurrence\nLet `sum` be the running total up to index `i`. If the same `sum` was seen earlier at index `j`, then `nums[j+1..i]` sums to 0, giving length `i - j`.\n\nTo make that length as large as possible, store only the **first** index where each sum appears. Seed the map with `0 -> -1` so subarrays that start at index 0 are counted.\n\nFor each `i`: if `sum` is in the map, update the answer with `i - map.get(sum)`; otherwise record `sum -> i`.",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "videoQuery": "contiguous array leetcode java prefix sum",
+    "viz": {
+      "input": "nums = [0, 1, 1, 0, 1, 1, 1, 0]",
+      "panels": {
+        "nums": {
+          "kind": "array",
+          "label": "nums with 0 -> -1",
+          "values": [
+            -1,
+            1,
+            1,
+            -1,
+            1,
+            1,
+            1,
+            -1
+          ]
+        },
+        "first": {
+          "kind": "map",
+          "label": "first index of each prefix sum",
+          "entries": [
+            [
+              0,
+              -1
+            ]
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "sum": 0,
+            "maxLength": 0
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "Zeros became -1. The map starts with sum 0 at index -1.",
+          "set": {}
+        },
+        {
+          "msg": "i = 0: sum = -1. New sum, record -1 -> 0.",
+          "set": {
+            "nums": {
+              "pointers": {
+                "i": 0
+              }
+            },
+            "first": {
+              "entries": [
+                [
+                  0,
+                  -1
+                ],
+                [
+                  -1,
+                  0
+                ]
+              ],
+              "marks": {
+                "-1": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "sum": -1,
+                "maxLength": 0
+              }
+            }
+          }
+        },
+        {
+          "msg": "i = 1: sum = 0. Seen at -1, so nums[0..1] sums to 0: length 2.",
+          "set": {
+            "nums": {
+              "pointers": {
+                "i": 1
+              },
+              "window": [
+                0,
+                1
+              ]
+            },
+            "first": {
+              "marks": {
+                "0": "good"
+              }
+            },
+            "state": {
+              "values": {
+                "sum": 0,
+                "maxLength": 2
+              }
+            }
+          }
+        },
+        {
+          "msg": "i = 2: sum = 1. New, record 1 -> 2.",
+          "set": {
+            "nums": {
+              "pointers": {
+                "i": 2
+              },
+              "window": null
+            },
+            "first": {
+              "entries": [
+                [
+                  0,
+                  -1
+                ],
+                [
+                  -1,
+                  0
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              "marks": {
+                "1": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "sum": 1,
+                "maxLength": 2
+              }
+            }
+          }
+        },
+        {
+          "msg": "i = 3: sum = 0 again, first seen at -1: length 4 (nums[0..3]).",
+          "set": {
+            "nums": {
+              "pointers": {
+                "i": 3
+              },
+              "window": [
+                0,
+                3
+              ]
+            },
+            "first": {
+              "marks": {
+                "0": "good"
+              }
+            },
+            "state": {
+              "values": {
+                "sum": 0,
+                "maxLength": 4
+              },
+              "marks": {
+                "maxLength": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "i = 4..7: sums 1, 2, 3, 2. Repeats give lengths 2 and 2, no improvement.",
+          "set": {
+            "nums": {
+              "pointers": {
+                "i": 7
+              },
+              "window": null
+            },
+            "first": {
+              "entries": [
+                [
+                  0,
+                  -1
+                ],
+                [
+                  -1,
+                  0
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  5
+                ],
+                [
+                  3,
+                  6
+                ]
+              ],
+              "marks": {}
+            },
+            "state": {
+              "values": {
+                "sum": 2,
+                "maxLength": 4
+              }
+            }
+          }
+        },
+        {
+          "msg": "Answer: 4, the subarray [0, 1, 1, 0].",
+          "set": {
+            "nums": {
+              "pointers": {},
+              "window": [
+                0,
+                3
+              ]
+            },
+            "state": {
+              "marks": {
+                "maxLength": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "convert-bst-to-greater-tree",
+    "title": "Convert BST to Greater Tree",
+    "difficulty": "Medium",
+    "topics": [
+      "Trees",
+      "Binary Search Trees",
+      "DFS"
+    ],
+    "statement": "Given the `root` of a binary search tree, change every node's value to its original value **plus the sum of all values greater than it** in the tree. Return the root.\n\nImplement `TreeNode convertBST(TreeNode root)`.",
+    "examples": [
+      {
+        "input": "root = [4, 1, 6, 0, 2, 5, 7]",
+        "output": "[22, 25, 13, 25, 24, 18, 7]"
+      },
+      {
+        "input": "root = [0, null, 1]",
+        "output": "[1, null, 1]"
+      }
+    ],
+    "constraints": [
+      "0 <= number of nodes <= 10^4",
+      "All values are unique"
+    ],
+    "hints": [
+      "Inorder traversal of a BST gives values in increasing order.",
+      "Reverse inorder (right, node, left) visits them from largest to smallest."
+    ],
+    "approach": "## Reference approach\n1. Collect the values with an inorder traversal (sorted ascending).\n2. Walk that list from the end, keeping a running sum, and map each value to its running sum.\n3. Visit every node and replace its value using the map.\n\nThis needs O(n) extra memory and relies on values being unique.\n\n## Better: reverse inorder with a running sum\nVisit nodes from largest to smallest (right subtree, node, left subtree). Keep `sum` of everything visited so far:\n```\nvisit(node):\n  if node == null: return\n  visit(node.right)\n  sum += node.val\n  node.val = sum\n  visit(node.left)\n```\nOne pass, no list or map.",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(h) with reverse inorder"
+    },
+    "videoQuery": "convert bst to greater tree leetcode java",
+    "tests": "package leetcode.easy;\n\nimport org.junit.jupiter.api.Test;\nimport util.TreeNode;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass ConvertBstToGreaterTreeTest {\n\n  private final ConvertBstToGreaterTree converter = new ConvertBstToGreaterTree();\n\n  @Test\n  void testFullTree() {\n    TreeNode root = new TreeNode(4);\n    root.left = new TreeNode(1);\n    root.right = new TreeNode(6);\n    root.left.left = new TreeNode(0);\n    root.left.right = new TreeNode(2);\n    root.right.left = new TreeNode(5);\n    root.right.right = new TreeNode(7);\n    TreeNode result = converter.convertBST(root);\n    assertEquals(22, result.val);\n    assertEquals(25, result.left.val);\n    assertEquals(13, result.right.val);\n    assertEquals(25, result.left.left.val);\n    assertEquals(24, result.left.right.val);\n    assertEquals(18, result.right.left.val);\n    assertEquals(7, result.right.right.val);\n  }\n\n  @Test\n  void testTwoNodes() {\n    TreeNode root = new TreeNode(0);\n    root.right = new TreeNode(1);\n    TreeNode result = converter.convertBST(root);\n    assertEquals(1, result.val);\n    assertEquals(1, result.right.val);\n  }\n\n  @Test\n  void testEmpty() {\n    assertNull(converter.convertBST(null));\n  }\n}\n",
+    "viz": {
+      "input": "root = [4, 1, 6, 0, 2, 5, 7]",
+      "panels": {
+        "tree": {
+          "kind": "tree",
+          "values": [
+            4,
+            1,
+            6,
+            0,
+            2,
+            5,
+            7
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "running sum": 0
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "Visit from largest to smallest: right subtree, node, left subtree.",
+          "set": {}
+        },
+        {
+          "msg": "7 is the largest: sum = 7, node becomes 7.",
+          "set": {
+            "tree": {
+              "marks": {
+                "6": "good"
+              }
+            },
+            "state": {
+              "values": {
+                "running sum": 7
+              }
+            }
+          }
+        },
+        {
+          "msg": "6: sum = 13. 5: sum = 18.",
+          "set": {
+            "tree": {
+              "values": [
+                4,
+                1,
+                13,
+                0,
+                2,
+                18,
+                7
+              ],
+              "marks": {
+                "2": "good",
+                "5": "good",
+                "6": "done"
+              }
+            },
+            "state": {
+              "values": {
+                "running sum": 18
+              }
+            }
+          }
+        },
+        {
+          "msg": "4: sum = 22.",
+          "set": {
+            "tree": {
+              "values": [
+                22,
+                1,
+                13,
+                0,
+                2,
+                18,
+                7
+              ],
+              "marks": {
+                "0": "good",
+                "2": "done",
+                "5": "done",
+                "6": "done"
+              }
+            },
+            "state": {
+              "values": {
+                "running sum": 22
+              }
+            }
+          }
+        },
+        {
+          "msg": "2: sum = 24. 1: sum = 25. 0: sum = 25.",
+          "set": {
+            "tree": {
+              "values": [
+                22,
+                25,
+                13,
+                25,
+                24,
+                18,
+                7
+              ],
+              "marks": {
+                "0": "done",
+                "1": "good",
+                "2": "done",
+                "3": "good",
+                "4": "good",
+                "5": "done",
+                "6": "done"
+              }
+            },
+            "state": {
+              "values": {
+                "running sum": 25
+              }
+            }
+          }
+        },
+        {
+          "msg": "Done: [22, 25, 13, 25, 24, 18, 7].",
+          "set": {
+            "tree": {
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "good",
+                "3": "good",
+                "4": "good",
+                "5": "good",
+                "6": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "convert-sorted-array-to-binary-search-tree",
+    "title": "Convert Sorted Array to Binary Search Tree",
+    "difficulty": "Easy",
+    "topics": [
+      "Trees",
+      "Binary Search Trees",
+      "Recursion"
+    ],
+    "statement": "Given an integer array `nums` sorted in ascending order, build a **height-balanced** binary search tree from it and return the root. (Height-balanced: the depths of the two subtrees of every node differ by at most one.)\n\nImplement `TreeNode sortedArrayToBst(int[] nums)`.",
+    "examples": [
+      {
+        "input": "nums = [-10, -3, 0, 5, 9]",
+        "output": "[0, -10, 5, null, -3, null, 9]",
+        "explanation": "Other balanced shapes are also valid."
+      },
+      {
+        "input": "nums = [1, 3]",
+        "output": "[1, null, 3]"
+      }
+    ],
+    "constraints": [
+      "1 <= nums.length <= 10^4",
+      "nums is strictly increasing"
+    ],
+    "hints": [
+      "The middle element should be the root.",
+      "Then build the left half and the right half the same way."
+    ],
+    "approach": "## Divide at the middle\nPick the middle element as the root: half of the remaining values are smaller (left subtree) and half are larger (right subtree), so the tree stays balanced and is a valid BST.\n\n```\nbuild(low, high):\n  if low > high: return null\n  mid = (low + high) / 2\n  node = new TreeNode(nums[mid])\n  node.left  = build(low, mid - 1)\n  node.right = build(mid + 1, high)\n  return node\n```\nEvery element becomes exactly one node.",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(log n) recursion"
+    },
+    "videoQuery": "convert sorted array to binary search tree leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\nimport util.TreeNode;\n\nimport java.util.ArrayList;\nimport java.util.Arrays;\nimport java.util.List;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass ConvertSortedArrayToBinarySearchTreeTest {\n\n  private final ConvertSortedArrayToBinarySearchTree converter = new ConvertSortedArrayToBinarySearchTree();\n\n  private void inorder(TreeNode node, List<Integer> out) {\n    if (node == null) return;\n    inorder(node.left, out);\n    out.add(node.val);\n    inorder(node.right, out);\n  }\n\n  private int height(TreeNode node) {\n    if (node == null) return 0;\n    int l = height(node.left), r = height(node.right);\n    if (l < 0 || r < 0 || Math.abs(l - r) > 1) return -1;\n    return 1 + Math.max(l, r);\n  }\n\n  @Test\n  void testValuesInOrder() {\n    TreeNode root = converter.sortedArrayToBst(new int[]{-10, -3, 0, 5, 9});\n    List<Integer> values = new ArrayList<>();\n    inorder(root, values);\n    assertEquals(Arrays.asList(-10, -3, 0, 5, 9), values);\n  }\n\n  @Test\n  void testBalanced() {\n    TreeNode root = converter.sortedArrayToBst(new int[]{1, 2, 3, 4, 5, 6, 7, 8});\n    assertTrue(height(root) > 0);\n  }\n\n  @Test\n  void testRootIsMiddle() {\n    assertEquals(0, converter.sortedArrayToBst(new int[]{-10, -3, 0, 5, 9}).val);\n  }\n}\n",
+    "viz": {
+      "input": "nums = [-10, -3, 0, 5, 9]",
+      "panels": {
+        "nums": {
+          "kind": "array",
+          "values": [
+            -10,
+            -3,
+            0,
+            5,
+            9
+          ]
+        },
+        "tree": {
+          "kind": "tree",
+          "values": []
+        }
+      },
+      "frames": [
+        {
+          "msg": "Range [0, 4]: mid = 2, value 0 is the root.",
+          "set": {
+            "nums": {
+              "window": [
+                0,
+                4
+              ],
+              "pointers": {
+                "mid": 2
+              },
+              "marks": {
+                "2": "good"
+              }
+            },
+            "tree": {
+              "values": [
+                0
+              ],
+              "marks": {
+                "0": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Left half [0, 1]: mid = 0, value -10 becomes the left child.",
+          "set": {
+            "nums": {
+              "window": [
+                0,
+                1
+              ],
+              "pointers": {
+                "mid": 0
+              },
+              "marks": {
+                "0": "good",
+                "2": "done"
+              }
+            },
+            "tree": {
+              "values": [
+                0,
+                -10
+              ],
+              "marks": {
+                "1": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Range [1, 1]: -3 becomes the right child of -10.",
+          "set": {
+            "nums": {
+              "window": [
+                1,
+                1
+              ],
+              "pointers": {
+                "mid": 1
+              },
+              "marks": {
+                "0": "done",
+                "1": "good",
+                "2": "done"
+              }
+            },
+            "tree": {
+              "values": [
+                0,
+                -10,
+                null,
+                null,
+                -3
+              ],
+              "marks": {
+                "4": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Right half [3, 4]: mid = 3, value 5 is the right child of 0; then 9 becomes the right child of 5.",
+          "set": {
+            "nums": {
+              "window": [
+                3,
+                4
+              ],
+              "pointers": {
+                "mid": 3
+              },
+              "marks": {
+                "0": "done",
+                "1": "done",
+                "2": "done",
+                "3": "good",
+                "4": "good"
+              }
+            },
+            "tree": {
+              "values": [
+                0,
+                -10,
+                5,
+                null,
+                -3,
+                null,
+                9
+              ],
+              "marks": {
+                "2": "good",
+                "6": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Every value is placed. The tree is a balanced BST.",
+          "set": {
+            "nums": {
+              "window": null,
+              "pointers": {}
+            },
+            "tree": {
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "good",
+                "4": "good",
+                "6": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "copy-list-with-random-pointer",
+    "title": "Copy List with Random Pointer",
+    "topics": [
+      "Linked Lists",
+      "Hashing"
+    ],
+    "statement": "Each node of a linked list has a `next` pointer and a `random` pointer that can point to any node in the list or be `null`.\n\nReturn a **deep copy**: a brand-new list with new nodes, where the copies' `next` and `random` pointers point to the corresponding **copied** nodes. Implement `Node copyRandomList(Node head)`.",
+    "examples": [
+      {
+        "input": "[[7, null], [13, 0], [11, 4], [10, 2], [1, 0]]  (value, random index)",
+        "output": "a new list with the same structure"
+      }
+    ],
+    "constraints": [
+      "0 <= n <= 1000"
+    ],
+    "hints": [
+      "The hard part is that a random pointer may point to a node you have not copied yet.",
+      "A HashMap from original to copy solves it. Can you avoid the map by weaving copies into the list?"
+    ],
+    "approach": "## HashMap (easy to reason about)\nPass 1: create a copy of each node and store `original -> copy`. Pass 2: `copy.next = map.get(orig.next)`, `copy.random = map.get(orig.random)`. O(n) extra space.\n\n## Interleaving (O(1) extra space, used here)\n1. **Weave**: insert each copy right after its original: `A -> A' -> B -> B' -> ...`.\n2. **Random pointers**: the copy of `X.random` is `X.random.next`. So `X.next.random = X.random.next`.\n3. **Unweave**: restore the original `next` pointers and link the copies to each other.\n\nThe trick is that in step 2 every original node can reach its copy in one hop, which replaces the hash map.",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1) extra (O(n) with a map)"
+    },
+    "videoQuery": "copy list with random pointer leetcode java nikhil lohia",
+    "viz": {
+      "input": "A(7) -> B(13) -> C(11), random: B -> A, C -> C",
+      "panels": {
+        "list": {
+          "kind": "list",
+          "values": [
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        "copies": {
+          "kind": "list",
+          "label": "copied list",
+          "values": []
+        },
+        "random": {
+          "kind": "map",
+          "label": "random pointers",
+          "entries": [
+            [
+              "A",
+              null
+            ],
+            [
+              "B",
+              "A"
+            ],
+            [
+              "C",
+              "C"
+            ]
+          ]
+        }
+      },
+      "frames": [
+        {
+          "msg": "Original list A -> B -> C with random pointers B -> A and C -> C.",
+          "set": {}
+        },
+        {
+          "msg": "Step 1: weave a copy after each node: A -> A' -> B -> B' -> C -> C'.",
+          "set": {
+            "list": {
+              "values": [
+                "A",
+                "A'",
+                "B",
+                "B'",
+                "C",
+                "C'"
+              ],
+              "marks": {
+                "1": "active",
+                "3": "active",
+                "5": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Step 2: B.random is A, so B'.random = A.next = A'. C.random is C, so C'.random = C.next = C'.",
+          "set": {
+            "random": {
+              "entries": [
+                [
+                  "A",
+                  null
+                ],
+                [
+                  "B",
+                  "A"
+                ],
+                [
+                  "C",
+                  "C"
+                ],
+                [
+                  "A'",
+                  null
+                ],
+                [
+                  "B'",
+                  "A'"
+                ],
+                [
+                  "C'",
+                  "C'"
+                ]
+              ],
+              "marks": {
+                "B'": "good",
+                "C'": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Step 3: unweave. The original list is restored and the copies form their own list.",
+          "set": {
+            "list": {
+              "values": [
+                "A",
+                "B",
+                "C"
+              ],
+              "marks": {}
+            },
+            "copies": {
+              "values": [
+                "A'",
+                "B'",
+                "C'"
+              ],
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "count-binary-strings",
+    "title": "Count Binary Substrings",
+    "difficulty": "Easy",
+    "topics": [
+      "Strings",
+      "Two Pointers"
+    ],
+    "statement": "Given a binary string `s`, count the non-empty substrings that have the same number of 0s and 1s **and** where all the 0s are grouped together and all the 1s are grouped together (like `\"0011\"` or `\"10\"`, but not `\"0101\"`). Substrings that occur several times are counted each time.\n\nImplement `int countBinarySubstrings(String s)`.",
+    "examples": [
+      {
+        "input": "s = \"00110011\"",
+        "output": "6",
+        "explanation": "\"0011\", \"01\", \"1100\", \"10\", \"0011\", \"01\"."
+      },
+      {
+        "input": "s = \"10101\"",
+        "output": "4"
+      }
+    ],
+    "constraints": [
+      "1 <= s.length <= 10^5"
+    ],
+    "hints": [
+      "Split the string into runs of equal characters, like 00|11|00|11 -> 2,2,2,2.",
+      "Two neighbouring runs of lengths a and b give min(a, b) valid substrings."
+    ],
+    "approach": "## Runs of equal characters\nEvery valid substring sits on the border between two neighbouring runs: some 0s from the end of one run and the same number of 1s from the start of the next. Two neighbouring runs of lengths `a` and `b` produce exactly `min(a, b)` such substrings.\n\n## One pass\nTrack `prevRunLength` and `curRunLength` while scanning:\n- same character as before: `curRunLength++`\n- different: `prevRunLength = curRunLength`, `curRunLength = 1`\n- after each step, if `prevRunLength >= curRunLength`, one more substring ends here: `res++`\n\nThis adds 1 for each of the first `min(a, b)` characters of the new run.",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "videoQuery": "count binary substrings leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass CountBinaryStringsTest {\n\n  private final CountBinaryStrings counter = new CountBinaryStrings();\n\n  @Test\n  void testExample1() {\n    assertEquals(6, counter.countBinarySubstrings(\"00110011\"));\n  }\n\n  @Test\n  void testAlternating() {\n    assertEquals(4, counter.countBinarySubstrings(\"10101\"));\n  }\n\n  @Test\n  void testSingleRun() {\n    assertEquals(0, counter.countBinarySubstrings(\"0000\"));\n  }\n}\n",
+    "viz": {
+      "input": "s = \"00110011\"",
+      "panels": {
+        "s": {
+          "kind": "array",
+          "values": [
+            "0",
+            "0",
+            "1",
+            "1",
+            "0",
+            "0",
+            "1",
+            "1"
+          ]
+        },
+        "runs": {
+          "kind": "array",
+          "label": "run lengths",
+          "values": [
+            2,
+            2,
+            2,
+            2
+          ],
+          "showIndex": false
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "res": 0
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "The string splits into runs 00 | 11 | 00 | 11, lengths 2, 2, 2, 2.",
+          "set": {}
+        },
+        {
+          "msg": "Border of runs 1 and 2: min(2, 2) = 2 substrings (\"01\", \"0011\"). res = 2.",
+          "set": {
+            "s": {
+              "window": [
+                0,
+                3
+              ]
+            },
+            "runs": {
+              "marks": {
+                "0": "active",
+                "1": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "res": 2
+              }
+            }
+          }
+        },
+        {
+          "msg": "Border of runs 2 and 3: min(2, 2) = 2 (\"10\", \"1100\"). res = 4.",
+          "set": {
+            "s": {
+              "window": [
+                2,
+                5
+              ]
+            },
+            "runs": {
+              "marks": {
+                "1": "active",
+                "2": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "res": 4
+              }
+            }
+          }
+        },
+        {
+          "msg": "Border of runs 3 and 4: 2 more. res = 6.",
+          "set": {
+            "s": {
+              "window": [
+                4,
+                7
+              ]
+            },
+            "runs": {
+              "marks": {
+                "2": "active",
+                "3": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "res": 6
+              },
+              "marks": {
+                "res": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "count-complete-tree-nodes",
+    "title": "Count Complete Tree Nodes",
+    "difficulty": "Medium",
+    "topics": [
+      "Trees",
+      "Binary Search",
+      "Recursion"
+    ],
+    "statement": "Given the `root` of a **complete** binary tree (every level is full except possibly the last, which is filled from the left), return the number of nodes.\n\nImplement `int countNodes(TreeNode root)` in less than O(n) time.",
+    "examples": [
+      {
+        "input": "root = [1, 2, 3, 4, 5, 6]",
+        "output": "6"
+      },
+      {
+        "input": "root = []",
+        "output": "0"
+      }
+    ],
+    "constraints": [
+      "0 <= number of nodes <= 5 * 10^4",
+      "The tree is complete"
+    ],
+    "hints": [
+      "A perfect tree of height h has 2^h - 1 nodes.",
+      "If the leftmost and rightmost paths have the same length, the tree is perfect."
+    ],
+    "approach": "## Use the shape\nMeasure the depth going only left (`leftDepth`) and only right (`rightDepth`).\n- If they are equal, the tree is **perfect**: it has exactly `2^depth - 1` nodes, no need to visit them.\n- Otherwise, count `1 + countNodes(left) + countNodes(right)`.\n\nIn a complete tree, at least one of the two subtrees is always perfect, so only one branch keeps recursing deeply. Each level costs O(log n) for the depth walks, and there are O(log n) levels.",
+    "complexity": {
+      "time": "O(log^2 n)",
+      "space": "O(log n)"
+    },
+    "videoQuery": "count complete tree nodes leetcode java",
+    "viz": {
+      "input": "root = [1, 2, 3, 4, 5, 6]",
+      "panels": {
+        "tree": {
+          "kind": "tree",
+          "values": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "leftDepth": null,
+            "rightDepth": null,
+            "count": 0
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "At root 1: leftmost path 1-2-4 has depth 3, rightmost path 1-3 has depth 2. Not perfect, so recurse.",
+          "set": {
+            "tree": {
+              "marks": {
+                "0": "active",
+                "1": "muted",
+                "2": "muted",
+                "3": "muted"
+              }
+            },
+            "state": {
+              "values": {
+                "leftDepth": 3,
+                "rightDepth": 2,
+                "count": 1
+              }
+            }
+          }
+        },
+        {
+          "msg": "Left subtree at 2: depths 2 and 2. Perfect! It has 2^2 - 1 = 3 nodes without visiting them.",
+          "set": {
+            "tree": {
+              "marks": {
+                "0": "done",
+                "1": "good",
+                "3": "good",
+                "4": "good"
+              }
+            },
+            "state": {
+              "values": {
+                "leftDepth": 2,
+                "rightDepth": 2,
+                "count": 4
+              }
+            }
+          }
+        },
+        {
+          "msg": "Right subtree at 3: depths 2 and 1. Recurse: 1 + (leaf 6 = 1) + (empty = 0) = 2.",
+          "set": {
+            "tree": {
+              "marks": {
+                "0": "done",
+                "1": "done",
+                "2": "good",
+                "3": "done",
+                "4": "done",
+                "5": "good"
+              }
+            },
+            "state": {
+              "values": {
+                "leftDepth": 2,
+                "rightDepth": 1,
+                "count": 6
+              }
+            }
+          }
+        },
+        {
+          "msg": "Total: 1 + 3 + 2 = 6 nodes.",
+          "set": {
+            "state": {
+              "marks": {
+                "count": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "count-primes",
+    "title": "Count Primes",
+    "difficulty": "Medium",
+    "topics": [
+      "Math",
+      "Arrays"
+    ],
+    "statement": "Return the number of prime numbers that are **strictly less than** `n`.\n\nImplement `int countPrimes(int n)`.",
+    "examples": [
+      {
+        "input": "n = 10",
+        "output": "4",
+        "explanation": "2, 3, 5, 7."
+      },
+      {
+        "input": "n = 0",
+        "output": "0"
+      },
+      {
+        "input": "n = 1",
+        "output": "0"
+      }
+    ],
+    "constraints": [
+      "0 <= n <= 5 * 10^6"
+    ],
+    "hints": [
+      "Testing each number for primality is too slow.",
+      "Sieve of Eratosthenes: every multiple of a prime is not prime."
+    ],
+    "approach": "## Sieve of Eratosthenes\nKeep a boolean array `notPrime[0..n-1]`. Go through `i = 2, 3, ...`:\n- If `i` is not crossed out, it is prime: count it, and cross out all its multiples `2i, 3i, ...`.\n\nEvery composite number gets crossed out by its smallest prime factor before the loop reaches it.\n\n## Speed-ups\n- Start crossing out at `i * i`: smaller multiples were already crossed out by smaller primes.\n- You only need to sieve while `i * i < n`, then count the remaining unmarked numbers.",
+    "complexity": {
+      "time": "O(n log log n)",
+      "space": "O(n)"
+    },
+    "videoQuery": "count primes sieve of eratosthenes leetcode java",
+    "tests": "package leetcode.easy;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass CountPrimesTest {\n\n  private final CountPrimes countPrimes = new CountPrimes();\n\n  @Test\n  void testTen() {\n    assertEquals(4, countPrimes.countPrimes(10));\n  }\n\n  @Test\n  void testSmall() {\n    assertEquals(0, countPrimes.countPrimes(0));\n    assertEquals(0, countPrimes.countPrimes(1));\n    assertEquals(0, countPrimes.countPrimes(2));\n    assertEquals(1, countPrimes.countPrimes(3));\n  }\n\n  @Test\n  void testHundred() {\n    assertEquals(25, countPrimes.countPrimes(100));\n  }\n}\n",
+    "viz": {
+      "input": "n = 10",
+      "panels": {
+        "nums": {
+          "kind": "array",
+          "label": "numbers 0..9",
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "marks": {
+            "0": "muted",
+            "1": "muted"
+          }
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "count": 0
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "0 and 1 are not prime. Start at 2.",
+          "set": {}
+        },
+        {
+          "msg": "2 is not crossed out: prime, count = 1. Cross out 4, 6, 8.",
+          "set": {
+            "nums": {
+              "marks": {
+                "0": "muted",
+                "1": "muted",
+                "2": "good",
+                "4": "bad",
+                "6": "bad",
+                "8": "bad"
+              }
+            },
+            "state": {
+              "values": {
+                "count": 1
+              }
+            }
+          }
+        },
+        {
+          "msg": "3 is prime, count = 2. Cross out 6 and 9.",
+          "set": {
+            "nums": {
+              "marks": {
+                "0": "muted",
+                "1": "muted",
+                "2": "good",
+                "3": "good",
+                "4": "bad",
+                "6": "bad",
+                "8": "bad",
+                "9": "bad"
+              }
+            },
+            "state": {
+              "values": {
+                "count": 2
+              }
+            }
+          }
+        },
+        {
+          "msg": "4 is crossed out, skip. 5 is prime, count = 3 (its multiples are >= 10).",
+          "set": {
+            "nums": {
+              "marks": {
+                "0": "muted",
+                "1": "muted",
+                "2": "good",
+                "3": "good",
+                "4": "bad",
+                "5": "good",
+                "6": "bad",
+                "8": "bad",
+                "9": "bad"
+              }
+            },
+            "state": {
+              "values": {
+                "count": 3
+              }
+            }
+          }
+        },
+        {
+          "msg": "6 is crossed out. 7 is prime, count = 4. 8 and 9 are crossed out. Answer: 4.",
+          "set": {
+            "nums": {
+              "marks": {
+                "0": "muted",
+                "1": "muted",
+                "2": "good",
+                "3": "good",
+                "4": "bad",
+                "5": "good",
+                "6": "bad",
+                "7": "good",
+                "8": "bad",
+                "9": "bad"
+              }
+            },
+            "state": {
+              "values": {
+                "count": 4
+              },
+              "marks": {
+                "count": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "count-servers-that-communicate",
+    "title": "Count Servers that Communicate",
+    "topics": [
+      "Matrix",
+      "Arrays",
+      "Counting"
+    ],
+    "statement": "A server map is an `m x n` grid where `1` is a server and `0` is empty. Two servers can communicate if they are in the **same row or the same column**.\n\nReturn how many servers can communicate with at least one other server. Implement `int countServers(int[][] grid)`.",
+    "examples": [
+      {
+        "input": "grid = [[1,0],[0,1]]",
+        "output": "0"
+      },
+      {
+        "input": "grid = [[1,0],[1,1]]",
+        "output": "3"
+      },
+      {
+        "input": "grid = [[1,1,0,0],[0,0,1,0],[0,0,1,0],[0,0,0,1]]",
+        "output": "4"
+      }
+    ],
+    "constraints": [
+      "1 <= m, n <= 250"
+    ],
+    "hints": [
+      "A server communicates if its row or its column has another server.",
+      "Count servers per row and per column first."
+    ],
+    "approach": "## Two passes with counters\n1. First pass: for every server, increment `rowCount[row]` and `colCount[col]`.\n2. Second pass: a server at `(r, c)` can talk to someone exactly when `rowCount[r] > 1` or `colCount[c] > 1`. Count those servers.\n\nNo graph search is needed because communication is only direct (same row or column), not through chains.",
+    "complexity": {
+      "time": "O(m * n)",
+      "space": "O(m + n)"
+    },
+    "videoQuery": "count servers that communicate leetcode java",
+    "viz": {
+      "input": "grid = [[1,1,0,0],[0,0,1,0],[0,0,1,0],[0,0,0,1]]",
+      "panels": {
+        "grid": {
+          "kind": "grid",
+          "values": [
+            [
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "rowLabels": [
+            "r0",
+            "r1",
+            "r2",
+            "r3"
+          ],
+          "colLabels": [
+            "c0",
+            "c1",
+            "c2",
+            "c3"
+          ]
+        },
+        "counts": {
+          "kind": "vars",
+          "values": {
+            "rowCount": "?",
+            "colCount": "?",
+            "servers": 0
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "Pass 1: count servers per row and column.",
+          "set": {
+            "counts": {
+              "values": {
+                "rowCount": "[2, 1, 1, 1]",
+                "colCount": "[1, 1, 2, 1]",
+                "servers": 0
+              }
+            }
+          }
+        },
+        {
+          "msg": "Row 0 has 2 servers: both communicate.",
+          "set": {
+            "grid": {
+              "marks": {
+                "0,0": "good",
+                "0,1": "good"
+              }
+            },
+            "counts": {
+              "values": {
+                "rowCount": "[2, 1, 1, 1]",
+                "colCount": "[1, 1, 2, 1]",
+                "servers": 2
+              }
+            }
+          }
+        },
+        {
+          "msg": "Column 2 has 2 servers: (1,2) and (2,2) communicate.",
+          "set": {
+            "grid": {
+              "marks": {
+                "0,0": "good",
+                "0,1": "good",
+                "1,2": "good",
+                "2,2": "good"
+              }
+            },
+            "counts": {
+              "values": {
+                "rowCount": "[2, 1, 1, 1]",
+                "colCount": "[1, 1, 2, 1]",
+                "servers": 4
+              }
+            }
+          }
+        },
+        {
+          "msg": "(3,3) is alone in its row and column, so it is isolated. Answer: 4.",
+          "set": {
+            "grid": {
+              "marks": {
+                "0,0": "good",
+                "0,1": "good",
+                "1,2": "good",
+                "2,2": "good",
+                "3,3": "bad"
+              }
+            },
+            "counts": {
+              "marks": {
+                "servers": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "counting-sort",
+    "title": "Counting Sort",
+    "topics": [
+      "Arrays",
+      "Sorting",
+      "Counting"
+    ],
+    "statement": "Sort an integer array in place with **counting sort**: count how many times each value occurs, then use those counts to place every value directly at its final position.\n\nImplement `static void countingSort(int[] arr)`. Negative numbers must work too.",
+    "examples": [
+      {
+        "input": "arr = [4, 2, 2, 8, 3, 3, 1]",
+        "output": "[1, 2, 2, 3, 3, 4, 8]"
+      }
+    ],
+    "constraints": [
+      "The range max - min should be reasonably small"
+    ],
+    "hints": [
+      "Index the count array by value - min so negatives work.",
+      "A prefix sum over the counts tells you where each value ends."
+    ],
+    "approach": "## Steps\n1. Find `min` and `max`. Make `count` of size `max - min + 1`.\n2. **Count**: `count[v - min]++` for every value.\n3. **Prefix sums**: `count[i] += count[i - 1]`. Now `count[i]` is the number of elements `<= i + min`, i.e. one past the last position for that value.\n4. **Place**: walk the input **backwards**; put `v` at `output[count[v - min] - 1]` and decrement the count. Going backwards keeps equal values in their original order (a **stable** sort).\n5. Copy `output` back into `arr`.\n\nNo comparisons at all, so it beats the O(n log n) limit when the value range `k` is small.",
+    "complexity": {
+      "time": "O(n + k), k = max - min + 1",
+      "space": "O(n + k)"
+    },
+    "videoQuery": "counting sort algorithm java nikhil lohia",
+    "viz": {
+      "input": "arr = [4, 2, 2, 8, 3, 3, 1]",
+      "panels": {
+        "arr": {
+          "kind": "array",
+          "values": [
+            4,
+            2,
+            2,
+            8,
+            3,
+            3,
+            1
+          ]
+        },
+        "count": {
+          "kind": "array",
+          "label": "count for values 1..8",
+          "values": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "output": {
+          "kind": "array",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      },
+      "frames": [
+        {
+          "msg": "min = 1, max = 8, so 8 counters (value v lives at index v - 1).",
+          "set": {}
+        },
+        {
+          "msg": "Count each value: one 1, two 2s, two 3s, one 4, one 8.",
+          "set": {
+            "count": {
+              "values": [
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                0,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "msg": "Prefix sums: [1, 3, 5, 6, 6, 6, 6, 7]. For example, values <= 3 fill positions 0..4.",
+          "set": {
+            "count": {
+              "values": [
+                1,
+                3,
+                5,
+                6,
+                6,
+                6,
+                6,
+                7
+              ],
+              "marks": {
+                "2": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Walk backwards: 1 goes to position count[0] - 1 = 0. Then 3 goes to 4, the next 3 to 3.",
+          "set": {
+            "arr": {
+              "marks": {
+                "4": "done",
+                "5": "done",
+                "6": "done"
+              }
+            },
+            "count": {
+              "values": [
+                0,
+                3,
+                3,
+                6,
+                6,
+                6,
+                6,
+                7
+              ],
+              "marks": {}
+            },
+            "output": {
+              "values": [
+                1,
+                null,
+                null,
+                3,
+                3,
+                null,
+                null
+              ],
+              "marks": {
+                "0": "good",
+                "3": "good",
+                "4": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "8 goes to 6, the 2s to 2 and 1, and 4 to 5.",
+          "set": {
+            "arr": {
+              "marks": {
+                "0": "done",
+                "1": "done",
+                "2": "done",
+                "3": "done",
+                "4": "done",
+                "5": "done",
+                "6": "done"
+              }
+            },
+            "count": {
+              "values": [
+                0,
+                1,
+                3,
+                5,
+                6,
+                6,
+                6,
+                6
+              ]
+            },
+            "output": {
+              "values": [
+                1,
+                2,
+                2,
+                3,
+                3,
+                4,
+                8
+              ],
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "good",
+                "3": "good",
+                "4": "good",
+                "5": "good",
+                "6": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Copy output back. Sorted: [1, 2, 2, 3, 3, 4, 8].",
+          "set": {
+            "arr": {
+              "values": [
+                1,
+                2,
+                2,
+                3,
+                3,
+                4,
+                8
+              ],
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "good",
+                "3": "good",
+                "4": "good",
+                "5": "good",
+                "6": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "course-schedule",
+    "title": "Course Schedule",
+    "topics": [
+      "Graphs",
+      "BFS"
+    ],
+    "statement": "There are `numCourses` courses labelled `0..numCourses-1`. `prerequisites[i] = [a, b]` means you must take course `b` before course `a`.\n\nReturn `true` if it is possible to finish all courses. Implement `boolean canFinish(int numCourses, int[][] prerequisites)`.",
+    "examples": [
+      {
+        "input": "numCourses = 2, prerequisites = [[1, 0]]",
+        "output": "true"
+      },
+      {
+        "input": "numCourses = 2, prerequisites = [[1, 0], [0, 1]]",
+        "output": "false",
+        "explanation": "Each course needs the other first: a cycle."
+      }
+    ],
+    "constraints": [
+      "1 <= numCourses <= 2000",
+      "0 <= prerequisites.length <= 5000"
+    ],
+    "hints": [
+      "Model courses as a directed graph. When is it impossible?",
+      "Topological sort (Kahn's algorithm): repeatedly take courses with no remaining prerequisites."
+    ],
+    "approach": "## It's cycle detection\nDraw an edge `b -> a` for each prerequisite. All courses can be finished exactly when this directed graph has **no cycle**.\n\n## Kahn's algorithm (BFS topological sort)\n1. Build the adjacency list and `inDegree[c]` = number of prerequisites of `c`.\n2. Queue every course with in-degree 0 (it can be taken right away).\n3. Poll a course, count it as taken, and decrement the in-degree of every course that depends on it. When one reaches 0, enqueue it.\n4. If the number of taken courses equals `numCourses`, there was no cycle.\n\nCourses inside a cycle never reach in-degree 0, so they are never taken.",
+    "complexity": {
+      "time": "O(V + E)",
+      "space": "O(V + E)"
+    },
+    "videoQuery": "course schedule topological sort leetcode java nikhil lohia",
+    "viz": {
+      "input": "numCourses = 4, prerequisites = [[1,0], [2,0], [3,1], [3,2]]",
+      "panels": {
+        "inDegree": {
+          "kind": "array",
+          "label": "inDegree per course",
+          "values": [
+            0,
+            1,
+            1,
+            2
+          ]
+        },
+        "queue": {
+          "kind": "queue",
+          "values": [
+            0
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "taken": 0
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "Edges 0 -> 1, 0 -> 2, 1 -> 3, 2 -> 3. Only course 0 has no prerequisites.",
+          "set": {
+            "inDegree": {
+              "marks": {
+                "0": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Take 0. Courses 1 and 2 each lose a prerequisite and reach 0: enqueue them.",
+          "set": {
+            "inDegree": {
+              "values": [
+                0,
+                0,
+                0,
+                2
+              ],
+              "marks": {
+                "0": "done",
+                "1": "good",
+                "2": "good"
+              }
+            },
+            "queue": {
+              "values": [
+                1,
+                2
+              ]
+            },
+            "state": {
+              "values": {
+                "taken": 1
+              }
+            }
+          }
+        },
+        {
+          "msg": "Take 1. Course 3 drops to in-degree 1.",
+          "set": {
+            "inDegree": {
+              "values": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "marks": {
+                "0": "done",
+                "1": "done",
+                "2": "good",
+                "3": "active"
+              }
+            },
+            "queue": {
+              "values": [
+                2
+              ]
+            },
+            "state": {
+              "values": {
+                "taken": 2
+              }
+            }
+          }
+        },
+        {
+          "msg": "Take 2. Course 3 reaches 0: enqueue it.",
+          "set": {
+            "inDegree": {
+              "values": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "marks": {
+                "0": "done",
+                "1": "done",
+                "2": "done",
+                "3": "good"
+              }
+            },
+            "queue": {
+              "values": [
+                3
+              ]
+            },
+            "state": {
+              "values": {
+                "taken": 3
+              }
+            }
+          }
+        },
+        {
+          "msg": "Take 3. taken = 4 = numCourses, so there is no cycle: true.",
+          "set": {
+            "inDegree": {
+              "marks": {
+                "0": "done",
+                "1": "done",
+                "2": "done",
+                "3": "done"
+              }
+            },
+            "queue": {
+              "values": []
+            },
+            "state": {
+              "values": {
+                "taken": 4
+              },
+              "marks": {
+                "taken": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

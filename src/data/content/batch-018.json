@@ -1,0 +1,1451 @@
+[
+  {
+    "id": "minimum-depth-binary-tree",
+    "title": "Minimum Depth of Binary Tree",
+    "topics": [
+      "Trees",
+      "BFS"
+    ],
+    "statement": "Return the **minimum depth** of a binary tree: the number of nodes on the shortest path from the root down to the nearest **leaf** (a node with no children).\n\nImplement `int minDepth(TreeNode root)`.",
+    "examples": [
+      {
+        "input": "root = [3, 9, 20, null, null, 15, 7]",
+        "output": "2"
+      },
+      {
+        "input": "root = [2, null, 3, null, 4]",
+        "output": "3",
+        "explanation": "The root is not a leaf: it has a right child."
+      }
+    ],
+    "constraints": [
+      "0 <= nodes <= 10^5"
+    ],
+    "hints": [
+      "BFS reaches the shallowest leaf first.",
+      "Careful: a node with one child is not a leaf."
+    ],
+    "approach": "## BFS stops at the first leaf\nGo level by level. The first node you meet with **no children** is the nearest leaf; return the current depth. BFS never explores deeper levels than necessary.\n\n## Recursive trap\n`1 + min(minDepth(left), minDepth(right))` is wrong when one child is missing: the missing side returns 0 and wins the min, but there is no leaf there. Handle it: if one child is null, recurse only into the other.",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(w)"
+    },
+    "videoQuery": "minimum depth of binary tree leetcode java",
+    "viz": {
+      "input": "root = [3, 9, 20, null, null, 15, 7]",
+      "panels": {
+        "tree": {
+          "kind": "tree",
+          "values": [
+            3,
+            9,
+            20,
+            null,
+            null,
+            15,
+            7
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "depth": 1
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "Depth 1: node 3 has children, not a leaf.",
+          "set": {
+            "tree": {
+              "marks": {
+                "0": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Depth 2: node 9 has no children. First leaf found: return 2.",
+          "set": {
+            "tree": {
+              "marks": {
+                "0": "done",
+                "1": "good"
+              }
+            },
+            "state": {
+              "values": {
+                "depth": 2
+              },
+              "marks": {
+                "depth": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "minimum-domino-rotations-for-equal-row",
+    "title": "Minimum Domino Rotations For Equal Row",
+    "topics": [
+      "Arrays",
+      "Greedy"
+    ],
+    "statement": "Dominoes stand in a row; `A[i]` is the top half and `B[i]` the bottom half of domino `i`. A rotation swaps the two halves of one domino.\n\nReturn the minimum number of rotations so that all top values are equal, or all bottom values are equal. Return `-1` if impossible. Implement `int minDominoRotations(int[] A, int[] B)`.",
+    "examples": [
+      {
+        "input": "A = [2, 1, 2, 4, 2, 2], B = [5, 2, 6, 2, 3, 2]",
+        "output": "2",
+        "explanation": "Rotate dominoes 1 and 3 to make the top all 2s."
+      },
+      {
+        "input": "A = [3, 5, 1, 2, 3], B = [3, 6, 3, 3, 4]",
+        "output": "-1"
+      }
+    ],
+    "constraints": [
+      "2 <= n <= 2 * 10^4",
+      "1 <= values <= 6"
+    ],
+    "hints": [
+      "The target value must appear on every domino, so it must be A[0] or B[0].",
+      "Try both candidates and count rotations for top and for bottom."
+    ],
+    "approach": "## Only two candidates\nThe value that ends up filling a row must be on **every** domino, in particular on domino 0. So it is either `A[0]` or `B[0]`.\n\nFor each candidate `x`:\n1. Check every domino has `x` on top or bottom. If not, `x` is impossible.\n2. Rotations to make the top all `x` = number of dominoes whose top is not `x`. Same for the bottom.\n3. Take the smaller.\n\nAnswer: the best over both candidates, or -1 if neither works.",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "videoQuery": "minimum domino rotations for equal row leetcode java",
+    "viz": {
+      "input": "A = [2, 1, 2, 4, 2, 2], B = [5, 2, 6, 2, 3, 2]",
+      "panels": {
+        "A": {
+          "kind": "array",
+          "label": "top",
+          "values": [
+            2,
+            1,
+            2,
+            4,
+            2,
+            2
+          ]
+        },
+        "B": {
+          "kind": "array",
+          "label": "bottom",
+          "values": [
+            5,
+            2,
+            6,
+            2,
+            3,
+            2
+          ]
+        }
+      },
+      "frames": [
+        {
+          "msg": "Candidate 2 (= A[0]): every domino has a 2 on top or bottom.",
+          "set": {
+            "A": {
+              "marks": {
+                "0": "good",
+                "2": "good",
+                "4": "good",
+                "5": "good"
+              }
+            },
+            "B": {
+              "marks": {
+                "1": "good",
+                "3": "good",
+                "5": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "To make the top all 2s: dominoes 1 and 3 have 2 only on the bottom. 2 rotations.",
+          "set": {
+            "A": {
+              "marks": {
+                "0": "good",
+                "1": "active",
+                "2": "good",
+                "3": "active",
+                "4": "good",
+                "5": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Making the bottom all 2s would take 4 rotations. Candidate 5 (= B[0]) fails at domino 1.",
+          "set": {}
+        },
+        {
+          "msg": "Answer: 2.",
+          "set": {
+            "A": {
+              "values": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "good",
+                "3": "good",
+                "4": "good",
+                "5": "good"
+              }
+            },
+            "B": {
+              "values": [
+                5,
+                1,
+                6,
+                4,
+                3,
+                2
+              ],
+              "marks": {}
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "minimum-increment-to-make-array-unique",
+    "title": "Minimum Increment to Make Array Unique",
+    "topics": [
+      "Arrays",
+      "Sorting",
+      "Greedy"
+    ],
+    "statement": "In one move you can increase any element of `nums` by 1. Return the minimum number of moves to make every value **unique**.\n\nImplement `int minIncrementForUnique(int[] nums)`.",
+    "examples": [
+      {
+        "input": "nums = [1, 2, 2]",
+        "output": "1",
+        "explanation": "-> [1, 2, 3]."
+      },
+      {
+        "input": "nums = [3, 2, 1, 2, 1, 7]",
+        "output": "6",
+        "explanation": "-> [3, 4, 1, 2, 5, 7]."
+      }
+    ],
+    "constraints": [
+      "1 <= n <= 10^5"
+    ],
+    "hints": [
+      "After sorting, each element must be at least one more than the previous one."
+    ],
+    "approach": "## Sort, then push up\nSort the array. Walk left to right: if `nums[i] <= nums[i-1]`, it must become `nums[i-1] + 1`. Add the difference to the move count and update `nums[i]`.\n\nRaising each value only to the smallest free value is optimal, and processing in sorted order means you never need to lower anything.\n\nA counting approach (bucket counts plus carrying extras forward) gives O(n + max).",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(1) extra"
+    },
+    "videoQuery": "minimum increment to make array unique leetcode java",
+    "viz": {
+      "input": "nums = [3, 2, 1, 2, 1, 7]",
+      "panels": {
+        "nums": {
+          "kind": "array",
+          "values": [
+            1,
+            1,
+            2,
+            2,
+            3,
+            7
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "moves": 0
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "Sorted: [1, 1, 2, 2, 3, 7].",
+          "set": {}
+        },
+        {
+          "msg": "Second 1 must become 2: +1. moves = 1.",
+          "set": {
+            "nums": {
+              "values": [
+                1,
+                2,
+                2,
+                2,
+                3,
+                7
+              ],
+              "marks": {
+                "1": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "moves": 1
+              }
+            }
+          }
+        },
+        {
+          "msg": "Next 2 must become 3: +1. moves = 2. Next 2 must become 4: +2. moves = 4.",
+          "set": {
+            "nums": {
+              "values": [
+                1,
+                2,
+                3,
+                4,
+                3,
+                7
+              ],
+              "marks": {
+                "2": "active",
+                "3": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "moves": 4
+              }
+            }
+          }
+        },
+        {
+          "msg": "3 must become 5: +2. moves = 6. 7 is fine.",
+          "set": {
+            "nums": {
+              "values": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                7
+              ],
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "good",
+                "3": "good",
+                "4": "good",
+                "5": "good"
+              }
+            },
+            "state": {
+              "values": {
+                "moves": 6
+              },
+              "marks": {
+                "moves": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "minimum-loss",
+    "title": "Minimum Loss",
+    "difficulty": "Medium",
+    "topics": [
+      "Arrays",
+      "Sorting",
+      "Hashing"
+    ],
+    "statement": "`prices[i]` is a house's price in year `i` (all prices are distinct). You must buy it in one year and sell it in a **later** year **at a loss** (sell price < buy price). Return the minimum possible loss.\n\nImplement `int minimumLoss(List<Long> prices)`.",
+    "examples": [
+      {
+        "input": "prices = [20, 7, 8, 2, 5]",
+        "output": "2",
+        "explanation": "Buy at 7 (year 1), sell at 5 (year 4)."
+      },
+      {
+        "input": "prices = [5, 10, 3]",
+        "output": "2"
+      }
+    ],
+    "constraints": [
+      "2 <= n <= 2 * 10^5",
+      "A loss is always possible"
+    ],
+    "hints": [
+      "The smallest loss is between two prices that are next to each other in sorted order.",
+      "Remember each price's original year to check the buy comes before the sell."
+    ],
+    "approach": "## Sorted neighbours\nThe smallest difference between a higher buy price and a lower sell price is always between two prices that are **adjacent after sorting** (anything further apart has a bigger gap).\n\n1. Store `price -> original index`.\n2. Sort the prices.\n3. For each adjacent pair `(low, high)`, it is a valid loss only if `high` came **before** `low` in time (buy high first, sell low later). Take the smallest such gap.\n\nUse `long` for prices up to 10^16.",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "videoQuery": "minimum loss hackerrank java",
+    "viz": {
+      "input": "prices = [20, 7, 8, 2, 5]  (years 0..4)",
+      "panels": {
+        "sorted": {
+          "kind": "array",
+          "label": "sorted prices",
+          "values": [
+            2,
+            5,
+            7,
+            8,
+            20
+          ]
+        },
+        "years": {
+          "kind": "map",
+          "label": "price -> year",
+          "entries": [
+            [
+              20,
+              0
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              8,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              5,
+              4
+            ]
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "minLoss": "inf"
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "Pair (8, 20): 20 is from year 0, 8 from year 2. Buy at 20, sell at 8: loss 12.",
+          "set": {
+            "sorted": {
+              "window": [
+                3,
+                4
+              ]
+            },
+            "state": {
+              "values": {
+                "minLoss": 12
+              }
+            }
+          }
+        },
+        {
+          "msg": "Pair (7, 8): 8 is from year 2, 7 from year 1. Buying 8 after selling 7 isn't allowed. Skip.",
+          "set": {
+            "sorted": {
+              "window": [
+                2,
+                3
+              ],
+              "marks": {
+                "2": "bad",
+                "3": "bad"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Pair (5, 7): 7 is year 1, 5 is year 4. Valid: loss 2.",
+          "set": {
+            "sorted": {
+              "window": [
+                1,
+                2
+              ],
+              "marks": {
+                "1": "good",
+                "2": "good"
+              }
+            },
+            "state": {
+              "values": {
+                "minLoss": 2
+              },
+              "marks": {
+                "minLoss": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Pair (2, 5): 5 is year 4, 2 is year 3: wrong order. Skip. Answer: 2.",
+          "set": {
+            "sorted": {
+              "window": [
+                0,
+                1
+              ],
+              "marks": {
+                "0": "bad",
+                "1": "good",
+                "2": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "minimum-moves-to-equal-array-elements",
+    "title": "Minimum Moves to Equal Array Elements",
+    "difficulty": "Medium",
+    "topics": [
+      "Math",
+      "Arrays"
+    ],
+    "statement": "In one move you increase **n - 1** elements of the array by 1. Return the minimum number of moves to make all elements equal.\n\nImplement `int minMoves(int[] nums)`.",
+    "examples": [
+      {
+        "input": "nums = [1, 2, 3]",
+        "output": "3",
+        "explanation": "[1,2,3] -> [2,3,3] -> [3,4,3] -> [4,4,4]."
+      },
+      {
+        "input": "nums = [1, 1, 1]",
+        "output": "0"
+      }
+    ],
+    "constraints": [
+      "1 <= n <= 10^5"
+    ],
+    "hints": [
+      "Raising everyone except one element by 1 is, relatively, the same as lowering that one element by 1."
+    ],
+    "approach": "## Flip the point of view\nOnly the **differences** between elements matter. Adding 1 to all but one element changes the differences exactly like subtracting 1 from that one element.\n\nSo the question becomes: how many single decrements bring everything down to the minimum? That is\n\n`moves = sum(nums) - n * min(nums)`\n\n(Use `long` if the sum can overflow.)",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "videoQuery": "minimum moves to equal array elements leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass MinimumMovesToEqualArrayElementsTest {\n\n  private final MinimumMovesToEqualArrayElements moves = new MinimumMovesToEqualArrayElements();\n\n  @Test\n  void testExample() {\n    assertEquals(3, moves.minMoves(new int[]{1, 2, 3}));\n  }\n\n  @Test\n  void testAlreadyEqual() {\n    assertEquals(0, moves.minMoves(new int[]{1, 1, 1}));\n  }\n\n  @Test\n  void testWithNegatives() {\n    assertEquals(9, moves.minMoves(new int[]{-2, 1, 4}));\n  }\n}\n",
+    "viz": {
+      "input": "nums = [1, 2, 3]",
+      "panels": {
+        "nums": {
+          "kind": "array",
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "sum": 6,
+            "min": 1,
+            "moves": null
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "Think of each move as lowering one element by 1.",
+          "set": {}
+        },
+        {
+          "msg": "Lower everything to the minimum 1: 2 needs 1 step, 3 needs 2 steps.",
+          "set": {
+            "nums": {
+              "marks": {
+                "1": "active",
+                "2": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "moves = sum - n * min = 6 - 3 * 1 = 3.",
+          "set": {
+            "state": {
+              "values": {
+                "sum": 6,
+                "min": 1,
+                "moves": 3
+              },
+              "marks": {
+                "moves": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "minimum-size-subarray-sum",
+    "title": "Minimum Size Subarray Sum",
+    "topics": [
+      "Arrays",
+      "Sliding Window"
+    ],
+    "statement": "Given an array of **positive** integers `nums` and a `target`, return the minimal length of a contiguous subarray whose sum is at least `target`, or 0 if there is none.\n\nImplement `int minSubArrayLen(int target, int[] nums)`.",
+    "examples": [
+      {
+        "input": "target = 7, nums = [2, 3, 1, 2, 4, 3]",
+        "output": "2",
+        "explanation": "[4, 3]."
+      },
+      {
+        "input": "target = 11, nums = [1, 1, 1, 1, 1]",
+        "output": "0"
+      }
+    ],
+    "constraints": [
+      "1 <= n <= 10^5",
+      "1 <= nums[i] <= 10^4"
+    ],
+    "hints": [
+      "All numbers are positive: growing the window increases the sum, shrinking decreases it.",
+      "Expand right until the sum is enough, then shrink from the left as much as possible."
+    ],
+    "approach": "## Variable sliding window\nBecause all values are positive, the window sum behaves predictably.\n\n1. Extend `high` one step, adding `nums[high]`.\n2. While the sum is `>= target`, record the window length, then remove `nums[low]` and move `low` right (try to make it shorter).\n\nEach index enters and leaves once: O(n).\n\nWith negative numbers this would not work; you would need prefix sums and a monotonic deque.",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "videoQuery": "minimum size subarray sum sliding window leetcode java nikhil lohia",
+    "viz": {
+      "input": "target = 7, nums = [2, 3, 1, 2, 4, 3]",
+      "panels": {
+        "nums": {
+          "kind": "array",
+          "values": [
+            2,
+            3,
+            1,
+            2,
+            4,
+            3
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "sum": 0,
+            "minLen": "inf"
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "Grow to [2, 3, 1, 2]: sum 8 >= 7. Length 4.",
+          "set": {
+            "nums": {
+              "window": [
+                0,
+                3
+              ]
+            },
+            "state": {
+              "values": {
+                "sum": 8,
+                "minLen": 4
+              }
+            }
+          }
+        },
+        {
+          "msg": "Shrink: drop 2, sum 6 < 7. Grow: add 4, sum 10.",
+          "set": {
+            "nums": {
+              "window": [
+                1,
+                4
+              ],
+              "marks": {
+                "0": "muted"
+              }
+            },
+            "state": {
+              "values": {
+                "sum": 10,
+                "minLen": 4
+              }
+            }
+          }
+        },
+        {
+          "msg": "Shrink while >= 7: [1, 2, 4] sum 7, length 3. Drop 1: sum 6.",
+          "set": {
+            "nums": {
+              "window": [
+                2,
+                4
+              ],
+              "marks": {
+                "0": "muted",
+                "1": "muted"
+              }
+            },
+            "state": {
+              "values": {
+                "sum": 7,
+                "minLen": 3
+              }
+            }
+          }
+        },
+        {
+          "msg": "Add 3: [2, 4, 3] sum 9, length 3. Shrink: [4, 3] sum 7, length 2.",
+          "set": {
+            "nums": {
+              "window": [
+                4,
+                5
+              ],
+              "marks": {
+                "0": "muted",
+                "1": "muted",
+                "2": "muted",
+                "3": "muted"
+              }
+            },
+            "state": {
+              "values": {
+                "sum": 7,
+                "minLen": 2
+              },
+              "marks": {
+                "minLen": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Answer: 2.",
+          "set": {
+            "nums": {
+              "marks": {
+                "4": "good",
+                "5": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "minimum-spanning-tree",
+    "title": "Minimum Spanning Tree (Prim and Kruskal)",
+    "difficulty": "Medium",
+    "topics": [
+      "Graphs",
+      "Greedy",
+      "Heaps",
+      "Union Find"
+    ],
+    "statement": "A **minimum spanning tree** of a connected, weighted, undirected graph is a set of `V - 1` edges that connects all vertices with the smallest possible total weight.\n\nImplement `List<GraphEdge> primMST(WeightedGraph graph)` and `List<GraphEdge> kruskalMST(WeightedGraph graph)`, each returning the chosen edges.",
+    "examples": [
+      {
+        "input": "edges 0-1(4), 0-2(4), 1-2(2), 2-3(3), 2-4(6), 2-5(1), 3-4(2), 5-4(3)",
+        "output": "5 edges, total weight 12, e.g. 2-5, 1-2, 3-4, 2-3, 0-1"
+      }
+    ],
+    "constraints": [
+      "The graph is connected"
+    ],
+    "hints": [
+      "Prim: grow one tree, always adding the cheapest edge that leaves it.",
+      "Kruskal: add edges from cheapest to most expensive, skipping any that would form a cycle (use Union-Find)."
+    ],
+    "approach": "## Prim's algorithm\nStart from any vertex. Keep a min-heap of edges leaving the tree. Repeatedly take the cheapest edge; if its destination is new, add the edge and push that vertex's edges. Stop when every vertex is in.\n\n## Kruskal's algorithm\nSort all edges by weight. Add an edge if it connects **two different components**; otherwise it would create a cycle. Use **Union-Find** (disjoint set union) to check and merge components in near O(1).\n\nBoth are greedy and correct because of the cut property: the cheapest edge crossing any cut belongs to some MST.\n\n**Common mistake:** checking \"have I seen both endpoints before?\" is not cycle detection. Two vertices can both be in the tree but in different components that still need to be joined.",
+    "complexity": {
+      "time": "O(E log E)",
+      "space": "O(V + E)"
+    },
+    "videoQuery": "minimum spanning tree prim kruskal algorithm java nikhil lohia",
+    "tests": "package util;\n\nimport org.junit.jupiter.api.Test;\n\nimport java.util.List;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass MinimumSpanningTreeTest {\n\n  private final MinimumSpanningTree mst = new MinimumSpanningTree();\n\n  private WeightedGraph exampleGraph() {\n    WeightedGraph graph = new WeightedGraph(6);\n    graph.addUndirectedEdge(0, 1, 4);\n    graph.addUndirectedEdge(0, 2, 4);\n    graph.addUndirectedEdge(1, 2, 2);\n    graph.addUndirectedEdge(2, 3, 3);\n    graph.addUndirectedEdge(2, 4, 6);\n    graph.addUndirectedEdge(2, 5, 1);\n    graph.addUndirectedEdge(3, 4, 2);\n    graph.addUndirectedEdge(5, 4, 3);\n    return graph;\n  }\n\n  private int weight(List<GraphEdge> edges) {\n    int total = 0;\n    for (GraphEdge e : edges) total += e.getWeight();\n    return total;\n  }\n\n  @Test\n  void testPrim() {\n    List<GraphEdge> edges = mst.primMST(exampleGraph());\n    assertEquals(5, edges.size());\n    assertEquals(12, weight(edges));\n  }\n\n  @Test\n  void testKruskal() {\n    List<GraphEdge> edges = mst.kruskalMST(exampleGraph());\n    assertEquals(5, edges.size());\n    assertEquals(12, weight(edges));\n  }\n\n  @Test\n  void testKruskalJoinsComponents() {\n    WeightedGraph graph = new WeightedGraph(4);\n    graph.addUndirectedEdge(0, 1, 1);\n    graph.addUndirectedEdge(2, 3, 1);\n    graph.addUndirectedEdge(1, 2, 5);\n    List<GraphEdge> edges = mst.kruskalMST(graph);\n    assertEquals(3, edges.size());\n    assertEquals(7, weight(edges));\n  }\n}\n",
+    "viz": {
+      "input": "edges 0-1(4), 0-2(4), 1-2(2), 2-3(3), 2-4(6), 2-5(1), 3-4(2), 5-4(3)  (Kruskal with Union-Find)",
+      "panels": {
+        "edges": {
+          "kind": "array",
+          "label": "edges sorted by weight",
+          "values": [
+            "2-5:1",
+            "1-2:2",
+            "3-4:2",
+            "2-3:3",
+            "5-4:3",
+            "0-1:4",
+            "0-2:4",
+            "2-4:6"
+          ]
+        },
+        "components": {
+          "kind": "text",
+          "label": "components",
+          "value": "{0} {1} {2} {3} {4} {5}"
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "total": 0,
+            "edges used": 0
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "2-5 (1): different components. Take it.",
+          "set": {
+            "edges": {
+              "marks": {
+                "0": "good"
+              }
+            },
+            "components": {
+              "value": "{0} {1} {2,5} {3} {4}"
+            },
+            "state": {
+              "values": {
+                "total": 1,
+                "edges used": 1
+              }
+            }
+          }
+        },
+        {
+          "msg": "1-2 (2) and 3-4 (2): both join different components. Take them.",
+          "set": {
+            "edges": {
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "good"
+              }
+            },
+            "components": {
+              "value": "{0} {1,2,5} {3,4}"
+            },
+            "state": {
+              "values": {
+                "total": 5,
+                "edges used": 3
+              }
+            }
+          }
+        },
+        {
+          "msg": "2-3 (3): 2 and 3 are in different components, so take it even though both were seen before.",
+          "set": {
+            "edges": {
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "good",
+                "3": "good"
+              }
+            },
+            "components": {
+              "value": "{0} {1,2,3,4,5}"
+            },
+            "state": {
+              "values": {
+                "total": 8,
+                "edges used": 4
+              }
+            }
+          }
+        },
+        {
+          "msg": "5-4 (3): same component, it would make a cycle. Skip.",
+          "set": {
+            "edges": {
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "good",
+                "3": "good",
+                "4": "bad"
+              }
+            }
+          }
+        },
+        {
+          "msg": "0-1 (4): joins the last vertex. 5 edges, total weight 12. Done.",
+          "set": {
+            "edges": {
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "good",
+                "3": "good",
+                "4": "bad",
+                "5": "good",
+                "6": "muted",
+                "7": "muted"
+              }
+            },
+            "components": {
+              "value": "{0,1,2,3,4,5}"
+            },
+            "state": {
+              "values": {
+                "total": 12,
+                "edges used": 5
+              },
+              "marks": {
+                "total": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "minimum-window-substring",
+    "title": "Minimum Window Substring",
+    "topics": [
+      "Strings",
+      "Sliding Window",
+      "Hashing"
+    ],
+    "statement": "Given strings `s` and `t`, return the **shortest substring** of `s` that contains every character of `t` (including duplicates). If there is none, return `\"\"`.\n\nImplement `String minWindow(String s, String t)`.",
+    "examples": [
+      {
+        "input": "s = \"ADOBECODEBANC\", t = \"ABC\"",
+        "output": "\"BANC\""
+      },
+      {
+        "input": "s = \"a\", t = \"aa\"",
+        "output": "\"\""
+      }
+    ],
+    "constraints": [
+      "1 <= lengths <= 10^5"
+    ],
+    "hints": [
+      "Expand the right edge until the window covers t; then shrink the left edge while it still covers t.",
+      "Track how many required characters are currently satisfied to check coverage in O(1)."
+    ],
+    "approach": "## Expand and shrink\nCount what `t` needs (`need[c]`). Slide a window over `s`:\n1. Move `right` forward, adding characters, until the window contains everything `t` needs.\n2. Then move `left` forward while the window still covers `t`, recording the smallest window seen.\n3. Once it stops covering `t`, go back to step 1.\n\n## Checking coverage fast\nThe reference compares all 256 counts each time (O(256) per check). A faster version keeps `formed` = number of characters whose required count is met, updating it by 1 as characters enter/leave, so each check is O(1). Total O(|s| + |t|).",
+    "complexity": {
+      "time": "O(|s| + |t|) with a formed counter",
+      "space": "O(1) (fixed alphabet)"
+    },
+    "videoQuery": "minimum window substring sliding window leetcode java nikhil lohia",
+    "viz": {
+      "input": "s = \"ADOBECODEBANC\", t = \"ABC\"",
+      "panels": {
+        "s": {
+          "kind": "array",
+          "values": [
+            "A",
+            "D",
+            "O",
+            "B",
+            "E",
+            "C",
+            "O",
+            "D",
+            "E",
+            "B",
+            "A",
+            "N",
+            "C"
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "best": "\"\""
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "Expand until A, B and C are all inside: \"ADOBEC\" (length 6).",
+          "set": {
+            "s": {
+              "window": [
+                0,
+                5
+              ],
+              "marks": {
+                "0": "good",
+                "3": "good",
+                "5": "good"
+              }
+            },
+            "state": {
+              "values": {
+                "best": "\"ADOBEC\""
+              }
+            }
+          }
+        },
+        {
+          "msg": "Shrink: dropping 'A' breaks coverage. Expand until another A arrives at index 10: \"DOBECODEBA\".",
+          "set": {
+            "s": {
+              "window": [
+                1,
+                10
+              ],
+              "marks": {
+                "3": "good",
+                "5": "good",
+                "10": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Shrink from the left: D, O, B... wait, B at 3 is needed until B at 9 is inside. Shrink to \"CODEBA\" (length 6).",
+          "set": {
+            "s": {
+              "window": [
+                5,
+                10
+              ],
+              "marks": {
+                "5": "good",
+                "9": "good",
+                "10": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Dropping C breaks coverage. Expand to the C at 12: \"ODEBANC\". Shrink to \"BANC\" (length 4).",
+          "set": {
+            "s": {
+              "window": [
+                9,
+                12
+              ],
+              "marks": {
+                "9": "good",
+                "10": "good",
+                "12": "good"
+              }
+            },
+            "state": {
+              "values": {
+                "best": "\"BANC\""
+              },
+              "marks": {
+                "best": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "The end of s is reached. The shortest window is \"BANC\".",
+          "set": {}
+        }
+      ]
+    }
+  },
+  {
+    "id": "missing-number",
+    "title": "Missing Number",
+    "difficulty": "Easy",
+    "topics": [
+      "Arrays",
+      "Bit Manipulation",
+      "Math"
+    ],
+    "statement": "An array `nums` contains `n` distinct numbers taken from the range `[0, n]`. Exactly one number of the range is missing. Return it.\n\nImplement `int missingNumber(int[] nums)` in O(n) time and O(1) space.",
+    "examples": [
+      {
+        "input": "nums = [3, 0, 1]",
+        "output": "2"
+      },
+      {
+        "input": "nums = [0, 1]",
+        "output": "2"
+      },
+      {
+        "input": "nums = [9, 6, 4, 2, 3, 5, 7, 0, 1]",
+        "output": "8"
+      }
+    ],
+    "constraints": [
+      "1 <= n <= 10^4"
+    ],
+    "hints": [
+      "Sum formula: expected sum of 0..n minus the actual sum.",
+      "XOR trick: x ^ x = 0, so XOR of 0..n and all numbers leaves the missing one."
+    ],
+    "approach": "## XOR (the reference)\nXOR every number from `0` to `n`, then XOR every element of `nums`. Each present number appears twice and cancels (`x ^ x = 0`); the missing one appears once and remains.\n\n## Sum formula\n`n * (n + 1) / 2 - sum(nums)`. Same O(n), but the sum could overflow for huge `n` (XOR never overflows).",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "videoQuery": "missing number xor leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [3, 0, 1]  (range 0..3)",
+      "panels": {
+        "range": {
+          "kind": "array",
+          "label": "0..n",
+          "values": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        "nums": {
+          "kind": "array",
+          "values": [
+            3,
+            0,
+            1
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "xor": 0
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "XOR all of 0..3: 0 ^ 1 ^ 2 ^ 3 = 0.",
+          "set": {
+            "range": {
+              "marks": {
+                "0": "active",
+                "1": "active",
+                "2": "active",
+                "3": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "xor": 0
+              }
+            }
+          }
+        },
+        {
+          "msg": "XOR the array: 0 ^ 3 ^ 0 ^ 1 = 2. Every present number cancelled with its copy.",
+          "set": {
+            "nums": {
+              "marks": {
+                "0": "done",
+                "1": "done",
+                "2": "done"
+              }
+            },
+            "range": {
+              "marks": {
+                "0": "done",
+                "1": "done",
+                "2": "good",
+                "3": "done"
+              }
+            },
+            "state": {
+              "values": {
+                "xor": 2
+              },
+              "marks": {
+                "xor": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Only 2 had no partner: it is missing.",
+          "set": {}
+        }
+      ]
+    }
+  },
+  {
+    "id": "missing-numbers",
+    "title": "Missing Numbers",
+    "difficulty": "Easy",
+    "topics": [
+      "Arrays",
+      "Hashing",
+      "Counting"
+    ],
+    "statement": "Array `brr` is the original list of numbers; `arr` is a copy that lost some elements. A number is **missing** if it appears fewer times in `arr` than in `brr`. Return the missing numbers in ascending order, each listed once.\n\nImplement `int[] missingNumbers(int[] arr, int[] brr)`.",
+    "examples": [
+      {
+        "input": "arr = [7, 2, 5, 3, 5, 3], brr = [7, 2, 5, 4, 6, 3, 5, 3]",
+        "output": "[4, 6]"
+      }
+    ],
+    "constraints": [
+      "max(brr) - min(brr) <= 100"
+    ],
+    "hints": [
+      "Count frequencies in brr, subtract frequencies in arr.",
+      "A sorted map (TreeMap) gives the result in ascending order."
+    ],
+    "approach": "## Frequency difference\n1. Count how often each value appears in `brr`.\n2. Decrement for each value in `arr` (remove a key when its count reaches 0).\n3. Every key left over is missing. A `TreeMap` keeps them sorted.\n\nBecause the value range is at most 101 wide, an `int[101]` indexed by `value - min` is an even faster counting array.",
+    "complexity": {
+      "time": "O(n log k) with a TreeMap, O(n) with an array",
+      "space": "O(k)"
+    },
+    "videoQuery": "missing numbers hackerrank java",
+    "viz": {
+      "input": "arr = [7, 2, 5, 3, 5, 3], brr = [7, 2, 5, 4, 6, 3, 5, 3]",
+      "panels": {
+        "counts": {
+          "kind": "map",
+          "label": "count in brr minus count in arr",
+          "entries": [
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              6,
+              1
+            ],
+            [
+              7,
+              1
+            ]
+          ]
+        }
+      },
+      "frames": [
+        {
+          "msg": "Count brr.",
+          "set": {}
+        },
+        {
+          "msg": "Subtract arr: 7, 2, 5, 3, 5, 3 cancel out completely.",
+          "set": {
+            "counts": {
+              "entries": [
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  1
+                ],
+                [
+                  5,
+                  0
+                ],
+                [
+                  6,
+                  1
+                ],
+                [
+                  7,
+                  0
+                ]
+              ],
+              "marks": {
+                "2": "muted",
+                "3": "muted",
+                "5": "muted",
+                "7": "muted"
+              }
+            }
+          }
+        },
+        {
+          "msg": "4 and 6 still have a count: they are missing. Answer [4, 6].",
+          "set": {
+            "counts": {
+              "marks": {
+                "2": "muted",
+                "3": "muted",
+                "4": "good",
+                "5": "muted",
+                "6": "good",
+                "7": "muted"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "move-zeroes",
+    "title": "Move Zeroes",
+    "topics": [
+      "Arrays",
+      "Two Pointers"
+    ],
+    "statement": "Move all `0`s in `nums` to the end while keeping the relative order of the non-zero elements. Do it **in place**.\n\nImplement `void moveZeroes(int[] nums)`.",
+    "examples": [
+      {
+        "input": "nums = [0, 1, 0, 3, 12]",
+        "output": "[1, 3, 12, 0, 0]"
+      },
+      {
+        "input": "nums = [0]",
+        "output": "[0]"
+      }
+    ],
+    "constraints": [
+      "1 <= n <= 10^4"
+    ],
+    "hints": [
+      "Keep a write pointer for where the next non-zero element goes."
+    ],
+    "approach": "## Write pointer\n`insertPosition` marks where the next non-zero value should go. Scan the array; for every non-zero value, write it at `insertPosition` and advance it. Non-zeros keep their order because they are written in the order they are read.\n\nAfterwards, fill everything from `insertPosition` to the end with zeros.\n\n(Swapping `nums[i]` with `nums[insertPosition]` instead does it in one pass with fewer writes when there are few zeros.)",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "videoQuery": "move zeroes two pointers leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [0, 1, 0, 3, 12]",
+      "panels": {
+        "nums": {
+          "kind": "array",
+          "values": [
+            0,
+            1,
+            0,
+            3,
+            12
+          ],
+          "pointers": {
+            "write": 0
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "i = 0: zero, skip.",
+          "set": {
+            "nums": {
+              "pointers": {
+                "write": 0,
+                "i": 0
+              }
+            }
+          }
+        },
+        {
+          "msg": "i = 1: 1 is non-zero. Write it at 0. write = 1.",
+          "set": {
+            "nums": {
+              "values": [
+                1,
+                1,
+                0,
+                3,
+                12
+              ],
+              "pointers": {
+                "write": 1,
+                "i": 1
+              },
+              "marks": {
+                "0": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "i = 3: 3 -> position 1. i = 4: 12 -> position 2. write = 3.",
+          "set": {
+            "nums": {
+              "values": [
+                1,
+                3,
+                12,
+                3,
+                12
+              ],
+              "pointers": {
+                "write": 3,
+                "i": 4
+              },
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Fill the rest with zeros: [1, 3, 12, 0, 0].",
+          "set": {
+            "nums": {
+              "values": [
+                1,
+                3,
+                12,
+                0,
+                0
+              ],
+              "pointers": {},
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "good",
+                "3": "muted",
+                "4": "muted"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

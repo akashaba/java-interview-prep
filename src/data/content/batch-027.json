@@ -1,0 +1,309 @@
+[
+  {
+    "id": "range-sum-of-bst",
+    "title": "Range Sum of BST",
+    "topics": ["Trees", "Binary Search Trees", "DFS"],
+    "statement": "Given the `root` of a binary search tree and two integers `low` and `high`, return the sum of all node values in the inclusive range `[low, high]`.\n\nImplement `int rangeSumBST(TreeNode root, int low, int high)`.",
+    "examples": [
+      { "input": "root = [10, 5, 15, 3, 7, null, 18], low = 7, high = 15", "output": "32", "explanation": "7 + 10 + 15." },
+      { "input": "root = [10, 5, 15, 3, 7, 13, 18, 1, null, 6], low = 6, high = 10", "output": "23" }
+    ],
+    "constraints": ["1 <= nodes <= 2 * 10^4", "Values are unique"],
+    "hints": ["Use the BST property to skip subtrees that can't contain values in range.", "If node.val <= low, nothing useful is in the left subtree."],
+    "approach": "## DFS with pruning\nAt each node:\n- add `node.val` if it is inside `[low, high]`\n- visit the **left** subtree only if `node.val > low` (smaller values could still be in range)\n- visit the **right** subtree only if `node.val < high`\n\nWithout pruning this is a plain O(n) traversal; with pruning it skips whole subtrees that lie entirely outside the range.",
+    "complexity": { "time": "O(n) worst case", "space": "O(h)" },
+    "videoQuery": "range sum of bst leetcode java nikhil lohia",
+    "viz": {
+      "input": "root = [10, 5, 15, 3, 7, null, 18], low = 7, high = 15",
+      "panels": {
+        "tree": { "kind": "tree", "values": [10, 5, 15, 3, 7, null, 18] },
+        "state": { "kind": "vars", "values": { "sum": 0 } }
+      },
+      "frames": [
+        { "msg": "10 is in range: sum = 10. 10 > 7, so look left; 10 < 15, so look right.", "set": { "tree": { "marks": { "0": "good" } }, "state": { "values": { "sum": 10 } } } },
+        { "msg": "5 is below the range. 5 <= 7, so its left subtree (3) can be skipped entirely.", "set": { "tree": { "marks": { "0": "good", "1": "muted", "3": "muted" } } } },
+        { "msg": "7 (right child of 5) is in range: sum = 17.", "set": { "tree": { "marks": { "0": "good", "1": "muted", "3": "muted", "4": "good" } }, "state": { "values": { "sum": 17 } } } },
+        { "msg": "15 is in range: sum = 32. 15 is not < 15, so 18 is skipped. Answer: 32.", "set": { "tree": { "marks": { "0": "good", "1": "muted", "3": "muted", "4": "good", "2": "good", "6": "muted" } }, "state": { "values": { "sum": 32 }, "marks": { "sum": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "range-sum-query2-d",
+    "title": "Range Sum Query 2D - Immutable",
+    "topics": ["Matrix", "Prefix Sum", "Design"],
+    "statement": "Given a matrix, answer many queries `sumRegion(row1, col1, row2, col2)`: the sum of the rectangle with top-left `(row1, col1)` and bottom-right `(row2, col2)`. Each query should take O(1).\n\nImplement the class `RangeSumQuery2D(int[][] matrix)` with `int sumRegion(int row1, int col1, int row2, int col2)`.",
+    "examples": [
+      { "input": "matrix = [[1,2,3],[4,5,6],[7,8,9]], sumRegion(0, 0, 1, 1)", "output": "12", "explanation": "1 + 2 + 4 + 5." },
+      { "input": "same matrix, sumRegion(1, 1, 2, 2)", "output": "28" }
+    ],
+    "constraints": ["1 <= m, n <= 200", "Up to 10^4 queries"],
+    "hints": ["Precompute prefix[i][j] = sum of the rectangle from (0,0) to (i,j).", "Any rectangle sum is then four lookups (inclusion-exclusion)."],
+    "approach": "## 2D prefix sums\nBuild `prefix[i][j]` = sum of `matrix[0..i][0..j]`:\n\n`prefix[i][j] = matrix[i][j] + prefix[i-1][j] + prefix[i][j-1] - prefix[i-1][j-1]`\n\n(the top-left block was added twice, so subtract it once).\n\nThen for a query:\n\n`sum = P[r2][c2] - P[r1-1][c2] - P[r2][c1-1] + P[r1-1][c1-1]`\n\nTreat out-of-range indices as 0. Building is O(m * n); every query is O(1).",
+    "complexity": { "time": "O(m * n) build, O(1) per query", "space": "O(m * n)" },
+    "videoQuery": "range sum query 2d immutable prefix sum leetcode java",
+    "viz": {
+      "input": "matrix = [[1,2,3],[4,5,6],[7,8,9]], sumRegion(1, 1, 2, 2)",
+      "panels": {
+        "prefix": { "kind": "grid", "label": "prefix sums", "values": [[1, 3, 6], [5, 12, 21], [12, 27, 45]] }
+      },
+      "frames": [
+        { "msg": "Prefix sums: P[i][j] is the sum of everything above and to the left, inclusive.", "set": {} },
+        { "msg": "Start with P[2][2] = 45 (the whole matrix).", "set": { "prefix": { "marks": { "2,2": "active" } } } },
+        { "msg": "Subtract the rows above: P[0][2] = 6. Subtract the columns to the left: P[2][0] = 12.", "set": { "prefix": { "marks": { "2,2": "active", "0,2": "bad", "2,0": "bad" } } } },
+        { "msg": "The top-left corner P[0][0] = 1 was subtracted twice: add it back. 45 - 6 - 12 + 1 = 28.", "set": { "prefix": { "marks": { "2,2": "active", "0,2": "bad", "2,0": "bad", "0,0": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "ransom-note",
+    "title": "Ransom Note",
+    "topics": ["Strings", "Hashing", "Counting"],
+    "statement": "Return `true` if `ransomNote` can be built from the letters of `magazine`, using each magazine letter at most once.\n\nImplement `boolean canConstruct(String ransomNote, String magazine)`.",
+    "examples": [
+      { "input": "ransomNote = \"a\", magazine = \"b\"", "output": "false" },
+      { "input": "ransomNote = \"aa\", magazine = \"aab\"", "output": "true" }
+    ],
+    "constraints": ["1 <= lengths <= 10^5", "Lowercase letters"],
+    "hints": ["Count the magazine letters, then spend them on the note."],
+    "approach": "## Count and spend\nCount each letter of `magazine` in `int[26]`. For each letter of the note, if its count is 0 the note can't be built; otherwise decrement.\n\nOne pass over each string, constant extra space.",
+    "complexity": { "time": "O(m + n)", "space": "O(1)" },
+    "videoQuery": "ransom note leetcode java nikhil lohia",
+    "viz": {
+      "input": "ransomNote = \"aab\", magazine = \"baa\"",
+      "panels": {
+        "counts": { "kind": "map", "label": "magazine letters left", "entries": [["a", 2], ["b", 1]] },
+        "note": { "kind": "array", "values": ["a", "a", "b"] }
+      },
+      "frames": [
+        { "msg": "The magazine has a x2, b x1.", "set": {} },
+        { "msg": "Spend 'a' and 'a': a goes to 0.", "set": { "note": { "marks": { "0": "good", "1": "good" } }, "counts": { "entries": [["a", 0], ["b", 1]] } } },
+        { "msg": "Spend 'b': b goes to 0. Every letter was available: true.", "set": { "note": { "marks": { "0": "good", "1": "good", "2": "good" } }, "counts": { "entries": [["a", 0], ["b", 0]] } } }
+      ]
+    }
+  },
+  {
+    "id": "subsets",
+    "title": "Subsets",
+    "topics": ["Backtracking", "Arrays", "Bit Manipulation"],
+    "statement": "Given an array of **distinct** integers, return all possible subsets (the power set), including the empty set. Any order is fine.\n\nImplement `List<List<Integer>> subsets(int[] nums)`.",
+    "examples": [
+      { "input": "nums = [1, 2, 3]", "output": "[[], [1], [1,2], [1,2,3], [1,3], [2], [2,3], [3]]" },
+      { "input": "nums = [0]", "output": "[[], [0]]" }
+    ],
+    "constraints": ["1 <= n <= 10", "Values are distinct"],
+    "hints": ["Every element is either in or out: 2^n subsets.", "Backtracking: record the current subset, then try adding each later element."],
+    "approach": "## Backtracking\n`backtrack(start)`:\n1. Record a copy of the current subset (every node of the recursion tree is a valid subset).\n2. For `i` from `start` to `n - 1`: add `nums[i]`, recurse with `start = i + 1`, then remove it.\n\nStarting from `i + 1` means each combination is built in only one order, so there are no duplicates.\n\n## Bitmask alternative\nFor `mask` from `0` to `2^n - 1`, include `nums[i]` when bit `i` of `mask` is set.",
+    "complexity": { "time": "O(n * 2^n)", "space": "O(n) recursion (plus output)" },
+    "videoQuery": "subsets backtracking leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [1, 2, 3]",
+      "panels": {
+        "temp": { "kind": "array", "label": "current subset", "values": [] },
+        "results": { "kind": "text", "label": "recorded", "value": "[]" }
+      },
+      "frames": [
+        { "msg": "Record []. Add 1: record [1]. Add 2: record [1,2]. Add 3: record [1,2,3].", "set": { "temp": { "values": [1, 2, 3] }, "results": { "value": "[] [1] [1,2] [1,2,3]" } } },
+        { "msg": "Backtrack: remove 3 and 2. Add 3 after 1: record [1,3].", "set": { "temp": { "values": [1, 3] }, "results": { "value": "[] [1] [1,2] [1,2,3] [1,3]" } } },
+        { "msg": "Backtrack to []. Start with 2: [2], [2,3]. Then [3].", "set": { "temp": { "values": [3] }, "results": { "value": "[] [1] [1,2] [1,2,3] [1,3] [2] [2,3] [3]" } } },
+        { "msg": "8 = 2^3 subsets in total.", "set": { "temp": { "values": [] } } }
+      ]
+    }
+  },
+  {
+    "id": "subsets-ii",
+    "title": "Subsets II",
+    "topics": ["Backtracking", "Arrays", "Sorting"],
+    "statement": "Given an array that may contain **duplicates**, return all possible subsets without duplicate subsets.\n\nImplement `List<List<Integer>> subsetsWithDup(int[] nums)`.",
+    "examples": [
+      { "input": "nums = [1, 2, 2]", "output": "[[], [1], [1,2], [1,2,2], [2], [2,2]]" },
+      { "input": "nums = [0]", "output": "[[], [0]]" }
+    ],
+    "constraints": ["1 <= n <= 10"],
+    "hints": ["Sort so equal values are adjacent.", "At one recursion level, skip a value equal to the one just tried."],
+    "approach": "## Sort + skip duplicates at the same level\nSort the array. In `backtrack(start)`, loop `i` from `start`; if `i > start && nums[i] == nums[i-1]`, **skip** it: choosing the second copy at the same position would recreate subsets already produced with the first copy.\n\n## The reference\nIt generates subsets normally and returns early if the current subset already appears in the result list. That works after sorting, but each `contains` check scans every result, which is much slower than skipping.",
+    "complexity": { "time": "O(n * 2^n)", "space": "O(n)" },
+    "videoQuery": "subsets II duplicates backtracking leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [1, 2, 2]",
+      "panels": {
+        "nums": { "kind": "array", "values": [1, 2, 2] },
+        "results": { "kind": "text", "label": "recorded", "value": "[]" }
+      },
+      "frames": [
+        { "msg": "Start with 1: [1], [1,2], [1,2,2]. At the same level, the second 2 after 1 is skipped.", "set": { "nums": { "marks": { "0": "active", "1": "active", "2": "active" } }, "results": { "value": "[] [1] [1,2] [1,2,2]" } } },
+        { "msg": "Start with the first 2: [2], [2,2].", "set": { "nums": { "marks": { "0": "muted", "1": "active", "2": "active" } }, "results": { "value": "[] [1] [1,2] [1,2,2] [2] [2,2]" } } },
+        { "msg": "Start with the second 2? It equals the previous choice at this level: skip, it would repeat [2].", "set": { "nums": { "marks": { "0": "muted", "1": "muted", "2": "bad" } } } },
+        { "msg": "6 unique subsets.", "set": { "nums": { "marks": {} } } }
+      ]
+    }
+  },
+  {
+    "id": "subtree-of-another-tree",
+    "title": "Subtree of Another Tree",
+    "topics": ["Trees", "DFS", "Strings"],
+    "statement": "Return `true` if `subRoot` appears in `root` as a subtree: some node of `root` together with **all** its descendants is identical to `subRoot`.\n\nImplement `boolean isSubtree(TreeNode root, TreeNode subRoot)`.",
+    "examples": [
+      { "input": "root = [3, 4, 5, 1, 2], subRoot = [4, 1, 2]", "output": "true" },
+      { "input": "root = [3, 4, 5, 1, 2, null, null, null, null, 0], subRoot = [4, 1, 2]", "output": "false", "explanation": "Node 2 has an extra child 0." }
+    ],
+    "constraints": ["1 <= nodes <= 2000"],
+    "hints": ["For each node of root, check Same Tree against subRoot.", "Or serialize both trees with null markers and check for a substring."],
+    "approach": "## Serialize and search (the reference)\nSerialize both trees in preorder with explicit `null` markers and a delimiter before each value (`^`). Then `subRoot` is a subtree exactly when its string is a **substring** of `root`'s string.\n\nThe delimiter matters: without it, value `2` could match the end of `12`. The null markers matter: they pin down the shape, so an extra child (like the 0 in example 2) breaks the match.\n\n## Direct check\nFor every node of `root`, run Same Tree with `subRoot`. O(m * n) in the worst case, but simple.",
+    "complexity": { "time": "O(m + n) plus substring search", "space": "O(m + n)" },
+    "videoQuery": "subtree of another tree leetcode java nikhil lohia",
+    "viz": {
+      "input": "root = [3, 4, 5, 1, 2], subRoot = [4, 1, 2]",
+      "panels": {
+        "root": { "kind": "tree", "label": "root", "values": [3, 4, 5, 1, 2] },
+        "sub": { "kind": "tree", "label": "subRoot", "values": [4, 1, 2] },
+        "strings": { "kind": "vars", "values": { "root": "", "subRoot": "" } }
+      },
+      "frames": [
+        { "msg": "Serialize root: ^3^4^1nullnull^2nullnull^5nullnull.", "set": { "strings": { "values": { "root": "^3 ^4 ^1 null null ^2 null null ^5 null null", "subRoot": "" } } } },
+        { "msg": "Serialize subRoot: ^4^1nullnull^2nullnull.", "set": { "strings": { "values": { "root": "^3 ^4 ^1 null null ^2 null null ^5 null null", "subRoot": "^4 ^1 null null ^2 null null" } } } },
+        { "msg": "The subRoot string appears inside the root string, starting at node 4: true.", "set": { "root": { "marks": { "1": "good", "3": "good", "4": "good" } }, "sub": { "marks": { "0": "good", "1": "good", "2": "good" } }, "strings": { "marks": { "subRoot": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "sum-of-left-leaves",
+    "title": "Sum of Left Leaves",
+    "difficulty": "Easy",
+    "topics": ["Trees", "DFS", "Recursion"],
+    "statement": "Return the sum of all **left leaves** of a binary tree: leaves that are the left child of their parent.\n\nImplement `int sumOfLeftLeaves(TreeNode root)`.",
+    "examples": [
+      { "input": "root = [3, 9, 20, null, null, 15, 7]", "output": "24", "explanation": "Left leaves are 9 and 15." },
+      { "input": "root = [1]", "output": "0", "explanation": "The root alone is not a left leaf." }
+    ],
+    "constraints": ["1 <= nodes <= 1000"],
+    "hints": ["A node can't tell whether it is a left child. Check from the parent.", "If node.left is a leaf, add it; otherwise recurse into it."],
+    "approach": "## Decide at the parent\nA leaf doesn't know if it is a **left** child, so the parent decides:\n- if `node.left` exists and is a leaf, add `node.left.val`\n- otherwise recurse into `node.left`\n- always recurse into `node.right` (its left leaves count too)\n\nEach node is visited once.",
+    "complexity": { "time": "O(n)", "space": "O(h)" },
+    "videoQuery": "sum of left leaves leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\nimport util.TreeNode;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass SumOfLeftLeavesTest {\n\n  private final SumOfLeftLeaves sum = new SumOfLeftLeaves();\n\n  @Test\n  void testExample() {\n    TreeNode root = new TreeNode(3);\n    root.left = new TreeNode(9);\n    root.right = new TreeNode(20);\n    root.right.left = new TreeNode(15);\n    root.right.right = new TreeNode(7);\n    assertEquals(24, sum.sumOfLeftLeaves(root));\n  }\n\n  @Test\n  void testSingleNode() {\n    assertEquals(0, sum.sumOfLeftLeaves(new TreeNode(1)));\n  }\n\n  @Test\n  void testDeepLeftLeaf() {\n    TreeNode root = new TreeNode(1);\n    root.left = new TreeNode(2);\n    root.left.left = new TreeNode(4);\n    root.left.right = new TreeNode(5);\n    root.right = new TreeNode(3);\n    assertEquals(4, sum.sumOfLeftLeaves(root));\n  }\n}\n",
+    "viz": {
+      "input": "root = [3, 9, 20, null, null, 15, 7]",
+      "panels": {
+        "tree": { "kind": "tree", "values": [3, 9, 20, null, null, 15, 7] },
+        "state": { "kind": "vars", "values": { "sum": 0 } }
+      },
+      "frames": [
+        { "msg": "At 3: its left child 9 is a leaf. Add 9.", "set": { "tree": { "marks": { "0": "active", "1": "good" } }, "state": { "values": { "sum": 9 } } } },
+        { "msg": "Recurse right to 20: its left child 15 is a leaf. Add 15.", "set": { "tree": { "marks": { "0": "done", "1": "good", "2": "active", "5": "good" } }, "state": { "values": { "sum": 24 } } } },
+        { "msg": "7 is a right leaf: not counted. Answer 24.", "set": { "tree": { "marks": { "0": "done", "1": "good", "2": "done", "5": "good", "6": "muted" } }, "state": { "marks": { "sum": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "sum-of-square-numbers",
+    "title": "Sum of Square Numbers",
+    "topics": ["Math", "Two Pointers"],
+    "statement": "Given a non-negative integer `c`, decide whether there are integers `a` and `b` with `a^2 + b^2 = c`.\n\nImplement `boolean judgeSquareSum(int c)`.",
+    "examples": [
+      { "input": "c = 5", "output": "true", "explanation": "1 + 4." },
+      { "input": "c = 3", "output": "false" }
+    ],
+    "constraints": ["0 <= c <= 2^31 - 1"],
+    "hints": ["Both a and b are at most sqrt(c).", "Two pointers: a from 0 up, b from sqrt(c) down."],
+    "approach": "## Two pointers over squares\nSet `a = 0`, `b = floor(sqrt(c))`. While `a <= b`:\n- `a^2 + b^2 == c`: found\n- too small: `a++`\n- too large: `b--`\n\nThis works like Two Sum on the sorted list of squares. Use `long` for the sum: `b^2` alone can approach `2^31`.",
+    "complexity": { "time": "O(sqrt(c))", "space": "O(1)" },
+    "videoQuery": "sum of square numbers two pointers leetcode java",
+    "viz": {
+      "input": "c = 13",
+      "panels": {
+        "state": { "kind": "vars", "values": { "a": 0, "b": 3, "a^2 + b^2": 9 } }
+      },
+      "frames": [
+        { "msg": "a = 0, b = floor(sqrt(13)) = 3: 0 + 9 = 9 < 13. a++.", "set": { "state": { "marks": { "a^2 + b^2": "bad" } } } },
+        { "msg": "a = 1: 1 + 9 = 10 < 13. a++.", "set": { "state": { "values": { "a": 1, "b": 3, "a^2 + b^2": 10 } } } },
+        { "msg": "a = 2: 4 + 9 = 13. Found: true.", "set": { "state": { "values": { "a": 2, "b": 3, "a^2 + b^2": 13 }, "marks": { "a^2 + b^2": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "sum-of-unique-elements",
+    "title": "Sum of Unique Elements",
+    "topics": ["Arrays", "Hashing", "Counting"],
+    "statement": "Return the sum of the elements that appear **exactly once** in `nums`.\n\nImplement `int sumOfUnique(int[] nums)`.",
+    "examples": [
+      { "input": "nums = [1, 2, 3, 2]", "output": "4", "explanation": "1 + 3." },
+      { "input": "nums = [1, 1, 1, 1]", "output": "0" }
+    ],
+    "constraints": ["1 <= n <= 100", "1 <= nums[i] <= 100"],
+    "hints": ["Count frequencies (values are 1..100)."],
+    "approach": "## Count, then add the singles\nCount each value in `int[101]`. Then sum every value whose count is exactly 1.\n\n## One pass\nAdd a value when its count becomes 1 and subtract it when its count becomes 2; ignore later occurrences.",
+    "complexity": { "time": "O(n)", "space": "O(1) (fixed range)" },
+    "videoQuery": "sum of unique elements leetcode java",
+    "viz": {
+      "input": "nums = [1, 2, 3, 2]",
+      "panels": {
+        "nums": { "kind": "array", "values": [1, 2, 3, 2] },
+        "freq": { "kind": "map", "label": "value -> count", "entries": [[1, 1], [2, 2], [3, 1]] }
+      },
+      "frames": [
+        { "msg": "Count: 1 once, 2 twice, 3 once.", "set": {} },
+        { "msg": "Unique values are 1 and 3. Sum = 4.", "set": { "nums": { "marks": { "0": "good", "2": "good", "1": "muted", "3": "muted" } }, "freq": { "marks": { "1": "good", "3": "good", "2": "muted" } } } }
+      ]
+    }
+  },
+  {
+    "id": "super-reduced-string",
+    "title": "Super Reduced String",
+    "difficulty": "Easy",
+    "topics": ["Strings", "Stacks"],
+    "statement": "Repeatedly delete any pair of **adjacent equal** letters until no such pair remains. Return the result, or `\"Empty String\"` if nothing is left.\n\nImplement `superReducedString(String str)` and `superReducedStringUsingStacks(String str)`.",
+    "examples": [
+      { "input": "s = \"aaabccddd\"", "output": "\"abd\"", "explanation": "aaabccddd -> abccddd -> abddd -> abd." },
+      { "input": "s = \"aa\"", "output": "\"Empty String\"" },
+      { "input": "s = \"baab\"", "output": "\"Empty String\"" }
+    ],
+    "constraints": ["1 <= s.length <= 100"],
+    "hints": ["Removing a pair can make the neighbours adjacent.", "A stack handles that naturally: compare each letter with the top."],
+    "approach": "## Stack\nFor each letter: if it equals the top of the stack, pop (the pair cancels); otherwise push it. Whatever remains on the stack, read bottom to top, is the reduced string.\n\nOne pass, O(n). The order of deletions doesn't change the final result.\n\n## Restart scanning (the other reference method)\nDelete the first adjacent pair found and restart from the beginning. Simple, but O(n^2).",
+    "complexity": { "time": "O(n) with a stack", "space": "O(n)" },
+    "videoQuery": "super reduced string hackerrank stack java",
+    "viz": {
+      "input": "s = \"aaabccddd\"",
+      "panels": {
+        "s": { "kind": "array", "values": ["a", "a", "a", "b", "c", "c", "d", "d", "d"] },
+        "stack": { "kind": "stack", "values": [] }
+      },
+      "frames": [
+        { "msg": "'a' pushed; next 'a' cancels it; third 'a' pushed.", "set": { "s": { "pointers": { "i": 2 } }, "stack": { "values": ["a"] } } },
+        { "msg": "'b' pushed. 'c' pushed, next 'c' cancels it.", "set": { "s": { "pointers": { "i": 5 } }, "stack": { "values": ["a", "b"] } } },
+        { "msg": "'d' pushed, 'd' cancels, 'd' pushed.", "set": { "s": { "pointers": { "i": 8 } }, "stack": { "values": ["a", "b", "d"] } } },
+        { "msg": "Read the stack bottom to top: \"abd\".", "set": { "s": { "pointers": {} }, "stack": { "marks": { "0": "good", "1": "good", "2": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "swap-for-longest-repeated-character-substring",
+    "title": "Swap For Longest Repeated Character Substring",
+    "topics": ["Strings", "Sliding Window"],
+    "statement": "You may swap **two characters** of `text` at most once. Return the length of the longest substring of repeated (identical) characters you can achieve.\n\nImplement `int maxRepOpt1(String text)`.",
+    "examples": [
+      { "input": "text = \"ababa\"", "output": "3" },
+      { "input": "text = \"aaabaaa\"", "output": "6", "explanation": "Swap the b with one of the outer a's: \"aaaaaab\"... the run of a's reaches 6." },
+      { "input": "text = \"aaaaa\"", "output": "5" },
+      { "input": "text = \"abcdef\"", "output": "1" }
+    ],
+    "constraints": ["1 <= text.length <= 2 * 10^4"],
+    "hints": ["Group the string into runs like (a,3)(b,1)(a,3).", "A run can grow by one if the same letter exists elsewhere; two runs separated by one different letter can be joined."],
+    "approach": "## Runs and counts (O(n))\n1. Count the total occurrences of each letter.\n2. Split the text into runs of equal letters.\n3. For each run of letter `c` with length `L`: it can become `min(L + 1, total[c])` (bring one more `c` from somewhere else).\n4. For two runs of the same letter separated by **exactly one** other character: they can merge into `min(L1 + L2 + 1, total[c])`.\n\nThe answer is the best of these.\n\n## The reference\nFor every position it deletes that character and looks for the longest window containing at most one other character, which is O(n^2): fine for short strings, slow for 2 * 10^4.",
+    "complexity": { "time": "O(n) with runs (reference O(n^2))", "space": "O(n)" },
+    "videoQuery": "swap for longest repeated character substring leetcode java",
+    "tests": "package leetcode.medium;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass SwapForLongestRepeatedCharacterSubstringTest {\n\n  private final SwapForLongestRepeatedCharacterSubstring swap = new SwapForLongestRepeatedCharacterSubstring();\n\n  @Test\n  void testAlternating() {\n    assertEquals(3, swap.maxRepOpt1(\"ababa\"));\n  }\n\n  @Test\n  void testJoinRuns() {\n    assertEquals(6, swap.maxRepOpt1(\"aaabaaa\"));\n  }\n\n  @Test\n  void testCannotJoin() {\n    assertEquals(4, swap.maxRepOpt1(\"aaabbaaa\"));\n  }\n\n  @Test\n  void testEdgeCases() {\n    assertEquals(5, swap.maxRepOpt1(\"aaaaa\"));\n    assertEquals(1, swap.maxRepOpt1(\"abcdef\"));\n  }\n}\n",
+    "viz": {
+      "input": "text = \"aaabaaa\"",
+      "panels": {
+        "text": { "kind": "array", "values": ["a", "a", "a", "b", "a", "a", "a"] },
+        "state": { "kind": "vars", "values": { "total a": 6, "best": 0 } }
+      },
+      "frames": [
+        { "msg": "Runs: (a,3) (b,1) (a,3). There are 6 a's in total.", "set": { "text": { "marks": { "3": "active" } } } },
+        { "msg": "Two a-runs are separated by exactly one 'b'. Joining them gives 3 + 3 + 1 = 7, capped by the total of 6 a's.", "set": { "text": { "window": [0, 6] }, "state": { "values": { "total a": 6, "best": 6 } } } },
+        { "msg": "Swap the b with the last a: \"aaaaaab\". The run of a's has length 6.", "set": { "text": { "values": ["a", "a", "a", "a", "a", "a", "b"], "window": [0, 5], "marks": { "6": "muted" } }, "state": { "marks": { "best": "good" } } } }
+      ]
+    }
+  }
+]

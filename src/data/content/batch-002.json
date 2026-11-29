@@ -1,0 +1,302 @@
+[
+  {
+    "id": "balanced-binary-tree",
+    "title": "Balanced Binary Tree",
+    "topics": ["Trees", "DFS", "Recursion"],
+    "statement": "Given the `root` of a binary tree, return `true` if it is **height-balanced**: for every node, the heights of its left and right subtrees differ by at most 1.\n\nImplement `boolean isBalanced(TreeNode root)` (a helper `int height(TreeNode root)` is also part of the class).",
+    "examples": [
+      { "input": "root = [3, 9, 20, null, null, 15, 7]", "output": "true" },
+      { "input": "root = [1, 2, 2, 3, 3, null, null, 4, 4]", "output": "false", "explanation": "At the root, the left subtree has height 3 and the right has height 1." },
+      { "input": "root = []", "output": "true" }
+    ],
+    "constraints": ["0 <= number of nodes <= 5000"],
+    "hints": ["Height of a node = 1 + max(height(left), height(right)).", "Can you compute heights and check balance in the same post-order pass?"],
+    "approach": "## Top-down (the reference solution)\nA tree is balanced when:\n1. `|height(left) - height(right)| <= 1` at the root, **and**\n2. the left subtree is balanced, **and**\n3. the right subtree is balanced.\n\nThis is simple but recomputes heights again and again: O(n log n) for balanced trees and O(n^2) for a long chain.\n\n## Bottom-up in O(n)\nCompute the height in a post-order traversal and return `-1` as soon as any subtree is unbalanced:\n```\ncheck(node):\n  if node == null: return 0\n  l = check(node.left);  if l == -1: return -1\n  r = check(node.right); if r == -1: return -1\n  if |l - r| > 1: return -1\n  return 1 + max(l, r)\n```\nThe tree is balanced when `check(root) != -1`.",
+    "complexity": { "time": "O(n log n) top-down, O(n) bottom-up", "space": "O(h)" },
+    "videoQuery": "balanced binary tree leetcode java",
+    "tests": "package leetcode.easy;\n\nimport org.junit.jupiter.api.Test;\nimport util.TreeNode;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass BalancedBinaryTreeTest {\n\n  private final BalancedBinaryTree balancedBinaryTree = new BalancedBinaryTree();\n\n  @Test\n  void testBalanced() {\n    TreeNode root = new TreeNode(3);\n    root.left = new TreeNode(9);\n    root.right = new TreeNode(20);\n    root.right.left = new TreeNode(15);\n    root.right.right = new TreeNode(7);\n    assertTrue(balancedBinaryTree.isBalanced(root));\n  }\n\n  @Test\n  void testUnbalanced() {\n    TreeNode root = new TreeNode(1);\n    root.left = new TreeNode(2);\n    root.right = new TreeNode(2);\n    root.left.left = new TreeNode(3);\n    root.left.right = new TreeNode(3);\n    root.left.left.left = new TreeNode(4);\n    root.left.left.right = new TreeNode(4);\n    assertFalse(balancedBinaryTree.isBalanced(root));\n  }\n\n  @Test\n  void testEmpty() {\n    assertTrue(balancedBinaryTree.isBalanced(null));\n  }\n\n  @Test\n  void testChain() {\n    TreeNode root = new TreeNode(1);\n    root.right = new TreeNode(2);\n    root.right.right = new TreeNode(3);\n    assertFalse(balancedBinaryTree.isBalanced(root));\n  }\n}\n",
+    "viz": {
+      "input": "root = [3, 9, 20, null, null, 15, 7]",
+      "panels": {
+        "tree": { "kind": "tree", "values": [3, 9, 20, null, null, 15, 7] },
+        "heights": { "kind": "map", "label": "height(node)", "entries": [] }
+      },
+      "frames": [
+        { "msg": "Check the root 3: we need the heights of its two subtrees.", "set": { "tree": { "marks": { "0": "active" } } } },
+        { "msg": "Leaf 9 has height 1 (its children are null, height 0).", "set": { "tree": { "marks": { "0": "active", "1": "good" } }, "heights": { "entries": [[9, 1]] } } },
+        { "msg": "Leaves 15 and 7 have height 1, so 20 has height 1 + max(1, 1) = 2.", "set": { "tree": { "marks": { "0": "active", "1": "good", "2": "good", "5": "good", "6": "good" } }, "heights": { "entries": [[9, 1], [15, 1], [7, 1], [20, 2]] } } },
+        { "msg": "At the root: |1 - 2| = 1, which is allowed.", "set": { "tree": { "marks": { "0": "good", "1": "done", "2": "done", "5": "done", "6": "done" } }, "heights": { "entries": [[9, 1], [15, 1], [7, 1], [20, 2], [3, 3]], "marks": { "3": "good" } } } },
+        { "msg": "Every subtree passes the same check, so the tree is balanced: true.", "set": { "tree": { "marks": { "0": "good", "1": "good", "2": "good", "5": "good", "6": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "balanced-brackets",
+    "title": "Balanced Brackets",
+    "difficulty": "Medium",
+    "topics": ["Strings", "Stacks"],
+    "statement": "A sequence of brackets `()`, `[]`, `{}` is **balanced** if every opening bracket has a matching closing bracket of the same type, and the pairs are properly nested.\n\nImplement `String isBalanced(String s)` that returns `\"YES\"` or `\"NO\"`. There is also `isBalancedConcise(String s)` that solves it by repeatedly deleting adjacent pairs.",
+    "examples": [
+      { "input": "s = \"{[()]}\"", "output": "YES" },
+      { "input": "s = \"{[(])}\"", "output": "NO", "explanation": "The ']' arrives while '(' is still open." },
+      { "input": "s = \"{{[[(())]]}}\"", "output": "YES" }
+    ],
+    "constraints": ["1 <= s.length <= 10^3"],
+    "hints": ["The last bracket opened must be the first one closed.", "Push opening brackets; on a closing bracket, pop and compare."],
+    "approach": "## Stack\n1. Push every opening bracket.\n2. On a closing bracket: if the stack is empty, there is nothing to match, so `NO`. Otherwise pop and check it is the matching opener.\n3. At the end the stack must be empty (no unclosed openers).\n\n## Repeated removal (concise version)\nA balanced string always contains an adjacent pair `()`, `[]` or `{}`. Remove all such pairs and repeat until nothing changes. The string was balanced if it ends up empty. This is short to write but O(n^2) in the worst case.",
+    "complexity": { "time": "O(n) with a stack", "space": "O(n)" },
+    "videoQuery": "balanced brackets hackerrank java stack",
+    "viz": {
+      "input": "s = \"{[(])}\"",
+      "panels": {
+        "s": { "kind": "array", "values": ["{", "[", "(", "]", ")", "}"] },
+        "stack": { "kind": "stack", "values": [] }
+      },
+      "frames": [
+        { "msg": "Scan left to right, pushing openers.", "set": {} },
+        { "msg": "'{', '[' and '(' are openers. Push all three.", "set": { "s": { "pointers": { "i": 2 }, "marks": { "0": "active", "1": "active", "2": "active" } }, "stack": { "values": ["{", "[", "("] } } },
+        { "msg": "']' closes. Pop the top: '('. That is not '[', so the brackets cross.", "set": { "s": { "pointers": { "i": 3 }, "marks": { "0": "active", "1": "active", "2": "bad", "3": "bad" } }, "stack": { "values": ["{", "["], "marks": {} } } },
+        { "msg": "Mismatch found, return \"NO\" immediately.", "set": { "s": { "pointers": {} } } }
+      ]
+    }
+  },
+  {
+    "id": "baseball-game",
+    "title": "Baseball Game",
+    "difficulty": "Easy",
+    "topics": ["Stacks", "Simulation"],
+    "statement": "You keep score for a game with odd rules. You are given a list of operations `ops`; each one is:\n- an integer `x`: record a new score `x`\n- `\"+\"`: record a score that is the sum of the previous two scores\n- `\"D\"`: record a score that is double the previous score\n- `\"C\"`: cancel (remove) the previous score\n\nReturn the sum of all scores on the record after all operations. Implement `int calPoints(String[] ops)`.",
+    "examples": [
+      { "input": "ops = [\"5\", \"2\", \"C\", \"D\", \"+\"]", "output": "30", "explanation": "Record: [5] -> [5,2] -> [5] -> [5,10] -> [5,10,15]. Sum 30." },
+      { "input": "ops = [\"5\", \"-2\", \"4\", \"C\", \"D\", \"9\", \"+\", \"+\"]", "output": "27" }
+    ],
+    "constraints": ["1 <= ops.length <= 1000", "Operations are always valid"],
+    "hints": ["Every operation looks at the most recent scores.", "A stack gives you the latest score in O(1)."],
+    "approach": "## Simulate with a stack\nThe record behaves like a stack: new scores go on top and every rule only looks at the top one or two entries.\n- number: push it\n- `C`: pop\n- `D`: push `2 * peek()`\n- `+`: push the sum of the top two\n\nThe solution also keeps a running `sum` so it never has to add the stack up at the end: add when pushing, subtract when cancelling.",
+    "complexity": { "time": "O(n)", "space": "O(n)" },
+    "videoQuery": "baseball game leetcode stack java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass BaseballGameTest {\n\n  private final BaseballGame baseballGame = new BaseballGame();\n\n  @Test\n  void testExample1() {\n    assertEquals(30, baseballGame.calPoints(new String[]{\"5\", \"2\", \"C\", \"D\", \"+\"}));\n  }\n\n  @Test\n  void testExample2() {\n    assertEquals(27, baseballGame.calPoints(new String[]{\"5\", \"-2\", \"4\", \"C\", \"D\", \"9\", \"+\", \"+\"}));\n  }\n\n  @Test\n  void testCancelEverything() {\n    assertEquals(0, baseballGame.calPoints(new String[]{\"1\", \"C\"}));\n  }\n}\n",
+    "viz": {
+      "input": "ops = [\"5\", \"2\", \"C\", \"D\", \"+\"]",
+      "panels": {
+        "ops": { "kind": "array", "values": ["5", "2", "C", "D", "+"] },
+        "record": { "kind": "stack", "values": [] },
+        "state": { "kind": "vars", "values": { "sum": 0 } }
+      },
+      "frames": [
+        { "msg": "\"5\": push 5. sum = 5.", "set": { "ops": { "pointers": { "op": 0 }, "marks": { "0": "active" } }, "record": { "values": [5], "marks": { "0": "good" } }, "state": { "values": { "sum": 5 } } } },
+        { "msg": "\"2\": push 2. sum = 7.", "set": { "ops": { "pointers": { "op": 1 }, "marks": { "1": "active" } }, "record": { "values": [5, 2], "marks": { "1": "good" } }, "state": { "values": { "sum": 7 } } } },
+        { "msg": "\"C\": cancel the last score (2). sum = 5.", "set": { "ops": { "pointers": { "op": 2 }, "marks": { "2": "bad" } }, "record": { "values": [5], "marks": {} }, "state": { "values": { "sum": 5 } } } },
+        { "msg": "\"D\": double the last score: 2 * 5 = 10. sum = 15.", "set": { "ops": { "pointers": { "op": 3 }, "marks": { "3": "active" } }, "record": { "values": [5, 10], "marks": { "1": "good" } }, "state": { "values": { "sum": 15 } } } },
+        { "msg": "\"+\": sum of the last two: 5 + 10 = 15. sum = 30.", "set": { "ops": { "pointers": { "op": 4 }, "marks": { "4": "active" } }, "record": { "values": [5, 10, 15], "marks": { "2": "good" } }, "state": { "values": { "sum": 30 }, "marks": { "sum": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "best-time-to-buy-and-sell-a-stock-ii",
+    "title": "Best Time to Buy and Sell Stock II",
+    "topics": ["Arrays", "Greedy"],
+    "statement": "You are given daily stock `prices`. This time you may make **as many transactions as you like**, but you can hold at most one share at a time (sell before buying again). You may buy and sell on the same day.\n\nReturn the maximum total profit. Implement `int maxProfit(int[] prices)`.",
+    "examples": [
+      { "input": "prices = [7, 1, 5, 3, 6, 4]", "output": "7", "explanation": "Buy at 1, sell at 5 (+4). Buy at 3, sell at 6 (+3)." },
+      { "input": "prices = [1, 2, 3, 4, 5]", "output": "4", "explanation": "Buy at 1 and sell at 5, or collect every +1 step: same total." },
+      { "input": "prices = [7, 6, 4, 3, 1]", "output": "0" }
+    ],
+    "constraints": ["1 <= prices.length <= 3 * 10^4", "0 <= prices[i] <= 10^4"],
+    "hints": ["Any profit over a rising stretch equals the sum of its day-to-day increases.", "So just collect every positive difference between consecutive days."],
+    "approach": "## Collect every rise\nDraw the prices as a line chart. The best you can do is capture **every upward segment** and skip every downward one. A long climb from 1 to 5 earns the same as the small steps 1->2->3->4->5 added together.\n\nSo the answer is simply:\n```\nprofit = sum of max(0, prices[i] - prices[i-1])\n```\n\nThe reference solution does the same thing with a `buyingPrice`: when today's price is lower, it moves the buy point down; otherwise it sells today (adds `prices[i] - buyingPrice`) and immediately re-buys at today's price.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "best time to buy and sell stock II leetcode java nikhil lohia",
+    "viz": {
+      "input": "prices = [7, 1, 5, 3, 6, 4]",
+      "panels": {
+        "prices": { "kind": "array", "values": [7, 1, 5, 3, 6, 4], "pointers": { "buy": 0 } },
+        "state": { "kind": "vars", "values": { "buyingPrice": 7, "profit": 0 } }
+      },
+      "frames": [
+        { "msg": "Start: buyingPrice = 7.", "set": { "prices": { "marks": { "0": "active" } } } },
+        { "msg": "1 < 7, so buying at 1 is better. buyingPrice = 1.", "set": { "prices": { "pointers": { "buy": 1 }, "marks": { "1": "active" } }, "state": { "values": { "buyingPrice": 1, "profit": 0 } } } },
+        { "msg": "5 > 1: sell for +4 and re-buy at 5. profit = 4.", "set": { "prices": { "pointers": { "buy": 2 }, "window": [1, 2], "marks": { "1": "good", "2": "good" } }, "state": { "values": { "buyingPrice": 5, "profit": 4 }, "marks": { "profit": "good" } } } },
+        { "msg": "3 < 5, so we would rather hold from 3. buyingPrice = 3.", "set": { "prices": { "pointers": { "buy": 3 }, "window": null, "marks": { "1": "done", "2": "done", "3": "active" } }, "state": { "values": { "buyingPrice": 3, "profit": 4 }, "marks": {} } } },
+        { "msg": "6 > 3: sell for +3 and re-buy at 6. profit = 7.", "set": { "prices": { "pointers": { "buy": 4 }, "window": [3, 4], "marks": { "1": "done", "2": "done", "3": "good", "4": "good" } }, "state": { "values": { "buyingPrice": 6, "profit": 7 }, "marks": { "profit": "good" } } } },
+        { "msg": "4 < 6: just move the buy point. No more days. Total profit = 7.", "set": { "prices": { "pointers": {}, "window": null, "marks": { "1": "good", "2": "good", "3": "good", "4": "good" } }, "state": { "values": { "buyingPrice": 4, "profit": 7 } } } }
+      ]
+    }
+  },
+  {
+    "id": "better-compression",
+    "title": "Better Compression",
+    "difficulty": "Medium",
+    "topics": ["Strings", "Hashing", "Counting"],
+    "statement": "A compressed string is a list of `<letter><count>` blocks, for example `\"a3c9b2c1\"`. The same letter may appear in several blocks.\n\nReturn a **better** compression: each letter appears once, with its total count, and the letters are in alphabetical order. Implement `String betterCompression(String s)`.",
+    "examples": [
+      { "input": "s = \"a3c9b2c1\"", "output": "\"a3b2c10\"" },
+      { "input": "s = \"a12b56c1\"", "output": "\"a12b56c1\"" }
+    ],
+    "constraints": ["Counts can have several digits", "Only lowercase letters"],
+    "hints": ["A count can be more than one digit long, so keep reading while you see digits.", "Use an array of 26 totals indexed by letter."],
+    "approach": "## Parse, add up, print in order\n1. Walk the string. The character at `i` is a letter; then read **all** following digits to get its count (counts like `12` span several characters).\n2. Add the count to that letter's running total. An `int[26]` works well; the solution uses a `HashMap` pre-filled with `a..z`.\n3. Go through the letters `a` to `z` and append `letter + total` for every letter whose total is not zero.\n\nBecause the output loops over the alphabet, the result is automatically sorted.",
+    "complexity": { "time": "O(n)", "space": "O(1) (26 counters)" },
+    "videoQuery": "better compression hackerrank java",
+    "viz": {
+      "input": "s = \"a3c9b2c1\"",
+      "panels": {
+        "s": { "kind": "array", "values": ["a", "3", "c", "9", "b", "2", "c", "1"] },
+        "totals": { "kind": "map", "label": "totals", "entries": [] }
+      },
+      "frames": [
+        { "msg": "Read a letter, then all digits after it.", "set": {} },
+        { "msg": "\"a3\": a gets 3.", "set": { "s": { "window": [0, 1] }, "totals": { "entries": [["a", 3]], "marks": { "a": "active" } } } },
+        { "msg": "\"c9\": c gets 9.", "set": { "s": { "window": [2, 3] }, "totals": { "entries": [["a", 3], ["c", 9]], "marks": { "c": "active" } } } },
+        { "msg": "\"b2\": b gets 2.", "set": { "s": { "window": [4, 5] }, "totals": { "entries": [["a", 3], ["c", 9], ["b", 2]], "marks": { "b": "active" } } } },
+        { "msg": "\"c1\": c already has 9, now 10.", "set": { "s": { "window": [6, 7] }, "totals": { "entries": [["a", 3], ["c", 10], ["b", 2]], "marks": { "c": "good" } } } },
+        { "msg": "Print the letters in alphabetical order: \"a3b2c10\".", "set": { "s": { "window": null }, "totals": { "entries": [["a", 3], ["b", 2], ["c", 10]], "marks": { "a": "good", "b": "good", "c": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "between-two-sets",
+    "title": "Between Two Sets",
+    "difficulty": "Easy",
+    "topics": ["Math"],
+    "statement": "You are given two lists of integers `a` and `b`. Count the integers `x` such that:\n1. every element of `a` is a factor of `x`, and\n2. `x` is a factor of every element of `b`.\n\nImplement `int getTotalX(List<Integer> a, List<Integer> b)`.",
+    "examples": [
+      { "input": "a = [2, 4], b = [16, 32, 96]", "output": "3", "explanation": "x can be 4, 8 or 16." },
+      { "input": "a = [2, 6], b = [24, 36]", "output": "2", "explanation": "x can be 6 or 12." }
+    ],
+    "constraints": ["1 <= a.length, b.length <= 10", "1 <= a[i], b[j] <= 100"],
+    "hints": ["x must be a multiple of the LCM of a.", "x must divide the GCD of b."],
+    "approach": "## Reduce both lists to one number\n- \"Every element of `a` divides `x`\" is the same as \"`lcm(a)` divides `x`\".\n- \"`x` divides every element of `b`\" is the same as \"`x` divides `gcd(b)`\".\n\nSo compute `L = lcm(a)` and `G = gcd(b)`, then count the multiples of `L` (L, 2L, 3L, ...) up to `G` that divide `G`.\n\n## Helpers\n- `gcd(x, y)` with Euclid's algorithm: `gcd(x, y) = gcd(y, x % y)`, `gcd(x, 0) = x`.\n- `lcm(x, y) = x * y / gcd(x, y)`.",
+    "complexity": { "time": "O(n log m + G / L)", "space": "O(1)" },
+    "videoQuery": "between two sets hackerrank java",
+    "viz": {
+      "input": "a = [2, 4], b = [16, 32, 96]",
+      "panels": {
+        "state": { "kind": "vars", "values": { "lcm(a)": "?", "gcd(b)": "?", "count": 0 } },
+        "candidates": { "kind": "array", "label": "multiples of lcm(a)", "values": [] }
+      },
+      "frames": [
+        { "msg": "lcm(2, 4) = 4: every valid x is a multiple of 4.", "set": { "state": { "values": { "lcm(a)": 4, "gcd(b)": "?", "count": 0 }, "marks": { "lcm(a)": "active" } } } },
+        { "msg": "gcd(16, 32, 96) = 16: every valid x divides 16.", "set": { "state": { "values": { "lcm(a)": 4, "gcd(b)": 16, "count": 0 }, "marks": { "gcd(b)": "active" } } } },
+        { "msg": "Try multiples of 4 up to 16: 4, 8, 12, 16.", "set": { "candidates": { "values": [4, 8, 12, 16] }, "state": { "marks": {} } } },
+        { "msg": "16 % 4 = 0, 16 % 8 = 0, 16 % 12 = 4, 16 % 16 = 0. Three of them divide 16.", "set": { "candidates": { "marks": { "0": "good", "1": "good", "2": "bad", "3": "good" } }, "state": { "values": { "lcm(a)": 4, "gcd(b)": 16, "count": 3 }, "marks": { "count": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "binary-gap",
+    "title": "Binary Gap",
+    "topics": ["Bit Manipulation", "Strings"],
+    "statement": "A **binary gap** of a positive integer `n` is a run of consecutive zeros in its binary form that is surrounded by ones on **both** ends.\n\nReturn the length of the longest binary gap, or `0` if there is none. Implement `int solution(int n)`.",
+    "examples": [
+      { "input": "n = 529 (1000010001)", "output": "4", "explanation": "Gaps of length 4 and 3." },
+      { "input": "n = 20 (10100)", "output": "1", "explanation": "The trailing zeros are not closed by a 1." },
+      { "input": "n = 15 (1111)", "output": "0" }
+    ],
+    "constraints": ["1 <= n <= 2,147,483,647"],
+    "hints": ["Trailing zeros do not count because no 1 closes them.", "Track the position of the previous 1 bit."],
+    "approach": "## Scan the binary string\nConvert `n` with `Integer.toBinaryString(n)`. The first character is always `1`. Walk the rest, counting zeros. When the zeros end because you hit a `1`, that run is a real gap: compare it with the best. If the string ends while you are still counting zeros, the run is not closed, so discard it.\n\n## Bit version\nSkip trailing zeros with `n >>= 1` while `(n & 1) == 0`. Then, reading bit by bit, count zeros and reset the counter each time a 1 is seen, keeping the maximum.",
+    "complexity": { "time": "O(log n)", "space": "O(log n) for the string, O(1) with bits" },
+    "videoQuery": "binary gap codility java",
+    "viz": {
+      "input": "n = 529 = 1000010001 in binary",
+      "panels": {
+        "bits": { "kind": "array", "values": ["1", "0", "0", "0", "0", "1", "0", "0", "0", "1"] },
+        "state": { "kind": "vars", "values": { "gap": 0, "largestGap": 0 } }
+      },
+      "frames": [
+        { "msg": "The binary string always starts with 1. Count zeros after it.", "set": { "bits": { "marks": { "0": "good" } } } },
+        { "msg": "Four zeros, then a 1 closes the run. gap = 4, largestGap = 4.", "set": { "bits": { "window": [1, 4], "marks": { "0": "good", "5": "good" } }, "state": { "values": { "gap": 4, "largestGap": 4 }, "marks": { "largestGap": "good" } } } },
+        { "msg": "Three zeros, closed by the last 1. gap = 3, not larger.", "set": { "bits": { "window": [6, 8], "marks": { "0": "done", "5": "good", "9": "good" } }, "state": { "values": { "gap": 3, "largestGap": 4 }, "marks": {} } } },
+        { "msg": "End of the string. The longest gap is 4.", "set": { "bits": { "window": [1, 4], "marks": { "0": "good", "5": "good" } }, "state": { "marks": { "largestGap": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "binary-number-with-alternating-bits",
+    "title": "Binary Number with Alternating Bits",
+    "difficulty": "Easy",
+    "topics": ["Bit Manipulation"],
+    "statement": "Given a positive integer `n`, return `true` if its binary representation has **alternating bits**: no two adjacent bits are equal.\n\nImplement `boolean hasAlternatingBits(int n)`.",
+    "examples": [
+      { "input": "n = 5 (101)", "output": "true" },
+      { "input": "n = 7 (111)", "output": "false" },
+      { "input": "n = 10 (1010)", "output": "true" }
+    ],
+    "constraints": ["1 <= n <= 2^31 - 1"],
+    "hints": ["n % 2 is the lowest bit, n / 2 drops it.", "Compare each bit with the one before it."],
+    "approach": "## Compare neighbouring bits\nRead bits from least significant to most:\n1. `prev = n % 2`, then `n = n / 2`.\n2. While `n > 0`: take the next bit `x = n % 2`. If `x == prev`, two neighbours are equal, return `false`. Otherwise `prev = x` and shift again.\n3. If the loop finishes, the bits alternate.\n\n## Bit trick\nIf the bits alternate, `n ^ (n >> 1)` is all ones (like `0b1111`). A number `m` is all ones exactly when `(m & (m + 1)) == 0`.",
+    "complexity": { "time": "O(log n)", "space": "O(1)" },
+    "videoQuery": "binary number with alternating bits leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass BinaryNumberWithAlternatingBitsTest {\n\n  private final BinaryNumberWithAlternatingBits bits = new BinaryNumberWithAlternatingBits();\n\n  @Test\n  void testAlternating() {\n    assertTrue(bits.hasAlternatingBits(5));\n    assertTrue(bits.hasAlternatingBits(10));\n    assertTrue(bits.hasAlternatingBits(1));\n  }\n\n  @Test\n  void testNotAlternating() {\n    assertFalse(bits.hasAlternatingBits(7));\n    assertFalse(bits.hasAlternatingBits(11));\n    assertFalse(bits.hasAlternatingBits(4));\n  }\n}\n",
+    "viz": {
+      "input": "n = 11 (1011)",
+      "panels": {
+        "bits": { "kind": "array", "label": "bits of n (most significant first)", "values": ["1", "0", "1", "1"] },
+        "state": { "kind": "vars", "values": { "prev": null, "x": null } }
+      },
+      "frames": [
+        { "msg": "Read from the lowest bit: prev = 11 % 2 = 1, then n = 5.", "set": { "bits": { "marks": { "3": "active" } }, "state": { "values": { "prev": 1, "x": null } } } },
+        { "msg": "Next bit: x = 5 % 2 = 1. It equals prev, so two neighbouring bits are both 1.", "set": { "bits": { "marks": { "3": "bad", "2": "bad" } }, "state": { "values": { "prev": 1, "x": 1 }, "marks": { "x": "bad", "prev": "bad" } } } },
+        { "msg": "Return false. 11 does not have alternating bits.", "set": {} }
+      ]
+    }
+  },
+  {
+    "id": "binary-search",
+    "title": "Binary Search",
+    "topics": ["Arrays", "Binary Search"],
+    "statement": "Given a **sorted** array `arr` and a number `numberToSearch`, return `true` if the number is in the array.\n\nImplement `static boolean binarySearch(int[] arr, int numberToSearch)` in O(log n) time.",
+    "examples": [
+      { "input": "arr = [0, 1, 3, 4, 5, 7, 8, 9], numberToSearch = 7", "output": "true" },
+      { "input": "arr = [0, 1, 3, 4, 5, 7, 8, 9], numberToSearch = 6", "output": "false" }
+    ],
+    "constraints": ["arr is sorted in ascending order"],
+    "hints": ["Look at the middle element first.", "Each comparison can rule out half of the remaining elements."],
+    "approach": "## Halve the search space\nKeep a window `[left, right]` where the number could still be.\n1. `mid = (left + right) / 2`.\n2. If `arr[mid]` is the number, done.\n3. If `arr[mid]` is smaller, the number can only be to the right: `left = mid + 1`.\n4. Otherwise it can only be to the left: `right = mid - 1`.\n5. When `left > right` the window is empty: not found.\n\nEach step halves the window, so at most about log2(n) steps are needed: 1 million elements take about 20 comparisons.\n\nTip: `left + (right - left) / 2` avoids integer overflow for huge arrays.",
+    "complexity": { "time": "O(log n)", "space": "O(1)" },
+    "videoQuery": "binary search algorithm java nikhil lohia",
+    "viz": {
+      "input": "arr = [0, 1, 3, 4, 5, 7, 8, 9], search for 7",
+      "panels": {
+        "arr": { "kind": "array", "values": [0, 1, 3, 4, 5, 7, 8, 9], "pointers": { "left": 0, "right": 7 } }
+      },
+      "frames": [
+        { "msg": "The whole array is the search window: left = 0, right = 7.", "set": { "arr": { "window": [0, 7] } } },
+        { "msg": "mid = 3, arr[3] = 4 < 7. The 7 must be to the right: left = 4.", "set": { "arr": { "pointers": { "left": 0, "mid": 3, "right": 7 }, "marks": { "3": "active" } } } },
+        { "msg": "Window is now [4, 7]. The left half is ruled out.", "set": { "arr": { "pointers": { "left": 4, "right": 7 }, "window": [4, 7], "marks": { "0": "muted", "1": "muted", "2": "muted", "3": "muted" } } } },
+        { "msg": "mid = 5, arr[5] = 7. Found it after only 2 comparisons: true.", "set": { "arr": { "pointers": { "left": 4, "mid": 5, "right": 7 }, "marks": { "0": "muted", "1": "muted", "2": "muted", "3": "muted", "5": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "binary-tree-from-preorder-in-order-traversal",
+    "title": "Construct Binary Tree from Preorder and Inorder Traversal",
+    "topics": ["Trees", "Hashing", "Recursion"],
+    "statement": "Given two arrays `preOrder` and `inOrder` holding the preorder and inorder traversals of the same binary tree (all values are unique), rebuild the tree and return its root.\n\nImplement `TreeNode buildTree(int[] preOrder, int[] inOrder)`.",
+    "examples": [
+      { "input": "preOrder = [3, 9, 20, 15, 7], inOrder = [9, 3, 15, 20, 7]", "output": "[3, 9, 20, null, null, 15, 7]" },
+      { "input": "preOrder = [-1], inOrder = [-1]", "output": "[-1]" }
+    ],
+    "constraints": ["1 <= n <= 3000", "Values are unique"],
+    "hints": ["The first preorder value is always the root.", "Find the root in the inorder array: everything left of it is the left subtree."],
+    "approach": "## Two facts\n- **Preorder** = root, left subtree, right subtree. So `preOrder[0]` is the root.\n- **Inorder** = left subtree, root, right subtree. So the root's position `mid` in `inOrder` splits it into the left part and the right part.\n\n## Recursion\n`split(rootIndex, left, right)` builds the subtree whose inorder values are `inOrder[left..right]` and whose root is `preOrder[rootIndex]`:\n1. Create the node; find `mid` = its index in `inOrder` (use a **HashMap** for O(1) lookups).\n2. Left subtree: root at `rootIndex + 1`, range `[left, mid - 1]`.\n3. Right subtree: skip the root and the whole left subtree in preorder. The left subtree has `mid - left` nodes, so its root is at `rootIndex + (mid - left) + 1`, range `[mid + 1, right]`.\n\nOnly recurse when the range is non-empty.",
+    "complexity": { "time": "O(n)", "space": "O(n) for the map and recursion" },
+    "videoQuery": "construct binary tree from preorder and inorder traversal leetcode java nikhil lohia",
+    "viz": {
+      "input": "preOrder = [3, 9, 20, 15, 7], inOrder = [9, 3, 15, 20, 7]",
+      "panels": {
+        "pre": { "kind": "array", "label": "preOrder", "values": [3, 9, 20, 15, 7] },
+        "in": { "kind": "array", "label": "inOrder", "values": [9, 3, 15, 20, 7] },
+        "tree": { "kind": "tree", "values": [] }
+      },
+      "frames": [
+        { "msg": "preOrder[0] = 3 is the root. In inOrder, 3 is at index 1: [9] is on its left, [15, 20, 7] on its right.", "set": { "pre": { "marks": { "0": "active" } }, "in": { "marks": { "1": "active", "0": "done", "2": "done", "3": "done", "4": "done" } }, "tree": { "values": [3], "marks": { "0": "active" } } } },
+        { "msg": "Left subtree: next preorder value 9. Its inorder range [0, 0] has one value, so 9 is a leaf.", "set": { "pre": { "marks": { "0": "good", "1": "active" } }, "in": { "window": [0, 0], "marks": { "1": "good", "0": "active" } }, "tree": { "values": [3, 9], "marks": { "1": "active" } } } },
+        { "msg": "Right subtree root = preOrder[0 + 1 + 1] = 20. Its inorder range is [2, 4]; 20 is at index 3.", "set": { "pre": { "marks": { "0": "good", "1": "good", "2": "active" } }, "in": { "window": [2, 4], "marks": { "1": "good", "0": "good", "3": "active" } }, "tree": { "values": [3, 9, 20], "marks": { "2": "active" } } } },
+        { "msg": "Left of 20 in inorder is [15]: preOrder[3] = 15 becomes its left child.", "set": { "pre": { "marks": { "0": "good", "1": "good", "2": "good", "3": "active" } }, "in": { "window": [2, 2], "marks": { "1": "good", "0": "good", "3": "good", "2": "active" } }, "tree": { "values": [3, 9, 20, null, null, 15], "marks": { "5": "active" } } } },
+        { "msg": "Right of 20 is [7]: preOrder[4] = 7 becomes its right child. The tree is complete.", "set": { "pre": { "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good" } }, "in": { "window": null, "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good" } }, "tree": { "values": [3, 9, 20, null, null, 15, 7], "marks": { "0": "good", "1": "good", "2": "good", "5": "good", "6": "good" } } } }
+      ]
+    }
+  }
+]

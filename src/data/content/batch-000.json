@@ -1,0 +1,194 @@
+[
+  {
+    "id": "best-time-to-buy-and-sell-a-stock",
+    "title": "Best Time to Buy and Sell Stock",
+    "topics": ["Arrays", "Greedy"],
+    "statement": "You are given an array `prices` where `prices[i]` is the price of a stock on day `i`.\n\nYou may buy **one** share on some day and sell it on a **later** day. Return the largest profit you can make. If no profit is possible, return `0`.\n\nImplement `int maxProfit(int[] prices)`.",
+    "examples": [
+      { "input": "prices = [7, 1, 5, 3, 6, 4]", "output": "5", "explanation": "Buy on day 1 at price 1 and sell on day 4 at price 6: 6 - 1 = 5." },
+      { "input": "prices = [7, 6, 4, 3, 1]", "output": "0", "explanation": "Prices only fall, so the best choice is not to trade." }
+    ],
+    "constraints": ["1 <= prices.length <= 10^5", "0 <= prices[i] <= 10^4"],
+    "hints": [
+      "For a sell day, the best buy day is the cheapest day before it.",
+      "Walk left to right and remember the lowest price seen so far."
+    ],
+    "approach": "## Intuition\nIf you sell on day `i`, the best you can do is to have bought at the **cheapest price before day `i`**. So you never need to compare every pair of days.\n\n## One pass\n1. Keep `buy_price`, the minimum price seen so far (start with `prices[0]`).\n2. For every next day:\n   - If today's price is lower than `buy_price`, it becomes the new best day to buy.\n   - Otherwise, selling today gives `prices[i] - buy_price`. Keep the largest such value in `profit`.\n3. Return `profit`.\n\nThis is a classic greedy scan: one variable remembers the best past choice, another tracks the best answer.\n\n## Brute force (for comparison)\nTry every pair `(i, j)` with `i < j` and take the max of `prices[j] - prices[i]`. That is O(n^2) and too slow for 10^5 prices.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "best time to buy and sell stock leetcode java nikhil lohia",
+    "viz": {
+      "input": "prices = [7, 1, 5, 3, 6, 4]",
+      "panels": {
+        "prices": { "kind": "array", "values": [7, 1, 5, 3, 6, 4], "pointers": { "buy": 0 } },
+        "state": { "kind": "vars", "values": { "buy_price": 7, "profit": 0 } }
+      },
+      "frames": [
+        { "msg": "Start: the first price, 7, is the cheapest we have seen. Profit is 0.", "set": { "prices": { "marks": { "0": "active" } } } },
+        { "msg": "Day 1: price 1 is lower than buy_price 7, so day 1 becomes the new buy day.", "set": { "prices": { "pointers": { "buy": 1, "i": 1 }, "marks": { "1": "active" } }, "state": { "values": { "buy_price": 1, "profit": 0 }, "marks": { "buy_price": "active" } } } },
+        { "msg": "Day 2: price 5. Selling now earns 5 - 1 = 4. That beats 0, so profit = 4.", "set": { "prices": { "pointers": { "buy": 1, "i": 2 }, "marks": { "1": "active", "2": "good" } }, "state": { "values": { "buy_price": 1, "profit": 4 }, "marks": { "profit": "good" } } } },
+        { "msg": "Day 3: price 3. Selling earns 3 - 1 = 2, less than 4. Profit stays 4.", "set": { "prices": { "pointers": { "buy": 1, "i": 3 }, "marks": { "1": "active", "3": "muted" } }, "state": { "marks": {} } } },
+        { "msg": "Day 4: price 6. Selling earns 6 - 1 = 5. New best, profit = 5.", "set": { "prices": { "pointers": { "buy": 1, "i": 4 }, "marks": { "1": "active", "4": "good" } }, "state": { "values": { "buy_price": 1, "profit": 5 }, "marks": { "profit": "good" } } } },
+        { "msg": "Day 5: price 4. Selling earns 4 - 1 = 3. Profit stays 5.", "set": { "prices": { "pointers": { "buy": 1, "i": 5 }, "marks": { "1": "active", "4": "good", "5": "muted" } }, "state": { "marks": {} } } },
+        { "msg": "Done. Buy at 1 (day 1), sell at 6 (day 4). The answer is 5.", "set": { "prices": { "pointers": { "buy": 1, "sell": 4 }, "marks": { "1": "good", "4": "good" } }, "state": { "marks": { "profit": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "two-sum",
+    "title": "Two Sum",
+    "topics": ["Arrays", "Hashing", "Two Pointers"],
+    "statement": "Given an integer array `nums` and an integer `target`, return the **indices** of the two numbers that add up to `target`.\n\nExactly one valid pair exists, and you may not use the same element twice. The order of the two indices does not matter.\n\nThe class has three versions to implement: `twoSumBruteForce`, `twoSumSorting` and `twoSumHashing`. Each takes `(int[] nums, int target)` and returns `int[]`.",
+    "examples": [
+      { "input": "nums = [2, 7, 11, 15], target = 9", "output": "[0, 1]", "explanation": "nums[0] + nums[1] = 2 + 7 = 9." },
+      { "input": "nums = [3, 2, 4], target = 6", "output": "[1, 2]" }
+    ],
+    "constraints": ["2 <= nums.length <= 10^4", "-10^9 <= nums[i], target <= 10^9", "Exactly one answer exists"],
+    "hints": [
+      "For each number x you need to know if target - x appeared earlier.",
+      "A HashMap from value to index answers that in O(1)."
+    ],
+    "approach": "## 1. Brute force - O(n^2)\nCheck every pair `(i, j)` and return the first one whose sum is `target`.\n\n## 2. Sort + two pointers - O(n log n)\nSort a **copy** of the array. Put `head` at the start and `tail` at the end:\n- sum too small: move `head` right (bigger values)\n- sum too large: move `tail` left (smaller values)\n- equal: you found the two **values**. Scan the original array to find their indices.\n\n## 3. HashMap - O(n)\nWalk the array once. For each `nums[i]`, its partner must be `complement = target - nums[i]`.\n- If `complement` is already in the map, return `{map.get(complement), i}`.\n- Otherwise store `nums[i] -> i` and continue.\n\nWe check before inserting, so an element is never paired with itself.",
+    "complexity": { "time": "O(n) with hashing", "space": "O(n)" },
+    "videoQuery": "two sum leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [3, 2, 4, 8], target = 12  (HashMap approach)",
+      "panels": {
+        "nums": { "kind": "array", "values": [3, 2, 4, 8] },
+        "seen": { "kind": "map", "label": "map (value -> index)", "entries": [] },
+        "state": { "kind": "vars", "values": { "i": 0, "complement": null } }
+      },
+      "frames": [
+        { "msg": "We need two numbers that add to 12. The map starts empty.", "set": {} },
+        { "msg": "i = 0, nums[0] = 3. We need 12 - 3 = 9. Is 9 in the map? No. Store 3 -> 0.", "set": { "nums": { "pointers": { "i": 0 }, "marks": { "0": "active" } }, "state": { "values": { "i": 0, "complement": 9 } }, "seen": { "entries": [[3, 0]], "marks": { "3": "active" } } } },
+        { "msg": "i = 1, nums[1] = 2. We need 10. Not in the map. Store 2 -> 1.", "set": { "nums": { "pointers": { "i": 1 }, "marks": { "1": "active" } }, "state": { "values": { "i": 1, "complement": 10 } }, "seen": { "entries": [[3, 0], [2, 1]], "marks": { "2": "active" } } } },
+        { "msg": "i = 2, nums[2] = 4. We need 8. Not in the map yet. Store 4 -> 2.", "set": { "nums": { "pointers": { "i": 2 }, "marks": { "2": "active" } }, "state": { "values": { "i": 2, "complement": 8 } }, "seen": { "entries": [[3, 0], [2, 1], [4, 2]], "marks": { "4": "active" } } } },
+        { "msg": "i = 3, nums[3] = 8. We need 12 - 8 = 4, and 4 IS in the map at index 2.", "set": { "nums": { "pointers": { "i": 3 }, "marks": { "3": "active" } }, "state": { "values": { "i": 3, "complement": 4 }, "marks": { "complement": "good" } }, "seen": { "marks": { "4": "good" } } } },
+        { "msg": "Return [2, 3] because 4 + 8 = 12. One pass, O(n) time.", "set": { "nums": { "pointers": {}, "marks": { "2": "good", "3": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "invert-tree",
+    "title": "Invert Binary Tree",
+    "topics": ["Trees", "BFS", "Recursion"],
+    "statement": "Given the `root` of a binary tree, **mirror** it: every node's left and right children swap places. Return the root of the inverted tree.\n\nImplement `TreeNode invertTree(TreeNode root)` (iterative) and `TreeNode invertTreeRecursive(TreeNode root)`.",
+    "examples": [
+      { "input": "root = [4, 2, 7, 1, 3, 6, 9]", "output": "[4, 7, 2, 9, 6, 3, 1]" },
+      { "input": "root = [2, 1, 3]", "output": "[2, 3, 1]" },
+      { "input": "root = []", "output": "[]" }
+    ],
+    "constraints": ["0 <= number of nodes <= 100", "-100 <= Node.val <= 100"],
+    "hints": ["Inverting a tree = swap the children of the root, then invert both subtrees.", "Any traversal works as long as you visit every node once."],
+    "approach": "## Key idea\nA mirrored tree is just a tree where **every** node has its two children swapped. The order in which you visit the nodes does not matter.\n\n## Recursive\n1. If `root` is `null`, return `null`.\n2. Swap `root.left` and `root.right`.\n3. Invert the left subtree and the right subtree.\n4. Return `root`.\n\n## Iterative (BFS with a queue)\n1. Put the root in a queue.\n2. While the queue is not empty: poll a node, swap its children, and add the non-null children to the queue.\n\nBoth visit each node once.",
+    "complexity": { "time": "O(n)", "space": "O(h) recursive, O(w) queue" },
+    "videoQuery": "invert binary tree leetcode java nikhil lohia",
+    "viz": {
+      "input": "root = [4, 2, 7, 1, 3, 6, 9]  (BFS version)",
+      "panels": {
+        "tree": { "kind": "tree", "values": [4, 2, 7, 1, 3, 6, 9] },
+        "queue": { "kind": "queue", "values": [4] }
+      },
+      "frames": [
+        { "msg": "Put the root (4) in the queue.", "set": { "tree": { "marks": { "0": "active" } } } },
+        { "msg": "Poll 4. Swap its children: 2 and 7 trade places (their subtrees move with them). Add 7 and 2 to the queue.", "set": { "tree": { "values": [4, 7, 2, 6, 9, 1, 3], "marks": { "0": "good", "1": "active", "2": "active" } }, "queue": { "values": [7, 2] } } },
+        { "msg": "Poll 7. Swap its children 6 and 9. Add them to the queue.", "set": { "tree": { "values": [4, 7, 2, 9, 6, 1, 3], "marks": { "0": "done", "1": "good", "3": "active", "4": "active" } }, "queue": { "values": [2, 9, 6] } } },
+        { "msg": "Poll 2. Swap its children 1 and 3. Add them to the queue.", "set": { "tree": { "values": [4, 7, 2, 9, 6, 3, 1], "marks": { "0": "done", "1": "done", "2": "good", "5": "active", "6": "active" } }, "queue": { "values": [9, 6, 3, 1] } } },
+        { "msg": "Poll the leaves 9, 6, 3, 1. Swapping two nulls changes nothing.", "set": { "tree": { "marks": { "0": "done", "1": "done", "2": "done", "3": "done", "4": "done", "5": "done", "6": "done" } }, "queue": { "values": [] } } },
+        { "msg": "Queue is empty. The tree is mirrored: [4, 7, 2, 9, 6, 3, 1].", "set": { "tree": { "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good", "5": "good", "6": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "reverse-a-linked-list",
+    "title": "Reverse a Linked List",
+    "topics": ["Linked Lists", "Stacks"],
+    "statement": "Given the `head` of a singly linked list, reverse the list and return the new head.\n\nImplement two versions:\n- `ListNode reverseWithoutExtraSpace(ListNode head)` - rewire the `next` pointers in place.\n- `ListNode reverseWithStack(ListNode head)` - use a stack of values to build a reversed list.",
+    "examples": [
+      { "input": "4 -> 8 -> 15 -> 16", "output": "16 -> 15 -> 8 -> 4" },
+      { "input": "5", "output": "5" }
+    ],
+    "constraints": ["0 <= number of nodes <= 5000"],
+    "hints": ["You need three pointers: previous, current and next.", "Before changing current.next, save it, or you lose the rest of the list."],
+    "approach": "## In place with three pointers\nWalk the list once and flip each arrow to point backwards.\n\n```\nprev = null, curr = head\nwhile (curr != null):\n    next = curr.next   // remember the rest\n    curr.next = prev   // flip the arrow\n    prev = curr        // grow the reversed part\n    curr = next        // move on\nreturn prev\n```\nAt every moment the list is split in two: a **reversed** part starting at `prev`, and the **remaining** part starting at `curr`.\n\n## With a stack\nPush every value onto a stack, then pop them into a new list. Values come out in reverse order. It is simpler but uses O(n) extra space.",
+    "complexity": { "time": "O(n)", "space": "O(1) in place, O(n) with a stack" },
+    "videoQuery": "reverse a linked list java nikhil lohia",
+    "viz": {
+      "input": "head = 4 -> 8 -> 15 -> 16",
+      "panels": {
+        "reversed": { "kind": "list", "label": "reversed part (starts at prev)", "values": [] },
+        "remaining": { "kind": "list", "label": "remaining part (starts at curr)", "values": [4, 8, 15, 16], "pointers": { "curr": 0 } }
+      },
+      "frames": [
+        { "msg": "prev = null, curr = 4. Nothing is reversed yet.", "set": {} },
+        { "msg": "Save next = 8. Point 4 back at prev (null). prev = 4, curr = 8.", "set": { "reversed": { "values": [4], "pointers": { "prev": 0 }, "marks": { "0": "good" } }, "remaining": { "values": [8, 15, 16], "pointers": { "curr": 0 } } } },
+        { "msg": "Save next = 15. Point 8 back at 4. prev = 8, curr = 15.", "set": { "reversed": { "values": [8, 4], "marks": { "0": "good" } }, "remaining": { "values": [15, 16] } } },
+        { "msg": "Save next = 16. Point 15 back at 8. prev = 15, curr = 16.", "set": { "reversed": { "values": [15, 8, 4], "marks": { "0": "good" } }, "remaining": { "values": [16] } } },
+        { "msg": "Save next = null. Point 16 back at 15. prev = 16, curr = null.", "set": { "reversed": { "values": [16, 15, 8, 4], "marks": { "0": "good" } }, "remaining": { "values": [], "pointers": {} } } },
+        { "msg": "curr is null, so stop. prev (16) is the new head: 16 -> 15 -> 8 -> 4.", "set": { "reversed": { "pointers": { "head": 0 }, "marks": { "0": "good", "1": "good", "2": "good", "3": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "number-of-islands",
+    "title": "Number of Islands",
+    "topics": ["Matrix", "Graphs", "DFS", "BFS"],
+    "statement": "You are given an `m x n` grid of characters where `'1'` is land and `'0'` is water. An **island** is a group of land cells connected horizontally or vertically (not diagonally). The grid is surrounded by water.\n\nReturn the number of islands. Implement `int numIslands(char[][] grid)` (DFS) and `int numIslandsBFS(char[][] grid)`.",
+    "examples": [
+      { "input": "grid = [\n  [1,1,0,0,0],\n  [1,1,0,0,0],\n  [0,0,1,0,0],\n  [0,0,0,1,1]\n]", "output": "3" }
+    ],
+    "constraints": ["1 <= m, n <= 300", "grid[i][j] is '0' or '1'"],
+    "hints": ["Every time you find an unvisited '1', you have found a new island.", "Then visit all land connected to it so you do not count it again."],
+    "approach": "## Flood fill\nScan the grid cell by cell. When you hit a `'1'`:\n1. Add one to the island count.\n2. **Sink** the whole island: turn this cell and every land cell connected to it into `'0'`.\n\nSinking makes sure each island is counted exactly once, because later scans only see water where the island used to be.\n\n## DFS sink\n```\ndfs(i, j):\n  if out of bounds or grid[i][j] == '0': return\n  grid[i][j] = '0'\n  dfs(i+1, j); dfs(i-1, j); dfs(i, j+1); dfs(i, j-1)\n```\n\n## BFS sink\nSame idea with a queue: mark the start cell, then repeatedly poll a cell and push its land neighbours (marking them as you push).\n\nIf you must not modify the input, use a separate `visited` array.",
+    "complexity": { "time": "O(m * n)", "space": "O(m * n) worst case for recursion or queue" },
+    "videoQuery": "number of islands leetcode java nikhil lohia",
+    "viz": {
+      "input": "4 x 5 grid, 1 = land, 0 = water",
+      "panels": {
+        "grid": { "kind": "grid", "values": [["1","1","0","0","0"],["1","1","0","0","0"],["0","0","1","0","0"],["0","0","0","1","1"]] },
+        "state": { "kind": "vars", "values": { "islands": 0 } }
+      },
+      "frames": [
+        { "msg": "Scan the grid row by row, left to right.", "set": {} },
+        { "msg": "(0,0) is land. New island! islands = 1. Start a DFS from here.", "set": { "grid": { "marks": { "0,0": "active" } }, "state": { "values": { "islands": 1 }, "marks": { "islands": "good" } } } },
+        { "msg": "DFS spreads to every connected land cell: (1,0), (1,1), (0,1). Each is turned into 0 so it is never counted again.", "set": { "grid": { "values": [["0","0","0","0","0"],["0","0","0","0","0"],["0","0","1","0","0"],["0","0","0","1","1"]], "marks": { "0,0": "done", "0,1": "done", "1,0": "done", "1,1": "done" } }, "state": { "marks": {} } } },
+        { "msg": "Keep scanning. Everything until (2,2) is water. (2,2) is land: islands = 2.", "set": { "grid": { "marks": { "0,0": "done", "0,1": "done", "1,0": "done", "1,1": "done", "2,2": "active" } }, "state": { "values": { "islands": 2 }, "marks": { "islands": "good" } } } },
+        { "msg": "Its neighbours are all water, so this island is just one cell. Sink it.", "set": { "grid": { "values": [["0","0","0","0","0"],["0","0","0","0","0"],["0","0","0","0","0"],["0","0","0","1","1"]], "marks": { "0,0": "done", "0,1": "done", "1,0": "done", "1,1": "done", "2,2": "done" } }, "state": { "marks": {} } } },
+        { "msg": "(3,3) is land: islands = 3. DFS also reaches (3,4) and sinks both.", "set": { "grid": { "values": [["0","0","0","0","0"],["0","0","0","0","0"],["0","0","0","0","0"],["0","0","0","0","0"]], "marks": { "0,0": "done", "0,1": "done", "1,0": "done", "1,1": "done", "2,2": "done", "3,3": "good", "3,4": "good" } }, "state": { "values": { "islands": 3 }, "marks": { "islands": "good" } } } },
+        { "msg": "Scan finished. There are 3 islands.", "set": { "grid": { "marks": { "0,0": "done", "0,1": "done", "1,0": "done", "1,1": "done", "2,2": "done", "3,3": "done", "3,4": "done" } } } }
+      ]
+    }
+  },
+  {
+    "id": "valid-parantheses",
+    "title": "Valid Parentheses",
+    "topics": ["Strings", "Stacks"],
+    "statement": "Given a string `s` made only of the characters `(`, `)`, `{`, `}`, `[` and `]`, decide whether it is **valid**:\n- every opening bracket is closed by the same type of bracket,\n- brackets are closed in the correct order,\n- every closing bracket has a matching opening bracket.\n\nImplement `boolean isValid(String s)`.",
+    "examples": [
+      { "input": "s = \"()[]{}\"", "output": "true" },
+      { "input": "s = \"(]\"", "output": "false" },
+      { "input": "s = \"{[]}\"", "output": "true" }
+    ],
+    "constraints": ["1 <= s.length <= 10^4"],
+    "hints": ["The most recently opened bracket must be the first one closed.", "Last in, first out: that is a stack."],
+    "approach": "## Use a stack\nThe bracket that was opened **last** must be closed **first**, which is exactly how a stack behaves.\n\nA neat trick: when you see an opening bracket, push the **closing** bracket you expect.\n- `(` pushes `)`, `{` pushes `}`, `[` pushes `]`.\n- For a closing character `c`: if the stack is empty, or the popped value is not `c`, the string is invalid.\n\nAt the end, the string is valid only if the stack is empty (nothing left unclosed).",
+    "complexity": { "time": "O(n)", "space": "O(n)" },
+    "videoQuery": "valid parentheses leetcode java nikhil lohia",
+    "viz": {
+      "input": "s = \"{[]()}\"",
+      "panels": {
+        "s": { "kind": "array", "values": ["{", "[", "]", "(", ")", "}"] },
+        "stack": { "kind": "stack", "label": "stack of expected closers", "values": [] }
+      },
+      "frames": [
+        { "msg": "Read the string one character at a time.", "set": {} },
+        { "msg": "'{' opens. Push the closer we now expect: '}'.", "set": { "s": { "pointers": { "i": 0 }, "marks": { "0": "active" } }, "stack": { "values": ["}"] } } },
+        { "msg": "'[' opens. Push ']'.", "set": { "s": { "pointers": { "i": 1 }, "marks": { "0": "done", "1": "active" } }, "stack": { "values": ["}", "]"] } } },
+        { "msg": "']' closes. Pop: we get ']', which matches.", "set": { "s": { "pointers": { "i": 2 }, "marks": { "0": "done", "1": "good", "2": "good" } }, "stack": { "values": ["}"] } } },
+        { "msg": "'(' opens. Push ')'.", "set": { "s": { "pointers": { "i": 3 }, "marks": { "0": "done", "1": "good", "2": "good", "3": "active" } }, "stack": { "values": ["}", ")"] } } },
+        { "msg": "')' closes. Pop: ')' matches.", "set": { "s": { "pointers": { "i": 4 }, "marks": { "0": "done", "1": "good", "2": "good", "3": "good", "4": "good" } }, "stack": { "values": ["}"] } } },
+        { "msg": "'}' closes. Pop: '}' matches.", "set": { "s": { "pointers": { "i": 5 }, "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good", "5": "good" } }, "stack": { "values": [] } } },
+        { "msg": "End of string and the stack is empty, so the string is valid: true.", "set": { "s": { "pointers": {} } } }
+      ]
+    }
+  }
+]

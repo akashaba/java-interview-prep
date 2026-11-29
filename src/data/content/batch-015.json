@@ -1,0 +1,316 @@
+[
+  {
+    "id": "longest-valid-parentheses",
+    "title": "Longest Valid Parentheses",
+    "topics": ["Strings", "Stacks", "Dynamic Programming"],
+    "statement": "Given a string of `(` and `)`, return the length of the longest **contiguous** substring that is a well-formed parentheses string.\n\nImplement `int longestValidParentheses(String s)`.",
+    "examples": [
+      { "input": "s = \"(()\"", "output": "2" },
+      { "input": "s = \")()())\"", "output": "4", "explanation": "\"()()\"." },
+      { "input": "s = \"\"", "output": "0" }
+    ],
+    "constraints": ["0 <= s.length <= 3 * 10^4"],
+    "hints": ["Count opens and closes while scanning: equal counts mean a valid stretch.", "One left-to-right scan misses cases like \"(()\"; a second right-to-left scan catches them."],
+    "approach": "## Two counter scans (O(1) space)\n**Left to right**: count `left` (`(`) and `right` (`)`).\n- When `left == right`, the current stretch is valid: length `2 * right`.\n- When `right > left`, a `)` has nothing to match: reset both counters.\n\nThis misses strings with extra `(` like `\"(()\"` (the counts never become equal). So scan again **right to left** with the roles swapped: reset when `left > right`. The answer is the max of both scans.\n\n## Stack alternative\nPush indices of `(`; keep the index of the last unmatched `)` at the bottom as a boundary. On a match, the valid length is `i - stack.peek()`.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "longest valid parentheses leetcode hard java nikhil lohia",
+    "viz": {
+      "input": "s = \")()())\"  (left-to-right scan)",
+      "panels": {
+        "s": { "kind": "array", "values": [")", "(", ")", "(", ")", ")"] },
+        "state": { "kind": "vars", "values": { "left": 0, "right": 0, "best": 0 } }
+      },
+      "frames": [
+        { "msg": "')': right = 1 > left = 0. Nothing can match it: reset.", "set": { "s": { "pointers": { "i": 0 }, "marks": { "0": "bad" } }, "state": { "values": { "left": 0, "right": 0, "best": 0 } } } },
+        { "msg": "'(' then ')': left = right = 1. Valid length 2.", "set": { "s": { "pointers": { "i": 2 }, "window": [1, 2], "marks": { "0": "bad" } }, "state": { "values": { "left": 1, "right": 1, "best": 2 } } } },
+        { "msg": "'(' then ')': left = right = 2. Valid length 4.", "set": { "s": { "pointers": { "i": 4 }, "window": [1, 4], "marks": { "0": "bad" } }, "state": { "values": { "left": 2, "right": 2, "best": 4 }, "marks": { "best": "good" } } } },
+        { "msg": "')': right = 3 > left = 2: reset. The right-to-left scan also finds 4. Answer: 4.", "set": { "s": { "pointers": { "i": 5 }, "window": [1, 4], "marks": { "0": "bad", "5": "bad" } }, "state": { "values": { "left": 0, "right": 0, "best": 4 } } } }
+      ]
+    }
+  },
+  {
+    "id": "longest-vowel-subsequence",
+    "title": "Longest Vowel Subsequence",
+    "difficulty": "Medium",
+    "topics": ["Strings", "Dynamic Programming"],
+    "statement": "A string of vowels is **valid** if it contains all five vowels in the order `a`, `e`, `i`, `o`, `u` (each at least once), with all `a`s before all `e`s, all `e`s before all `i`s, and so on, like `\"aaeiiouuu\"`.\n\nGiven a string of vowels, return the length of its longest valid **subsequence**, or 0 if none exists. Implement `static int longestSubsequence(String s)`.",
+    "examples": [
+      { "input": "s = \"aeiaaioooaauuaeiou\"", "output": "10" },
+      { "input": "s = \"aeeiiouu\"", "output": "8" },
+      { "input": "s = \"aeiaaioo\"", "output": "0", "explanation": "No 'u'." }
+    ],
+    "constraints": ["1 <= s.length <= 5 * 10^5", "Only vowels"],
+    "hints": ["Track, for each vowel, the longest valid prefix-subsequence that ends with that vowel.", "An 'e' can extend a sequence ending in 'a' or in 'e'."],
+    "approach": "## DP over the five vowels\nLet `best[v]` = length of the longest subsequence that ends with vowel `v` and is a valid **prefix** of the pattern (for `e`, it must contain some `a`s then some `e`s, etc.).\n\nFor each character `c` of the string:\n- `c == 'a'`: `best[a] += 1` (another `a` can always be added).\n- otherwise, with `p` the previous vowel in the order: `c` can extend a sequence ending in `c` or one ending in `p`. If either exists: `best[c] = max(best[c], best[p]) + 1`.\n\nThe answer is `best[u]` (0 if no sequence reaches `u`).\n\nThe reference stores the actual strings in a map, but only their lengths matter; with five integers it runs in O(n) time and O(1) space.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "longest vowel subsequence aeiou java",
+    "tests": "package hackerrank.expedia;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass LongestVowelSubsequenceTest {\n\n  @Test\n  void testMixed() {\n    assertEquals(10, LongestVowelSubsequence.longestSubsequence(\"aeiaaioooaauuaeiou\"));\n  }\n\n  @Test\n  void testWholeString() {\n    assertEquals(8, LongestVowelSubsequence.longestSubsequence(\"aeeiiouu\"));\n  }\n\n  @Test\n  void testMissingVowel() {\n    assertEquals(0, LongestVowelSubsequence.longestSubsequence(\"aeiaaioo\"));\n  }\n\n  @Test\n  void testMinimal() {\n    assertEquals(5, LongestVowelSubsequence.longestSubsequence(\"aeiou\"));\n  }\n}\n",
+    "viz": {
+      "input": "s = \"aeeiiouu\"",
+      "panels": {
+        "s": { "kind": "array", "values": ["a", "e", "e", "i", "i", "o", "u", "u"] },
+        "best": { "kind": "vars", "label": "best length ending with each vowel", "values": { "a": 0, "e": 0, "i": 0, "o": 0, "u": 0 } }
+      },
+      "frames": [
+        { "msg": "'a': best[a] = 1.", "set": { "s": { "pointers": { "c": 0 } }, "best": { "values": { "a": 1, "e": 0, "i": 0, "o": 0, "u": 0 }, "marks": { "a": "active" } } } },
+        { "msg": "'e': extends best[a] = 1 -> best[e] = 2. Next 'e': max(best[e], best[a]) + 1 = 3.", "set": { "s": { "pointers": { "c": 2 } }, "best": { "values": { "a": 1, "e": 3, "i": 0, "o": 0, "u": 0 }, "marks": { "e": "active" } } } },
+        { "msg": "'i', 'i': best[i] = 4, then 5.", "set": { "s": { "pointers": { "c": 4 } }, "best": { "values": { "a": 1, "e": 3, "i": 5, "o": 0, "u": 0 }, "marks": { "i": "active" } } } },
+        { "msg": "'o': best[o] = 6. 'u', 'u': best[u] = 7, then 8.", "set": { "s": { "pointers": { "c": 7 } }, "best": { "values": { "a": 1, "e": 3, "i": 5, "o": 6, "u": 8 }, "marks": { "u": "good" } } } },
+        { "msg": "best[u] = 8: the whole string is valid.", "set": { "s": { "pointers": {}, "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good", "5": "good", "6": "good", "7": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "lowest-common-ancestor-of-binary-search-tree",
+    "title": "Lowest Common Ancestor of a Binary Search Tree",
+    "topics": ["Trees", "Binary Search Trees"],
+    "statement": "Given a binary search tree and two of its nodes `p` and `q`, return their **lowest common ancestor**: the deepest node that has both `p` and `q` as descendants (a node counts as a descendant of itself).\n\nImplement `TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q)`.",
+    "examples": [
+      { "input": "root = [6, 2, 8, 0, 4, 7, 9, null, null, 3, 5], p = 2, q = 8", "output": "6" },
+      { "input": "same tree, p = 2, q = 4", "output": "2", "explanation": "A node can be its own ancestor." }
+    ],
+    "constraints": ["All values are unique", "p and q exist in the tree"],
+    "hints": ["Use the BST ordering: compare p and q with the current node.", "The LCA is the first node where p and q go to different sides (or one of them is the node)."],
+    "approach": "## Walk down using the ordering\nStart at the root:\n- If both `p` and `q` are **smaller**, the LCA is in the left subtree: go left.\n- If both are **larger**, go right.\n- Otherwise they split here (or one of them **is** this node): this node is the LCA.\n\nOnly one path from the root is followed, so it takes O(h) time. The same logic works iteratively with a `while` loop and O(1) space.",
+    "complexity": { "time": "O(h)", "space": "O(h) recursive, O(1) iterative" },
+    "videoQuery": "lowest common ancestor binary search tree leetcode java nikhil lohia",
+    "tests": "package leetcode.easy;\n\nimport org.junit.jupiter.api.Test;\nimport util.TreeNode;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass LowestCommonAncestorOfBinarySearchTreeTest {\n\n  private final LowestCommonAncestorOfBinarySearchTree lca = new LowestCommonAncestorOfBinarySearchTree();\n\n  private TreeNode tree() {\n    TreeNode root = new TreeNode(6);\n    root.left = new TreeNode(2);\n    root.right = new TreeNode(8);\n    root.left.left = new TreeNode(0);\n    root.left.right = new TreeNode(4);\n    root.right.left = new TreeNode(7);\n    root.right.right = new TreeNode(9);\n    root.left.right.left = new TreeNode(3);\n    root.left.right.right = new TreeNode(5);\n    return root;\n  }\n\n  @Test\n  void testSplitAtRoot() {\n    TreeNode root = tree();\n    assertSame(root, lca.lowestCommonAncestor(root, root.left, root.right));\n  }\n\n  @Test\n  void testAncestorIsOneOfThem() {\n    TreeNode root = tree();\n    assertSame(root.left, lca.lowestCommonAncestor(root, root.left, root.left.right));\n  }\n\n  @Test\n  void testDeepSplit() {\n    TreeNode root = tree();\n    assertSame(root.left.right, lca.lowestCommonAncestor(root, root.left.right.left, root.left.right.right));\n  }\n}\n",
+    "viz": {
+      "input": "root = [6, 2, 8, 0, 4, 7, 9, null, null, 3, 5], p = 3, q = 5",
+      "panels": {
+        "tree": { "kind": "tree", "values": [6, 2, 8, 0, 4, 7, 9, null, null, 3, 5], "marks": { "9": "active", "10": "active" } }
+      },
+      "frames": [
+        { "msg": "At 6: both 3 and 5 are smaller. Go left.", "set": { "tree": { "marks": { "0": "muted", "9": "active", "10": "active" } } } },
+        { "msg": "At 2: both are larger. Go right.", "set": { "tree": { "marks": { "0": "muted", "1": "muted", "9": "active", "10": "active" } } } },
+        { "msg": "At 4: 3 is smaller and 5 is larger. They split here: 4 is the LCA.", "set": { "tree": { "marks": { "0": "muted", "1": "muted", "4": "good", "9": "active", "10": "active" } } } }
+      ]
+    }
+  },
+  {
+    "id": "lowest-common-ancestor-of-binary-tree",
+    "title": "Lowest Common Ancestor of a Binary Tree",
+    "topics": ["Trees", "DFS", "Recursion"],
+    "statement": "Given a binary tree (not necessarily a BST) and two of its nodes `p` and `q`, return their lowest common ancestor: the deepest node that has both as descendants (a node can be a descendant of itself).\n\nImplement `TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q)`.",
+    "examples": [
+      { "input": "root = [3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], p = 5, q = 1", "output": "3" },
+      { "input": "same tree, p = 5, q = 4", "output": "5" }
+    ],
+    "constraints": ["2 <= nodes <= 10^5", "p and q exist in the tree"],
+    "hints": ["Ask each subtree: did you find p or q?", "If the left and right subtrees each found one, the current node is the LCA."],
+    "approach": "## Report upwards\n`lca(node)` returns:\n- `null` if neither `p` nor `q` is in this subtree,\n- `node` itself if `node` is `p` or `q` (no need to look deeper: if the other one is below, this is still the answer),\n- otherwise the results of the two subtrees combined:\n  - both non-null: `p` and `q` are on different sides, so `node` is the LCA\n  - only one non-null: pass it up (it is either one target, or the LCA already found lower down)\n\nEach node is visited once.",
+    "complexity": { "time": "O(n)", "space": "O(h)" },
+    "videoQuery": "lowest common ancestor binary tree leetcode java nikhil lohia",
+    "viz": {
+      "input": "root = [3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], p = 7, q = 4",
+      "panels": {
+        "tree": { "kind": "tree", "values": [3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], "marks": { "9": "active", "10": "active" } }
+      },
+      "frames": [
+        { "msg": "Subtree of 6 contains neither: returns null. Subtree of 1 contains neither: null.", "set": { "tree": { "marks": { "3": "muted", "2": "muted", "5": "muted", "6": "muted", "9": "active", "10": "active" } } } },
+        { "msg": "At 2: the left child returns 7, the right child returns 4. Both non-null: 2 is the LCA.", "set": { "tree": { "marks": { "3": "muted", "2": "muted", "5": "muted", "6": "muted", "9": "good", "10": "good", "4": "good" } } } },
+        { "msg": "5 passes 2 up (its other side is null), and 3 does the same. Answer: 2.", "set": { "tree": { "marks": { "3": "muted", "2": "muted", "5": "muted", "6": "muted", "1": "active", "0": "active", "4": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "lru-cache",
+    "title": "LRU Cache",
+    "topics": ["Design", "Hashing", "Linked Lists"],
+    "statement": "Design a **Least Recently Used** cache with a fixed capacity:\n- `int get(int key)`: return the value if the key exists, else `-1`. This counts as using the key.\n- `void put(int key, int value)`: insert or update the key. If this makes the cache exceed its capacity, evict the **least recently used** key.\n\nBoth operations must run in O(1) average time. Implement the class `LRUCache(int capacity)`.",
+    "examples": [
+      { "input": "capacity 2: put(1,1), put(2,2), get(1), put(3,3), get(2), put(4,4), get(1), get(3), get(4)", "output": "get results: 1, -1, -1, 3, 4" }
+    ],
+    "constraints": ["1 <= capacity <= 3000", "At most 2 * 10^5 calls"],
+    "hints": ["A HashMap gives O(1) lookup but no order.", "A doubly linked list gives O(1) move-to-front and remove-from-back. Combine them."],
+    "approach": "## HashMap + doubly linked list\n- The **list** keeps keys in usage order: most recently used right after a dummy `head`, least recently used right before a dummy `tail`.\n- The **map** stores `key -> list node`, so any node can be found in O(1).\n\n**get(key)**: look up the node; if found, move it to the front and return its value.\n\n**put(key, value)**: if the key exists, update the value and move it to the front. Otherwise create a node, add it to the front and to the map; if the size exceeds capacity, remove the node before `tail` (the LRU) from both the list and the map.\n\nDummy head and tail nodes remove all null checks when linking. (In Java, `LinkedHashMap` with access order does all of this for you, but interviewers usually want it by hand.)",
+    "complexity": { "time": "O(1) per operation", "space": "O(capacity)" },
+    "videoQuery": "LRU cache design leetcode java nikhil lohia",
+    "viz": {
+      "input": "capacity = 2",
+      "panels": {
+        "order": { "kind": "list", "label": "most recent -> least recent", "values": [] },
+        "map": { "kind": "map", "label": "key -> value", "entries": [] }
+      },
+      "frames": [
+        { "msg": "put(1, 1): new key, add to the front.", "set": { "order": { "values": [1] }, "map": { "entries": [[1, 1]] } } },
+        { "msg": "put(2, 2): add to the front.", "set": { "order": { "values": [2, 1] }, "map": { "entries": [[1, 1], [2, 2]] } } },
+        { "msg": "get(1) returns 1 and moves key 1 to the front.", "set": { "order": { "values": [1, 2], "marks": { "0": "good" } }, "map": { "marks": { "1": "good" } } } },
+        { "msg": "put(3, 3): cache is over capacity, so evict the least recent key, 2.", "set": { "order": { "values": [3, 1], "marks": { "0": "active" } }, "map": { "entries": [[1, 1], [3, 3]], "marks": {} } } },
+        { "msg": "get(2) returns -1 (evicted). put(4, 4) evicts key 1.", "set": { "order": { "values": [4, 3], "marks": { "0": "active" } }, "map": { "entries": [[3, 3], [4, 4]] } } },
+        { "msg": "get(1) = -1, get(3) = 3, get(4) = 4.", "set": { "order": { "values": [4, 3], "marks": { "0": "good", "1": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "majority-element",
+    "title": "Majority Element",
+    "topics": ["Arrays", "Counting"],
+    "statement": "Given an array `num` of size `n`, return the **majority element**: the value that appears more than `n / 2` times. It always exists.\n\nImplement `int majorityElement(int[] num)` in O(n) time and O(1) space.",
+    "examples": [
+      { "input": "nums = [3, 2, 3]", "output": "3" },
+      { "input": "nums = [2, 2, 1, 1, 1, 2, 2]", "output": "2" }
+    ],
+    "constraints": ["1 <= n <= 5 * 10^4"],
+    "hints": ["Pair up different elements and cancel them out. What survives?"],
+    "approach": "## Boyer-Moore voting\nKeep a `candidate` and a `votes` counter:\n- If `votes == 0`, take the current number as the new candidate (votes = 1).\n- Else if the number equals the candidate, `votes++`.\n- Else `votes--`.\n\nEvery decrement cancels one majority element against one other element. Since the majority has more than half of all elements, it can't be cancelled out completely, so it is the final candidate.\n\nAlternatives: a HashMap count (O(n) space), or sort and take the middle element (O(n log n)).",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "majority element boyer moore voting leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [2, 2, 1, 1, 1, 2, 2]",
+      "panels": {
+        "nums": { "kind": "array", "values": [2, 2, 1, 1, 1, 2, 2] },
+        "state": { "kind": "vars", "values": { "candidate": 2, "votes": 1 } }
+      },
+      "frames": [
+        { "msg": "Start: candidate 2, votes 1.", "set": { "nums": { "pointers": { "i": 0 } } } },
+        { "msg": "2 matches: votes 2. Then 1, 1 cancel: votes 0.", "set": { "nums": { "pointers": { "i": 3 } }, "state": { "values": { "candidate": 2, "votes": 0 } } } },
+        { "msg": "votes is 0, so 1 becomes the candidate: votes 1.", "set": { "nums": { "pointers": { "i": 4 } }, "state": { "values": { "candidate": 1, "votes": 1 }, "marks": { "candidate": "active" } } } },
+        { "msg": "2 cancels it: votes 0. The last 2 becomes the candidate: votes 1.", "set": { "nums": { "pointers": { "i": 6 } }, "state": { "values": { "candidate": 2, "votes": 1 }, "marks": { "candidate": "good" } } } },
+        { "msg": "The surviving candidate is 2 (it appears 4 times out of 7).", "set": { "nums": { "pointers": {}, "marks": { "0": "good", "1": "good", "5": "good", "6": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "make-anagrams",
+    "title": "Making Anagrams",
+    "difficulty": "Easy",
+    "topics": ["Strings", "Counting"],
+    "statement": "Two strings are anagrams if they have the same letters with the same counts. Return the minimum total number of characters you must **delete** from the two strings so they become anagrams.\n\nImplement `int makingAnagrams(String s1, String s2)`.",
+    "examples": [
+      { "input": "s1 = \"cde\", s2 = \"abc\"", "output": "4", "explanation": "Delete d, e from s1 and a, b from s2." },
+      { "input": "s1 = \"tars\", s2 = \"rat\"", "output": "1" }
+    ],
+    "constraints": ["1 <= lengths <= 10^4", "Lowercase letters"],
+    "hints": ["Count letters of s1 up and letters of s2 down in one array.", "Each leftover count (positive or negative) must be deleted."],
+    "approach": "## Count differences\nUse one `int[26]`: `+1` for each letter of `s1`, `-1` for each letter of `s2`. Afterwards, `count[c]` is how many more of `c` one string has than the other. Every surplus letter has to be deleted, so the answer is the sum of `|count[c]|`.",
+    "complexity": { "time": "O(n + m)", "space": "O(1)" },
+    "videoQuery": "making anagrams hackerrank java",
+    "viz": {
+      "input": "s1 = \"cde\", s2 = \"abc\"",
+      "panels": {
+        "diff": { "kind": "map", "label": "count in s1 minus count in s2", "entries": [] },
+        "state": { "kind": "vars", "values": { "deletions": 0 } }
+      },
+      "frames": [
+        { "msg": "Add s1's letters: c +1, d +1, e +1.", "set": { "diff": { "entries": [["c", 1], ["d", 1], ["e", 1]] } } },
+        { "msg": "Subtract s2's letters: a -1, b -1, c back to 0.", "set": { "diff": { "entries": [["a", -1], ["b", -1], ["c", 0], ["d", 1], ["e", 1]], "marks": { "c": "good" } } } },
+        { "msg": "Sum of absolute values: 1 + 1 + 0 + 1 + 1 = 4 deletions.", "set": { "diff": { "marks": { "c": "good", "a": "bad", "b": "bad", "d": "bad", "e": "bad" } }, "state": { "values": { "deletions": 4 }, "marks": { "deletions": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "matrix-diagonal-sum",
+    "title": "Matrix Diagonal Sum",
+    "topics": ["Matrix", "Arrays"],
+    "statement": "Given a square matrix `mat`, return the sum of the elements on its primary diagonal (top-left to bottom-right) and its secondary diagonal (top-right to bottom-left). The center element of an odd-sized matrix is counted only once.\n\nImplement `int diagonalSum(int[][] mat)`.",
+    "examples": [
+      { "input": "mat = [[1,2,3],[4,5,6],[7,8,9]]", "output": "25", "explanation": "1 + 5 + 9 + 3 + 7." },
+      { "input": "mat = [[5]]", "output": "5" }
+    ],
+    "constraints": ["1 <= n <= 100"],
+    "hints": ["Row i has primary element mat[i][i] and secondary element mat[i][n-1-i].", "They are the same cell only in the middle row of an odd matrix."],
+    "approach": "## One loop over rows\nFor each row `i` add `mat[i][i]` and `mat[i][n - 1 - i]`. If `n` is odd, the middle cell was added twice, so subtract `mat[n/2][n/2]` once.\n\nO(n), not O(n^2): you never need to look at the other cells.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "matrix diagonal sum leetcode java",
+    "viz": {
+      "input": "mat = [[1,2,3],[4,5,6],[7,8,9]]",
+      "panels": {
+        "mat": { "kind": "grid", "values": [[1, 2, 3], [4, 5, 6], [7, 8, 9]] },
+        "state": { "kind": "vars", "values": { "sum": 0 } }
+      },
+      "frames": [
+        { "msg": "Row 0: 1 + 3 = 4.", "set": { "mat": { "marks": { "0,0": "good", "0,2": "good" } }, "state": { "values": { "sum": 4 } } } },
+        { "msg": "Row 1: 5 + 5 (the same center cell twice) = 10. sum = 14.", "set": { "mat": { "marks": { "0,0": "good", "0,2": "good", "1,1": "active" } }, "state": { "values": { "sum": 14 } } } },
+        { "msg": "Row 2: 9 + 7 = 16. sum = 30.", "set": { "mat": { "marks": { "0,0": "good", "0,2": "good", "1,1": "active", "2,2": "good", "2,0": "good" } }, "state": { "values": { "sum": 30 } } } },
+        { "msg": "n is odd: subtract the center 5 once. sum = 25.", "set": { "mat": { "marks": { "0,0": "good", "0,2": "good", "1,1": "good", "2,2": "good", "2,0": "good" } }, "state": { "values": { "sum": 25 }, "marks": { "sum": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "max-area-of-island",
+    "title": "Max Area of Island",
+    "difficulty": "Medium",
+    "topics": ["Matrix", "DFS", "Graphs"],
+    "statement": "A grid holds `1` (land) and `0` (water). An island is a group of land cells connected up, down, left or right. Its area is the number of cells.\n\nReturn the largest island area, or 0 if there is no land. Implement `int maxAreaOfIsland(int[][] grid)`.",
+    "examples": [
+      { "input": "grid = [[1,1,0,0,0],[1,1,0,0,0],[0,0,0,1,1],[0,0,0,1,1]]", "output": "4" },
+      { "input": "grid = [[0,0,1,0,0],[1,1,1,0,0],[0,0,0,1,1],[0,0,0,1,0]]", "output": "4" },
+      { "input": "grid = [[0,0,0]]", "output": "0" }
+    ],
+    "constraints": ["1 <= rows, cols <= 50"],
+    "hints": ["Like Number of Islands, but count the cells you visit in each flood fill.", "Mark visited cells so they aren't counted twice."],
+    "approach": "## Flood fill and count\nScan every cell. At an unvisited land cell, run a DFS that marks every connected land cell and returns how many it marked. Keep the maximum.\n\nThe reference marks each island with its own label (2, 3, 4, ...) and returns the running area through the recursion. Marking with 0 (sinking) works too if you may modify the grid.",
+    "complexity": { "time": "O(rows * cols)", "space": "O(rows * cols) recursion worst case" },
+    "videoQuery": "max area of island leetcode java dfs",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass MaxAreaOfIslandTest {\n\n  private final MaxAreaOfIsland maxArea = new MaxAreaOfIsland();\n\n  @Test\n  void testTwoSquares() {\n    int[][] grid = {{1, 1, 0, 0, 0}, {1, 1, 0, 0, 0}, {0, 0, 0, 1, 1}, {0, 0, 0, 1, 1}};\n    assertEquals(4, maxArea.maxAreaOfIsland(grid));\n  }\n\n  @Test\n  void testDifferentSizes() {\n    int[][] grid = {{0, 0, 1, 0, 0}, {1, 1, 1, 0, 0}, {0, 0, 0, 1, 1}, {0, 0, 0, 1, 0}};\n    assertEquals(4, maxArea.maxAreaOfIsland(grid));\n  }\n\n  @Test\n  void testNoLand() {\n    assertEquals(0, maxArea.maxAreaOfIsland(new int[][]{{0, 0, 0}}));\n  }\n}\n",
+    "viz": {
+      "input": "grid = [[0,0,1,0,0],[1,1,1,0,0],[0,0,0,1,1],[0,0,0,1,0]]",
+      "panels": {
+        "grid": { "kind": "grid", "values": [[0, 0, 1, 0, 0], [1, 1, 1, 0, 0], [0, 0, 0, 1, 1], [0, 0, 0, 1, 0]] },
+        "state": { "kind": "vars", "values": { "area": 0, "maxArea": 0 } }
+      },
+      "frames": [
+        { "msg": "First land cell: (0,2). Flood fill from it.", "set": { "grid": { "marks": { "0,2": "active" } } } },
+        { "msg": "It reaches (1,2), (1,1), (1,0). Area 4. maxArea = 4.", "set": { "grid": { "marks": { "0,2": "good", "1,2": "good", "1,1": "good", "1,0": "good" } }, "state": { "values": { "area": 4, "maxArea": 4 } } } },
+        { "msg": "Next unvisited land: (2,3). It reaches (2,4) and (3,3). Area 3.", "set": { "grid": { "marks": { "0,2": "done", "1,2": "done", "1,1": "done", "1,0": "done", "2,3": "active", "2,4": "active", "3,3": "active" } }, "state": { "values": { "area": 3, "maxArea": 4 } } } },
+        { "msg": "No more land. The largest island has area 4.", "set": { "grid": { "marks": { "0,2": "good", "1,2": "good", "1,1": "good", "1,0": "good", "2,3": "done", "2,4": "done", "3,3": "done" } }, "state": { "marks": { "maxArea": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "max-consecutive-ones",
+    "title": "Max Consecutive Ones",
+    "topics": ["Arrays"],
+    "statement": "Given a binary array `nums`, return the maximum number of consecutive `1`s.\n\nImplement `int findMaxConsecutiveOnes(int[] nums)`.",
+    "examples": [
+      { "input": "nums = [1, 1, 0, 1, 1, 1]", "output": "3" },
+      { "input": "nums = [1, 0, 1, 1, 0, 1]", "output": "2" }
+    ],
+    "constraints": ["1 <= n <= 10^5"],
+    "hints": ["Count the current run of 1s and reset it at every 0."],
+    "approach": "## Running count\nKeep `count` (length of the current run of 1s) and `max`. On a 1: `count++` and update `max`. On a 0: `count = 0`.\n\nOne pass, constant memory.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "max consecutive ones leetcode java",
+    "viz": {
+      "input": "nums = [1, 1, 0, 1, 1, 1]",
+      "panels": {
+        "nums": { "kind": "array", "values": [1, 1, 0, 1, 1, 1] },
+        "state": { "kind": "vars", "values": { "count": 0, "max": 0 } }
+      },
+      "frames": [
+        { "msg": "Two 1s: count = 2, max = 2.", "set": { "nums": { "window": [0, 1] }, "state": { "values": { "count": 2, "max": 2 } } } },
+        { "msg": "0: reset count = 0.", "set": { "nums": { "window": null, "marks": { "2": "bad" } }, "state": { "values": { "count": 0, "max": 2 } } } },
+        { "msg": "Three 1s: count = 3, max = 3.", "set": { "nums": { "window": [3, 5], "marks": { "2": "bad" } }, "state": { "values": { "count": 3, "max": 3 }, "marks": { "max": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "max-consecutive-ones-iii",
+    "title": "Max Consecutive Ones III",
+    "topics": ["Arrays", "Sliding Window"],
+    "statement": "Given a binary array `nums` and an integer `k`, you may flip at most `k` zeros to ones. Return the maximum number of consecutive 1s you can get.\n\nImplement `int longestOnes(int[] nums, int k)`.",
+    "examples": [
+      { "input": "nums = [1,1,1,0,0,0,1,1,1,1,0], k = 2", "output": "6" },
+      { "input": "nums = [1,1,0,0,1,1,1,0,1,1], k = 1", "output": "6" }
+    ],
+    "constraints": ["1 <= n <= 10^5", "0 <= k <= n"],
+    "hints": ["Rephrase: longest window containing at most k zeros.", "Grow the window to the right; shrink from the left when it has too many zeros."],
+    "approach": "## Sliding window with a zero budget\nThe question is really: what is the longest subarray with **at most `k` zeros** (those are the ones you flip)?\n\nMove `end` forward one step at a time, counting zeros inside the window. While the window has more than `k` zeros, move `start` forward (decreasing the count when a zero leaves). After each step the window is valid; record its length.\n\nEach index enters and leaves the window once: O(n).",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "max consecutive ones III sliding window leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [1,1,1,0,0,0,1,1,1,1,0], k = 2",
+      "panels": {
+        "nums": { "kind": "array", "values": [1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0] },
+        "state": { "kind": "vars", "values": { "zeros": 0, "best": 0 } }
+      },
+      "frames": [
+        { "msg": "Grow to [0, 4]: two zeros, allowed. best = 5.", "set": { "nums": { "window": [0, 4], "marks": { "3": "active", "4": "active" } }, "state": { "values": { "zeros": 2, "best": 5 } } } },
+        { "msg": "Add index 5: three zeros > 2. Shrink from the left until one zero leaves: start = 4.", "set": { "nums": { "window": [4, 5], "marks": { "4": "active", "5": "active" } }, "state": { "values": { "zeros": 2, "best": 5 } } } },
+        { "msg": "Grow to index 9: window [4, 9] has zeros at 4 and 5. Length 6. best = 6.", "set": { "nums": { "window": [4, 9], "marks": { "4": "active", "5": "active" } }, "state": { "values": { "zeros": 2, "best": 6 }, "marks": { "best": "good" } } } },
+        { "msg": "Index 10 is a zero: shrink to [5, 10], length 6. Answer: 6.", "set": { "nums": { "window": [5, 10], "marks": { "5": "active", "10": "active" } }, "state": { "values": { "zeros": 2, "best": 6 } } } }
+      ]
+    }
+  }
+]

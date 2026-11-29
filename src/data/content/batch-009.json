@@ -1,0 +1,295 @@
+[
+  {
+    "id": "find-words-that-can-be-formed-by-characters",
+    "title": "Find Words That Can Be Formed by Characters",
+    "topics": ["Strings", "Hashing", "Counting"],
+    "statement": "You are given an array of `words` and a string `chars`. A word is **good** if it can be spelled using the letters of `chars`, each letter used at most once per word.\n\nReturn the total length of all good words. Implement `int countCharacters(String[] words, String chars)`.",
+    "examples": [
+      { "input": "words = [\"cat\", \"bt\", \"hat\", \"tree\"], chars = \"atach\"", "output": "6", "explanation": "\"cat\" and \"hat\" are good: 3 + 3." },
+      { "input": "words = [\"hello\", \"world\", \"leetcode\"], chars = \"welldonehoneyr\"", "output": "10" }
+    ],
+    "constraints": ["1 <= words.length <= 1000", "1 <= lengths <= 100"],
+    "hints": ["Count the letters available in chars once.", "A word is good if it needs no letter more times than available."],
+    "approach": "## Letter counts\n1. Count the letters of `chars` into `available[26]`.\n2. For each word, count its letters into `need[26]`. The word is good if `need[c] <= available[c]` for every letter.\n3. Add the lengths of the good words.\n\nThe reference copies `chars` into a `StringBuilder` and deletes letters as they are used, which works but costs O(len(chars)) per lookup. Counting arrays make each word O(its length + 26).",
+    "complexity": { "time": "O(total length of words + chars)", "space": "O(1)" },
+    "videoQuery": "find words that can be formed by characters leetcode java",
+    "tests": "package leetcode.easy;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass FindWordsThatCanBeFormedByCharactersTest {\n\n  private final FindWordsThatCanBeFormedByCharacters finder = new FindWordsThatCanBeFormedByCharacters();\n\n  @Test\n  void testExample1() {\n    assertEquals(6, finder.countCharacters(new String[]{\"cat\", \"bt\", \"hat\", \"tree\"}, \"atach\"));\n  }\n\n  @Test\n  void testExample2() {\n    assertEquals(10, finder.countCharacters(new String[]{\"hello\", \"world\", \"leetcode\"}, \"welldonehoneyr\"));\n  }\n\n  @Test\n  void testLetterUsedTwice() {\n    assertEquals(0, finder.countCharacters(new String[]{\"aa\"}, \"a\"));\n  }\n}\n",
+    "viz": {
+      "input": "words = [\"cat\", \"bt\", \"hat\", \"tree\"], chars = \"atach\"",
+      "panels": {
+        "available": { "kind": "map", "label": "letters in chars", "entries": [["a", 2], ["t", 1], ["c", 1], ["h", 1]] },
+        "words": { "kind": "array", "values": ["cat", "bt", "hat", "tree"] },
+        "state": { "kind": "vars", "values": { "total": 0 } }
+      },
+      "frames": [
+        { "msg": "Count the available letters.", "set": {} },
+        { "msg": "\"cat\" needs c, a, t: all available. total = 3.", "set": { "words": { "marks": { "0": "good" } }, "state": { "values": { "total": 3 } } } },
+        { "msg": "\"bt\" needs a 'b', which is not available.", "set": { "words": { "marks": { "0": "good", "1": "bad" } } } },
+        { "msg": "\"hat\" needs h, a, t: available. total = 6.", "set": { "words": { "marks": { "0": "good", "1": "bad", "2": "good" } }, "state": { "values": { "total": 6 } } } },
+        { "msg": "\"tree\" needs r and two e's: not available. Answer: 6.", "set": { "words": { "marks": { "0": "good", "1": "bad", "2": "good", "3": "bad" } }, "state": { "marks": { "total": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "first-and-last-position-of-element-in-sorted-array",
+    "title": "Find First and Last Position of Element in Sorted Array",
+    "topics": ["Arrays", "Binary Search"],
+    "statement": "Given a sorted array `nums` (it may contain duplicates) and a `target`, return the first and last index where `target` appears, as `[first, last]`. Return `[-1, -1]` if it is not present.\n\nImplement `int[] searchRange(int[] nums, int target)` in O(log n) time.",
+    "examples": [
+      { "input": "nums = [5, 7, 7, 8, 8, 10], target = 8", "output": "[3, 4]" },
+      { "input": "nums = [5, 7, 7, 8, 8, 10], target = 6", "output": "[-1, -1]" }
+    ],
+    "constraints": ["0 <= n <= 10^5", "nums is sorted ascending"],
+    "hints": ["Run binary search twice.", "When you find the target, don't stop: keep searching left (for the first) or right (for the last)."],
+    "approach": "## Two biased binary searches\nNormal binary search stops at any match. Here we want the **boundaries**, so after a match we remember the index and keep going:\n- **Left bound**: on a match, record `index = mid` and continue in the left half (`high = mid - 1`).\n- **Right bound**: on a match, record `index = mid` and continue in the right half (`low = mid + 1`).\n\nOtherwise move as usual (`nums[mid] < target` -> go right, else go left). Each search is O(log n). A linear scan from the first match would be O(n) when the target appears many times.",
+    "complexity": { "time": "O(log n)", "space": "O(1)" },
+    "videoQuery": "find first and last position of element in sorted array leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [5, 7, 7, 8, 8, 10], target = 8",
+      "panels": {
+        "nums": { "kind": "array", "values": [5, 7, 7, 8, 8, 10], "pointers": { "low": 0, "high": 5 } },
+        "state": { "kind": "vars", "values": { "first": -1, "last": -1 } }
+      },
+      "frames": [
+        { "msg": "Left bound search. mid = 2 (7 < 8): go right, low = 3.", "set": { "nums": { "pointers": { "low": 0, "mid": 2, "high": 5 }, "marks": { "2": "muted" } } } },
+        { "msg": "mid = 4 (8): match! first = 4, but keep looking left: high = 3.", "set": { "nums": { "pointers": { "low": 3, "mid": 4, "high": 5 }, "marks": { "4": "active" } }, "state": { "values": { "first": 4, "last": -1 } } } },
+        { "msg": "mid = 3 (8): match again. first = 3, high = 2. low > high, stop.", "set": { "nums": { "pointers": { "low": 3, "mid": 3, "high": 3 }, "marks": { "3": "good" } }, "state": { "values": { "first": 3, "last": -1 }, "marks": { "first": "good" } } } },
+        { "msg": "Right bound search. mid = 2: go right. mid = 4 (8): last = 4, keep looking right: low = 5.", "set": { "nums": { "pointers": { "low": 3, "mid": 4, "high": 5 }, "marks": { "3": "good", "4": "active" } }, "state": { "values": { "first": 3, "last": 4 } } } },
+        { "msg": "mid = 5 (10 > 8): high = 4. Stop. Answer [3, 4].", "set": { "nums": { "pointers": { "low": 5, "mid": 5, "high": 4 }, "marks": { "3": "good", "4": "good", "5": "muted" } }, "state": { "marks": { "first": "good", "last": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "first-missing-positive",
+    "title": "First Missing Positive",
+    "topics": ["Arrays", "Hashing"],
+    "statement": "Given an unsorted integer array `nums`, return the **smallest positive integer** that does not appear in it.\n\nImplement `int firstMissingPositive(int[] nums)` in O(n) time and O(1) extra space.",
+    "examples": [
+      { "input": "nums = [1, 2, 0]", "output": "3" },
+      { "input": "nums = [3, 4, -1, 1]", "output": "2" },
+      { "input": "nums = [7, 8, 9, 11, 12]", "output": "1" }
+    ],
+    "constraints": ["1 <= n <= 10^5", "-2^31 <= nums[i] <= 2^31 - 1"],
+    "hints": ["The answer is always between 1 and n + 1.", "Values outside 1..n are useless. Use the array's own indices to mark which of 1..n appear."],
+    "approach": "## The answer is in 1..n+1\nWith `n` numbers, at best you have exactly `1..n`, and then the answer is `n + 1`. So only the values `1..n` matter.\n\n## Three passes, in place\n1. **Clean up**: replace every value `<= 0` or `> n` with `n + 1` (a harmless placeholder).\n2. **Mark**: for each value `v` (use `|v|`), if `1 <= v <= n`, make `nums[v - 1]` negative. A negative at index `i` means \"`i + 1` is present\".\n3. **Find**: the first index `i` with a positive value means `i + 1` is missing. If none, return `n + 1`.\n\nSame sign-marking trick as \"Find All Numbers Disappeared\", plus the clean-up step to deal with junk values.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "first missing positive leetcode hard java nikhil lohia",
+    "viz": {
+      "input": "nums = [3, 4, -1, 1]",
+      "panels": {
+        "nums": { "kind": "array", "values": [3, 4, -1, 1] }
+      },
+      "frames": [
+        { "msg": "n = 4, so the answer is between 1 and 5.", "set": {} },
+        { "msg": "Clean up: -1 is not in 1..4, replace it with 5.", "set": { "nums": { "values": [3, 4, 5, 1], "marks": { "2": "muted" } } } },
+        { "msg": "Mark: 3 -> index 2 negative. 4 -> index 3 negative. 5 is ignored. 1 -> index 0 negative.", "set": { "nums": { "values": [-3, 4, -5, -1], "marks": { "0": "done", "2": "done", "3": "done" } } } },
+        { "msg": "Index 1 is still positive, so the value 2 never appeared. Answer: 2.", "set": { "nums": { "marks": { "0": "done", "1": "good", "2": "done", "3": "done" } } } }
+      ]
+    }
+  },
+  {
+    "id": "first-unique-character-in-a-string",
+    "title": "First Unique Character in a String",
+    "topics": ["Strings", "Hashing", "Counting"],
+    "statement": "Given a string `s`, return the index of the first character that appears **exactly once**. If there is none, return `-1`.\n\nImplement `int firstUniqueChar(String str)` (the reference treats uppercase and lowercase as the same letter).",
+    "examples": [
+      { "input": "s = \"leetcode\"", "output": "0" },
+      { "input": "s = \"loveleetcode\"", "output": "2" },
+      { "input": "s = \"aabb\"", "output": "-1" }
+    ],
+    "constraints": ["1 <= s.length <= 10^5"],
+    "hints": ["Two passes: count every character, then find the first with count 1."],
+    "approach": "## Count, then scan\n1. First pass: count how often each character occurs (`HashMap` or `int[26]`).\n2. Second pass: go through the string **in order** and return the first index whose character has count 1.\n\nThe second pass must walk the string, not the map, so that you get the *first* unique character.",
+    "complexity": { "time": "O(n)", "space": "O(1) (bounded alphabet)" },
+    "videoQuery": "first unique character in a string leetcode java nikhil lohia",
+    "viz": {
+      "input": "s = \"loveleetcode\"",
+      "panels": {
+        "s": { "kind": "array", "values": ["l", "o", "v", "e", "l", "e", "e", "t", "c", "o", "d", "e"] },
+        "counts": { "kind": "map", "entries": [] }
+      },
+      "frames": [
+        { "msg": "Pass 1: count every character.", "set": { "counts": { "entries": [["l", 2], ["o", 2], ["v", 1], ["e", 4], ["t", 1], ["c", 1], ["d", 1]] } } },
+        { "msg": "Pass 2: 'l' at 0 has count 2. Skip.", "set": { "s": { "pointers": { "i": 0 }, "marks": { "0": "bad" } }, "counts": { "marks": { "l": "bad" } } } },
+        { "msg": "'o' at 1 has count 2. Skip.", "set": { "s": { "pointers": { "i": 1 }, "marks": { "0": "bad", "1": "bad" } }, "counts": { "marks": { "o": "bad" } } } },
+        { "msg": "'v' at 2 has count 1. Return 2.", "set": { "s": { "pointers": { "i": 2 }, "marks": { "0": "bad", "1": "bad", "2": "good" } }, "counts": { "marks": { "v": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "fizz-buzz",
+    "title": "Fizz Buzz",
+    "difficulty": "Easy",
+    "topics": ["Math", "Strings", "Simulation"],
+    "statement": "For every number `i` from 1 to `n`, output:\n- `\"FizzBuzz\"` if `i` is divisible by both 3 and 5\n- `\"Fizz\"` if divisible by 3\n- `\"Buzz\"` if divisible by 5\n- the number itself as a string otherwise\n\nImplement `List<String> fizzBuzz(int n)`.",
+    "examples": [
+      { "input": "n = 5", "output": "[\"1\", \"2\", \"Fizz\", \"4\", \"Buzz\"]" },
+      { "input": "n = 15", "output": "[..., \"14\", \"FizzBuzz\"]" }
+    ],
+    "constraints": ["1 <= n <= 10^4"],
+    "hints": ["Check divisibility by 15 first (or by both 3 and 5).", "You can avoid % entirely with two counters."],
+    "approach": "## Straightforward\nUse `%`: check `i % 15 == 0` first, then `% 3`, then `% 5`. The order matters: if you check 3 first, 15 would print \"Fizz\".\n\n## Counters (the reference)\nKeep `fizz` and `buzz` counters, increment both each step, and reset `fizz` when it reaches 3 and `buzz` when it reaches 5. No division at all.\n\n## String building\n`s = (i%3==0 ? \"Fizz\" : \"\") + (i%5==0 ? \"Buzz\" : \"\")`; if `s` is empty use the number. This scales nicely if more rules are added (e.g. 7 -> \"Jazz\").",
+    "complexity": { "time": "O(n)", "space": "O(1) besides the output" },
+    "videoQuery": "fizz buzz java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport java.util.Arrays;\nimport java.util.List;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass FizzBuzzTest {\n\n  private final FizzBuzz fizzBuzz = new FizzBuzz();\n\n  @Test\n  void testFive() {\n    assertEquals(Arrays.asList(\"1\", \"2\", \"Fizz\", \"4\", \"Buzz\"), fizzBuzz.fizzBuzz(5));\n  }\n\n  @Test\n  void testFifteen() {\n    List<String> result = fizzBuzz.fizzBuzz(15);\n    assertEquals(15, result.size());\n    assertEquals(\"FizzBuzz\", result.get(14));\n    assertEquals(\"Fizz\", result.get(8));\n    assertEquals(\"Buzz\", result.get(9));\n    assertEquals(\"14\", result.get(13));\n  }\n\n  @Test\n  void testOne() {\n    assertEquals(Arrays.asList(\"1\"), fizzBuzz.fizzBuzz(1));\n  }\n}\n",
+    "viz": {
+      "input": "n = 15",
+      "panels": {
+        "out": { "kind": "array", "values": ["1", "2", "Fizz", "4", "Buzz", "Fizz", "7", "8", "Fizz", "Buzz", "11", "Fizz", "13", "14", "FizzBuzz"], "showIndex": false }
+      },
+      "frames": [
+        { "msg": "Multiples of 3 become Fizz: 3, 6, 9, 12.", "set": { "out": { "marks": { "2": "active", "5": "active", "8": "active", "11": "active" } } } },
+        { "msg": "Multiples of 5 become Buzz: 5, 10.", "set": { "out": { "marks": { "4": "done", "9": "done" } } } },
+        { "msg": "15 is a multiple of both, so it becomes FizzBuzz. Check this case first!", "set": { "out": { "marks": { "14": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "flood-fill",
+    "title": "Flood Fill",
+    "difficulty": "Easy",
+    "topics": ["Matrix", "DFS", "Graphs"],
+    "statement": "An image is a 2D grid of pixel colours. Starting from pixel `(sr, sc)`, recolour it and every pixel connected to it (up, down, left, right) that has the **same original colour**, to `newColor`. This is the paint bucket tool.\n\nImplement `int[][] floodFill(int[][] image, int sr, int sc, int newColor)` and return the modified image.",
+    "examples": [
+      { "input": "image = [[1,1,1],[1,1,0],[1,0,1]], sr = 1, sc = 1, newColor = 2", "output": "[[2,2,2],[2,2,0],[2,0,1]]", "explanation": "The bottom-right 1 is not connected to the start." },
+      { "input": "image = [[0,0,0],[0,0,0]], sr = 0, sc = 0, newColor = 0", "output": "[[0,0,0],[0,0,0]]" }
+    ],
+    "constraints": ["1 <= m, n <= 50"],
+    "hints": ["DFS from the start pixel, only into pixels with the original colour.", "If newColor equals the original colour, return immediately or you will loop forever."],
+    "approach": "## DFS\n1. Remember `color = image[sr][sc]`. If it already equals `newColor`, return the image unchanged. (Otherwise recoloured pixels would still match and the recursion would never stop.)\n2. `fill(r, c)`: if out of bounds or `image[r][c] != color`, return. Otherwise set it to `newColor` and recurse in the 4 directions.\n\nRecolouring a pixel before recursing also acts as the \"visited\" mark. BFS with a queue works the same way and avoids deep recursion on big images.",
+    "complexity": { "time": "O(m * n)", "space": "O(m * n) recursion in the worst case" },
+    "videoQuery": "flood fill leetcode java dfs",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass FloodFillTest {\n\n  private final FloodFill floodFill = new FloodFill();\n\n  @Test\n  void testExample() {\n    int[][] image = {{1, 1, 1}, {1, 1, 0}, {1, 0, 1}};\n    int[][] expected = {{2, 2, 2}, {2, 2, 0}, {2, 0, 1}};\n    assertArrayEquals(expected, floodFill.floodFill(image, 1, 1, 2));\n  }\n\n  @Test\n  void testSameColor() {\n    int[][] image = {{0, 0, 0}, {0, 0, 0}};\n    int[][] expected = {{0, 0, 0}, {0, 0, 0}};\n    assertArrayEquals(expected, floodFill.floodFill(image, 0, 0, 0));\n  }\n\n  @Test\n  void testSinglePixel() {\n    int[][] image = {{0, 1}, {1, 0}};\n    int[][] expected = {{3, 1}, {1, 0}};\n    assertArrayEquals(expected, floodFill.floodFill(image, 0, 0, 3));\n  }\n}\n",
+    "viz": {
+      "input": "image = [[1,1,1],[1,1,0],[1,0,1]], start (1,1), newColor = 2",
+      "panels": {
+        "image": { "kind": "grid", "values": [[1, 1, 1], [1, 1, 0], [1, 0, 1]] }
+      },
+      "frames": [
+        { "msg": "The start pixel (1,1) has colour 1. Recolour it to 2.", "set": { "image": { "values": [[1, 1, 1], [1, 2, 0], [1, 0, 1]], "marks": { "1,1": "active" } } } },
+        { "msg": "Spread to neighbours with colour 1: (0,1) and (1,0).", "set": { "image": { "values": [[1, 2, 1], [2, 2, 0], [1, 0, 1]], "marks": { "1,1": "done", "0,1": "active", "1,0": "active" } } } },
+        { "msg": "Keep spreading: (0,0), (0,2), (2,0) are all connected 1s.", "set": { "image": { "values": [[2, 2, 2], [2, 2, 0], [2, 0, 1]], "marks": { "1,1": "done", "0,1": "done", "1,0": "done", "0,0": "active", "0,2": "active", "2,0": "active" } } } },
+        { "msg": "Done. (2,2) is also 1, but it is cut off by 0s, so it stays 1.", "set": { "image": { "marks": { "0,0": "good", "0,1": "good", "0,2": "good", "1,0": "good", "1,1": "good", "2,0": "good", "2,2": "muted" } } } }
+      ]
+    }
+  },
+  {
+    "id": "four-letter-words",
+    "title": "Four Letter Words",
+    "difficulty": "Easy",
+    "topics": ["Strings"],
+    "statement": "Given a sentence whose words are separated by single spaces, count how many words have exactly four letters.\n\nImplement `static int four_letter_words(String sentence)`.",
+    "examples": [
+      { "input": "\"The quick brown fox jumps over the lazy dog\"", "output": "2", "explanation": "\"over\" and \"lazy\"." },
+      { "input": "\"This is a test\"", "output": "2" }
+    ],
+    "constraints": ["Words are separated by a single space"],
+    "hints": ["split(\" \") gives you the words."],
+    "approach": "## Split and count\nSplit on spaces and count the parts whose length is 4.\n\n## Without split\nWalk the string, tracking the length of the current word; when you hit a space or the end, check whether that length was 4 and reset. This avoids creating an array of substrings.\n\nIf input could contain several spaces in a row, split on `\"\\\\s+\"` instead.",
+    "complexity": { "time": "O(n)", "space": "O(n) with split, O(1) without" },
+    "videoQuery": "count words of length in sentence java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass FourLetterWordsTest {\n\n  @Test\n  void testPangram() {\n    assertEquals(2, FourLetterWords.four_letter_words(\"The quick brown fox jumps over the lazy dog\"));\n  }\n\n  @Test\n  void testShortSentence() {\n    assertEquals(2, FourLetterWords.four_letter_words(\"This is a test\"));\n  }\n\n  @Test\n  void testNone() {\n    assertEquals(0, FourLetterWords.four_letter_words(\"hello there\"));\n  }\n}\n",
+    "viz": {
+      "input": "\"The quick brown fox jumps over the lazy dog\"",
+      "panels": {
+        "words": { "kind": "array", "values": ["The", "quick", "brown", "fox", "jumps", "over", "the", "lazy", "dog"] },
+        "state": { "kind": "vars", "values": { "count": 0 } }
+      },
+      "frames": [
+        { "msg": "Split the sentence into words and check each length.", "set": {} },
+        { "msg": "\"over\" has 4 letters. count = 1.", "set": { "words": { "marks": { "5": "good" } }, "state": { "values": { "count": 1 } } } },
+        { "msg": "\"lazy\" has 4 letters. count = 2. No others do.", "set": { "words": { "marks": { "5": "good", "7": "good" } }, "state": { "values": { "count": 2 }, "marks": { "count": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "fruit-into-baskets",
+    "title": "Fruit Into Baskets",
+    "topics": ["Arrays", "Sliding Window", "Hashing"],
+    "statement": "Trees in a row each bear one type of fruit: `fruits[i]`. You have **two baskets**, and each basket can hold only one type of fruit (but any amount). Starting at any tree, you pick exactly one fruit from every tree moving right, and you must stop when a fruit does not fit in either basket.\n\nReturn the maximum number of fruits you can pick. Implement `int totalFruit(int[] fruits)`.",
+    "examples": [
+      { "input": "fruits = [1, 2, 1]", "output": "3" },
+      { "input": "fruits = [0, 1, 2, 2]", "output": "3", "explanation": "Pick [1, 2, 2]." },
+      { "input": "fruits = [1, 2, 3, 2, 2]", "output": "4", "explanation": "Pick [2, 3, 2, 2]." }
+    ],
+    "constraints": ["1 <= n <= 10^5"],
+    "hints": ["Rephrase: longest subarray with at most 2 distinct values.", "Sliding window with a count map; shrink from the left when a 3rd type appears."],
+    "approach": "## Longest window with at most 2 distinct values\nKeep a window `[left, right]` and a map `type -> count` for the fruits inside it.\n\nFor each `right`:\n1. Add `fruits[right]` to the map.\n2. While the map has more than 2 types, remove `fruits[left]` (decrement, delete when it hits 0) and move `left` forward.\n3. The window is valid again: update `maxFruits` with its length.\n\nEach index enters and leaves the window at most once.",
+    "complexity": { "time": "O(n)", "space": "O(1) (at most 3 map entries)" },
+    "videoQuery": "fruit into baskets sliding window leetcode java nikhil lohia",
+    "viz": {
+      "input": "fruits = [1, 2, 3, 2, 2]",
+      "panels": {
+        "fruits": { "kind": "array", "values": [1, 2, 3, 2, 2] },
+        "basket": { "kind": "map", "label": "basket (type -> count)", "entries": [] },
+        "state": { "kind": "vars", "values": { "maxFruits": 0 } }
+      },
+      "frames": [
+        { "msg": "right = 0: add type 1. Window [0, 0], length 1.", "set": { "fruits": { "window": [0, 0] }, "basket": { "entries": [[1, 1]] }, "state": { "values": { "maxFruits": 1 } } } },
+        { "msg": "right = 1: add type 2. Two types, window length 2.", "set": { "fruits": { "window": [0, 1] }, "basket": { "entries": [[1, 1], [2, 1]] }, "state": { "values": { "maxFruits": 2 } } } },
+        { "msg": "right = 2: type 3 makes 3 types. Too many!", "set": { "fruits": { "window": [0, 2], "marks": { "2": "bad" } }, "basket": { "entries": [[1, 1], [2, 1], [3, 1]], "marks": { "3": "bad" } } } },
+        { "msg": "Shrink: remove type 1 at left = 0. Window [1, 2] has types 2 and 3.", "set": { "fruits": { "window": [1, 2], "marks": { "0": "muted" } }, "basket": { "entries": [[2, 1], [3, 1]], "marks": {} } } },
+        { "msg": "right = 3, 4: two more 2s. Window [1, 4], length 4.", "set": { "fruits": { "window": [1, 4], "marks": { "0": "muted" } }, "basket": { "entries": [[2, 3], [3, 1]] }, "state": { "values": { "maxFruits": 4 }, "marks": { "maxFruits": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "game-of-two-stacks",
+    "title": "Game of Two Stacks",
+    "difficulty": "Medium",
+    "topics": ["Stacks", "Two Pointers", "Greedy"],
+    "statement": "You have two stacks of non-negative integers `a` and `b` (index 0 is the top). In each move you remove the top of **either** stack and add it to a running sum. The sum must never exceed `maxSum`.\n\nReturn the maximum number of integers you can remove. Implement `int twoStacks(int maxSum, List<Integer> a, List<Integer> b)`.",
+    "examples": [
+      { "input": "maxSum = 10, a = [4, 2, 4, 6, 1], b = [2, 1, 8, 5]", "output": "4", "explanation": "Take 4, 2 from a and 2, 1 from b: sum 9." }
+    ],
+    "constraints": ["1 <= n, m <= 10^5", "0 <= values <= 10^6"],
+    "hints": ["Any valid play takes some prefix of a and some prefix of b.", "Start with as much of a as fits, then add b elements one by one, giving back a elements when over the limit."],
+    "approach": "## Prefixes, not moves\nThe order of moves doesn't matter: the result is just some prefix of `a` plus some prefix of `b` whose total is at most `maxSum`. Greedy \"take the smaller top\" fails, so we search over prefixes smartly.\n\n## Two pointers\n1. Take as many elements from `a` as fit. That is the first candidate answer.\n2. Now add elements of `b` one by one. After each addition, while the sum is over the limit, give back the **last** taken element of `a`.\n3. Whenever the sum is within the limit, the count `taken from a + taken from b` is a candidate.\n\nThe number taken from `a` only ever decreases, so the whole process is linear.",
+    "complexity": { "time": "O(n + m)", "space": "O(1)" },
+    "videoQuery": "game of two stacks hackerrank java",
+    "viz": {
+      "input": "maxSum = 10, a = [4, 2, 4, 6, 1], b = [2, 1, 8, 5]",
+      "panels": {
+        "a": { "kind": "array", "values": [4, 2, 4, 6, 1] },
+        "b": { "kind": "array", "values": [2, 1, 8, 5] },
+        "state": { "kind": "vars", "values": { "sum": 0, "count": 0, "best": 0 } }
+      },
+      "frames": [
+        { "msg": "Take from a while it fits: 4 + 2 + 4 = 10. The next 6 would overflow. best = 3.", "set": { "a": { "window": [0, 2], "marks": { "0": "good", "1": "good", "2": "good" } }, "state": { "values": { "sum": 10, "count": 3, "best": 3 } } } },
+        { "msg": "Add b's 2: sum 12 > 10. Give back a's last element (4): sum 8. Count 2 + 1 = 3.", "set": { "a": { "window": [0, 1], "marks": { "0": "good", "1": "good", "2": "muted" } }, "b": { "window": [0, 0], "marks": { "0": "good" } }, "state": { "values": { "sum": 8, "count": 3, "best": 3 } } } },
+        { "msg": "Add b's 1: sum 9 <= 10. Count 2 + 2 = 4. best = 4.", "set": { "b": { "window": [0, 1], "marks": { "0": "good", "1": "good" } }, "state": { "values": { "sum": 9, "count": 4, "best": 4 }, "marks": { "best": "good" } } } },
+        { "msg": "Add b's 8: sum 17. Give back 2 and 4 from a: sum 11, still too much with nothing left in a. No better count.", "set": { "a": { "window": null, "marks": { "0": "muted", "1": "muted", "2": "muted" } }, "b": { "window": [0, 2], "marks": { "0": "good", "1": "good", "2": "bad" } }, "state": { "values": { "sum": 11, "count": 3, "best": 4 }, "marks": {} } } },
+        { "msg": "Adding 5 only makes it worse. The answer is 4.", "set": { "state": { "marks": { "best": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "gas-station",
+    "title": "Gas Station",
+    "topics": ["Arrays", "Greedy"],
+    "statement": "There are `n` gas stations on a circular route. Station `i` gives `gas[i]` fuel, and driving from station `i` to `i + 1` costs `cost[i]` fuel. You start with an empty tank at some station.\n\nReturn the index of the starting station from which you can drive around the whole circuit once, or `-1` if it is impossible (the answer is unique if it exists). Implement `int canCompleteCircuit(int[] gas, int[] cost)`.",
+    "examples": [
+      { "input": "gas = [1, 2, 3, 4, 5], cost = [3, 4, 5, 1, 2]", "output": "3" },
+      { "input": "gas = [2, 3, 4], cost = [3, 4, 3]", "output": "-1" }
+    ],
+    "constraints": ["1 <= n <= 10^5"],
+    "hints": ["If total gas < total cost, no start works.", "If you run dry between start s and station i, no station between s and i can be the start either."],
+    "approach": "## Two facts\n1. If `sum(gas) < sum(cost)`, it is impossible from anywhere: return -1.\n2. Otherwise a solution exists, and a single pass finds it.\n\n## Greedy restart\nDrive from `startIndex`, keeping `currentGas += gas[i] - cost[i]`. If it drops below 0 at station `i`, then no station in `[startIndex, i]` can be the start: each of them would arrive at `i` with even less fuel (you'd lose the non-negative surplus collected before them). So set `startIndex = i + 1` and `currentGas = 0`.\n\nThe last `startIndex` that survives to the end is the answer.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "gas station leetcode greedy java nikhil lohia",
+    "viz": {
+      "input": "gas = [1, 2, 3, 4, 5], cost = [3, 4, 5, 1, 2]",
+      "panels": {
+        "net": { "kind": "array", "label": "gas[i] - cost[i]", "values": [-2, -2, -2, 3, 3] },
+        "state": { "kind": "vars", "values": { "startIndex": 0, "currentGas": 0 } }
+      },
+      "frames": [
+        { "msg": "Total gas 15 >= total cost 15, so some start works.", "set": {} },
+        { "msg": "Start at 0: tank -2 < 0. Stations 0 can't be the start; try 1.", "set": { "net": { "pointers": { "i": 0 }, "marks": { "0": "bad" } }, "state": { "values": { "startIndex": 1, "currentGas": 0 } } } },
+        { "msg": "Station 1: -2 again. Try 2. Station 2: -2 again. Try 3.", "set": { "net": { "pointers": { "i": 2 }, "marks": { "0": "bad", "1": "bad", "2": "bad" } }, "state": { "values": { "startIndex": 3, "currentGas": 0 } } } },
+        { "msg": "Station 3: tank 3. Station 4: tank 6. Never negative.", "set": { "net": { "pointers": { "i": 4 }, "marks": { "0": "bad", "1": "bad", "2": "bad", "3": "good", "4": "good" } }, "state": { "values": { "startIndex": 3, "currentGas": 6 } } } },
+        { "msg": "The surplus 6 covers the -6 needed for stations 0..2 on the way around. Answer: 3.", "set": { "state": { "marks": { "startIndex": "good" } } } }
+      ]
+    }
+  }
+]

@@ -1,0 +1,294 @@
+[
+  {
+    "id": "capacity-to-ship-packages-within-d-days",
+    "title": "Capacity to Ship Packages Within D Days",
+    "topics": ["Arrays", "Binary Search", "Greedy"],
+    "statement": "A conveyor belt has packages with weights `weights[i]` that must be shipped **in the given order** within `D` days. Each day the ship is loaded with consecutive packages, as long as their total does not exceed the ship's capacity.\n\nReturn the **smallest capacity** that ships everything within `D` days. Implement `int shipWithinDays(int[] weights, int D)`.",
+    "examples": [
+      { "input": "weights = [1,2,3,4,5,6,7,8,9,10], D = 5", "output": "15", "explanation": "[1..5], [6,7], [8], [9], [10]." },
+      { "input": "weights = [3,2,2,4,1,4], D = 3", "output": "6" }
+    ],
+    "constraints": ["1 <= D <= weights.length <= 5 * 10^4", "1 <= weights[i] <= 500"],
+    "hints": ["For a given capacity, you can greedily count the days needed.", "More capacity never needs more days. That monotonic property means binary search."],
+    "approach": "## Binary search on the answer\nThe capacity must be at least `max(weights)` (the heaviest package must fit) and never needs to exceed `sum(weights)` (ship everything in one day).\n\nFor a candidate capacity `mid`, count days greedily: keep loading packages into today until the next one would overflow, then start a new day.\n- If that takes **more** than `D` days, `mid` is too small: `lo = mid + 1`.\n- Otherwise `mid` works, but maybe something smaller works too: `hi = mid`.\n\nWhen `lo == hi`, it is the smallest capacity that works.\n\nThis pattern, **binary search over the answer with a greedy feasibility check**, also solves Koko Eating Bananas and Split Array Largest Sum.",
+    "complexity": { "time": "O(n log(sum))", "space": "O(1)" },
+    "videoQuery": "capacity to ship packages within d days leetcode java nikhil lohia",
+    "viz": {
+      "input": "weights = [1..10], D = 5",
+      "panels": {
+        "weights": { "kind": "array", "values": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+        "state": { "kind": "vars", "values": { "lo": 10, "hi": 55, "mid": null, "days": null } }
+      },
+      "frames": [
+        { "msg": "Capacity is somewhere between max = 10 and sum = 55.", "set": {} },
+        { "msg": "mid = 32: [1..7], [8,9,10] takes 2 days. 2 <= 5 works, so hi = 32.", "set": { "state": { "values": { "lo": 10, "hi": 32, "mid": 32, "days": 2 }, "marks": { "days": "good" } } } },
+        { "msg": "mid = 21: [1..6], [7,8], [9,10] takes 3 days. Works: hi = 21.", "set": { "state": { "values": { "lo": 10, "hi": 21, "mid": 21, "days": 3 } } } },
+        { "msg": "mid = 15: [1..5], [6,7], [8], [9], [10] takes 5 days. Works: hi = 15.", "set": { "weights": { "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good" } }, "state": { "values": { "lo": 10, "hi": 15, "mid": 15, "days": 5 } } } },
+        { "msg": "mid = 12 needs 6 days. Too many: lo = 13.", "set": { "weights": { "marks": {} }, "state": { "values": { "lo": 13, "hi": 15, "mid": 12, "days": 6 }, "marks": { "days": "bad" } } } },
+        { "msg": "mid = 14 also needs 6 days: lo = 15.", "set": { "state": { "values": { "lo": 15, "hi": 15, "mid": 14, "days": 6 }, "marks": { "days": "bad" } } } },
+        { "msg": "lo == hi == 15. The minimum capacity is 15.", "set": { "state": { "values": { "lo": 15, "hi": 15, "mid": 15, "days": 5 }, "marks": { "lo": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "check-if-pangram",
+    "title": "Check if the Sentence Is a Pangram",
+    "topics": ["Strings", "Hashing"],
+    "statement": "A **pangram** is a sentence that uses every letter of the English alphabet at least once. Given a string `sentence` of lowercase letters, return `true` if it is a pangram.\n\nImplement `boolean checkIfPangram(String sentence)`.",
+    "examples": [
+      { "input": "sentence = \"thequickbrownfoxjumpsoverthelazydog\"", "output": "true" },
+      { "input": "sentence = \"leetcode\"", "output": "false" }
+    ],
+    "constraints": ["1 <= sentence.length <= 1000"],
+    "hints": ["A sentence shorter than 26 characters can never be a pangram.", "Track which letters you have seen."],
+    "approach": "## Cross letters off\nStart with a set of all 26 letters. Walk the sentence and remove each character from the set. As soon as the set is empty, every letter has appeared: return `true`. If you reach the end with letters left, return `false`.\n\n## Other ways\n- `boolean[26]` with a counter of distinct letters seen.\n- A 26-bit integer mask: `mask |= 1 << (c - 'a')`, then check `mask == (1 << 26) - 1`.",
+    "complexity": { "time": "O(n)", "space": "O(1) (26 letters)" },
+    "videoQuery": "check if the sentence is pangram leetcode java",
+    "viz": {
+      "input": "sentence = \"thequickbrownfoxjumpsoverthelazydog\"",
+      "panels": {
+        "state": { "kind": "vars", "values": { "read": 0, "letters still missing": 26 } },
+        "seen": { "kind": "text", "label": "letters seen", "value": "" }
+      },
+      "frames": [
+        { "msg": "All 26 letters are missing at the start.", "set": {} },
+        { "msg": "After \"thequick\": t h e q u i c k crossed off. 18 missing.", "set": { "state": { "values": { "read": 8, "letters still missing": 18 } }, "seen": { "value": "c e h i k q t u" } } },
+        { "msg": "After \"brownfoxjumps\": 10 more new letters. 8 missing.", "set": { "state": { "values": { "read": 21, "letters still missing": 8 } }, "seen": { "value": "b c e f h i j k m n o p q r s t u w x" } } },
+        { "msg": "\"overthelazydog\" adds v, l, a, z, y, d, g. That leaves 1 missing until the final 'g'.", "set": { "state": { "values": { "read": 35, "letters still missing": 0 }, "marks": { "letters still missing": "good" } }, "seen": { "value": "a b c d e f g h i j k l m n o p q r s t u v w x y z" } } },
+        { "msg": "The set is empty, so return true.", "set": {} }
+      ]
+    }
+  },
+  {
+    "id": "climbing-stairs",
+    "title": "Climbing Stairs",
+    "topics": ["Dynamic Programming", "Math"],
+    "statement": "You are climbing a staircase with `n` steps. Each move you climb either **1** or **2** steps. In how many distinct ways can you reach the top?\n\nImplement `int climbStairs(int n)`.",
+    "examples": [
+      { "input": "n = 2", "output": "2", "explanation": "1+1 or 2." },
+      { "input": "n = 3", "output": "3", "explanation": "1+1+1, 1+2, 2+1." }
+    ],
+    "constraints": ["1 <= n <= 45"],
+    "hints": ["Your last move onto step n came from step n-1 or step n-2.", "ways(n) = ways(n-1) + ways(n-2). Sound familiar?"],
+    "approach": "## Recurrence\nThe last move to step `n` is either a 1-step from `n-1` or a 2-step from `n-2`. Those two groups of paths do not overlap, so:\n\n`ways(n) = ways(n-1) + ways(n-2)`, with `ways(1) = 1`, `ways(2) = 2`.\n\nThat is the Fibonacci sequence shifted by one.\n\n## Bottom-up DP\nFill `dp[1..n]` from small to large. Plain recursion without memoization would recompute the same values exponentially many times.\n\n## O(1) space\nOnly the last two values are needed, so two variables are enough.",
+    "complexity": { "time": "O(n)", "space": "O(n), or O(1) with two variables" },
+    "videoQuery": "climbing stairs dynamic programming leetcode java nikhil lohia",
+    "viz": {
+      "input": "n = 5",
+      "panels": {
+        "dp": { "kind": "array", "label": "dp[i] = ways to reach step i", "values": [null, 1, 2, null, null, null] }
+      },
+      "frames": [
+        { "msg": "Base cases: 1 way to reach step 1, 2 ways to reach step 2.", "set": { "dp": { "marks": { "1": "good", "2": "good" } } } },
+        { "msg": "dp[3] = dp[2] + dp[1] = 2 + 1 = 3.", "set": { "dp": { "values": [null, 1, 2, 3, null, null], "marks": { "1": "active", "2": "active", "3": "good" } } } },
+        { "msg": "dp[4] = dp[3] + dp[2] = 3 + 2 = 5.", "set": { "dp": { "values": [null, 1, 2, 3, 5, null], "marks": { "2": "active", "3": "active", "4": "good" } } } },
+        { "msg": "dp[5] = dp[4] + dp[3] = 5 + 3 = 8. There are 8 ways to climb 5 steps.", "set": { "dp": { "values": [null, 1, 2, 3, 5, 8], "marks": { "3": "active", "4": "active", "5": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "coin-change",
+    "title": "Coin Change",
+    "topics": ["Dynamic Programming", "Arrays"],
+    "statement": "You are given coin denominations `coins` (unlimited supply of each) and a target `amount`. Return the **fewest coins** needed to make exactly `amount`, or `-1` if it cannot be made.\n\nImplement `int coinChange(int[] coins, int amount)`.",
+    "examples": [
+      { "input": "coins = [1, 2, 5], amount = 11", "output": "3", "explanation": "5 + 5 + 1." },
+      { "input": "coins = [2], amount = 3", "output": "-1" },
+      { "input": "coins = [1], amount = 0", "output": "0" }
+    ],
+    "constraints": ["1 <= coins.length <= 12", "0 <= amount <= 10^4"],
+    "hints": ["Greedy (always take the biggest coin) fails, e.g. coins [1, 3, 4] and amount 6.", "If you know the best answer for every smaller amount, what is the best for amount i?"],
+    "approach": "## Why not greedy?\nWith coins `[1, 3, 4]` and amount 6, greedy takes 4 + 1 + 1 (3 coins) but 3 + 3 uses 2.\n\n## Bottom-up DP\n`dp[i]` = fewest coins to make amount `i`. `dp[0] = 0`.\n\nFor each amount `i` from 1 to `amount`, try every coin as the **last** coin used:\n\n`dp[i] = min over coins c <= i of (1 + dp[i - c])`, skipping amounts that are impossible.\n\nUse a sentinel (like `Integer.MAX_VALUE`) for impossible amounts and be careful not to add 1 to it (overflow). The answer is `dp[amount]`, or `-1` if it is still the sentinel.",
+    "complexity": { "time": "O(amount * coins)", "space": "O(amount)" },
+    "videoQuery": "coin change dynamic programming leetcode java nikhil lohia",
+    "viz": {
+      "input": "coins = [1, 2, 5], amount = 11",
+      "panels": {
+        "dp": { "kind": "array", "label": "dp[i] = fewest coins for amount i", "values": [0, null, null, null, null, null, null, null, null, null, null, null] }
+      },
+      "frames": [
+        { "msg": "dp[0] = 0: zero coins make amount 0.", "set": { "dp": { "marks": { "0": "good" } } } },
+        { "msg": "dp[1] = 1 (coin 1). dp[2] = 1 (coin 2). dp[3] = 1 + dp[1] = 2. dp[4] = 1 + dp[2] = 2.", "set": { "dp": { "values": [0, 1, 1, 2, 2, null, null, null, null, null, null, null], "marks": { "1": "good", "2": "good", "3": "good", "4": "good" } } } },
+        { "msg": "dp[5]: coin 5 gives 1 + dp[0] = 1. Best is 1.", "set": { "dp": { "values": [0, 1, 1, 2, 2, 1, null, null, null, null, null, null], "marks": { "0": "active", "5": "good" } } } },
+        { "msg": "dp[6..10] fill the same way: 2, 2, 3, 3, 2 (10 = 5 + 5).", "set": { "dp": { "values": [0, 1, 1, 2, 2, 1, 2, 2, 3, 3, 2, null], "marks": { "10": "good" } } } },
+        { "msg": "dp[11]: last coin 1 -> 1 + dp[10] = 3; coin 2 -> 1 + dp[9] = 4; coin 5 -> 1 + dp[6] = 3. Minimum 3.", "set": { "dp": { "values": [0, 1, 1, 2, 2, 1, 2, 2, 3, 3, 2, 3], "marks": { "10": "active", "9": "muted", "6": "active", "11": "good" } } } },
+        { "msg": "Answer: 3 coins (5 + 5 + 1).", "set": { "dp": { "marks": { "11": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "compare-version-numbers",
+    "title": "Compare Version Numbers",
+    "topics": ["Strings", "Two Pointers"],
+    "statement": "Version strings are made of revisions separated by dots, like `\"1.0.33\"`. Each revision is an integer and leading zeros are ignored (`\"01\"` equals `\"1\"`). A missing revision counts as `0`.\n\nCompare revisions from left to right. Return `1` if `version1` is greater, `-1` if it is smaller, `0` if they are equal. Implement `int compareVersion(String version1, String version2)`.",
+    "examples": [
+      { "input": "version1 = \"1.01\", version2 = \"1.001\"", "output": "0" },
+      { "input": "version1 = \"1.0\", version2 = \"1.0.0\"", "output": "0" },
+      { "input": "version1 = \"0.1\", version2 = \"1.1\"", "output": "-1" }
+    ],
+    "constraints": ["Revisions fit in a 32-bit integer"],
+    "hints": ["split(\"\\\\.\") because '.' is a regex wildcard.", "Treat missing revisions as 0."],
+    "approach": "## Split and compare numbers\n1. Split both strings on dots. In Java the dot must be escaped: `split(\"\\\\.\")`.\n2. Loop `i` from 0 to the longer length. Parse revision `i` of each (or use 0 if a version has fewer revisions). `Integer.parseInt` ignores leading zeros for you.\n3. The first revision that differs decides the answer.\n4. If none differ, return 0.\n\nFor O(1) extra space you can parse the numbers with two pointers instead of splitting.",
+    "complexity": { "time": "O(n + m)", "space": "O(n + m)" },
+    "videoQuery": "compare version numbers leetcode java",
+    "tests": "package leetcode.medium;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass CompareVersionNumbersTest {\n\n  private final CompareVersionNumbers compare = new CompareVersionNumbers();\n\n  @Test\n  void testLeadingZeros() {\n    assertEquals(0, compare.compareVersion(\"1.01\", \"1.001\"));\n  }\n\n  @Test\n  void testMissingRevision() {\n    assertEquals(0, compare.compareVersion(\"1.0\", \"1.0.0\"));\n    assertEquals(1, compare.compareVersion(\"1.0.1\", \"1\"));\n  }\n\n  @Test\n  void testSmaller() {\n    assertEquals(-1, compare.compareVersion(\"0.1\", \"1.1\"));\n    assertEquals(-1, compare.compareVersion(\"1.2\", \"1.10\"));\n  }\n}\n",
+    "viz": {
+      "input": "version1 = \"1.2\", version2 = \"1.10\"",
+      "panels": {
+        "v1": { "kind": "array", "label": "version1 revisions", "values": [1, 2] },
+        "v2": { "kind": "array", "label": "version2 revisions", "values": [1, 10] }
+      },
+      "frames": [
+        { "msg": "Split both on '.' and parse each revision as a number.", "set": {} },
+        { "msg": "Revision 0: 1 vs 1. Equal, keep going.", "set": { "v1": { "marks": { "0": "good" } }, "v2": { "marks": { "0": "good" } } } },
+        { "msg": "Revision 1: 2 vs 10. As numbers, 2 < 10 (as strings \"2\" > \"10\", which is why we parse).", "set": { "v1": { "marks": { "0": "good", "1": "bad" } }, "v2": { "marks": { "0": "good", "1": "active" } } } },
+        { "msg": "version1 is smaller: return -1.", "set": {} }
+      ]
+    }
+  },
+  {
+    "id": "construct-rectangle",
+    "title": "Construct the Rectangle",
+    "difficulty": "Easy",
+    "topics": ["Math"],
+    "statement": "Design a rectangular web page with a given `area`. Choose length `L` and width `W` such that `L * W == area`, `L >= W`, and the difference `L - W` is as small as possible.\n\nReturn `[L, W]`. Implement `int[] constructRectangle(int area)`.",
+    "examples": [
+      { "input": "area = 4", "output": "[2, 2]" },
+      { "input": "area = 37", "output": "[37, 1]" },
+      { "input": "area = 122122", "output": "[427, 286]" }
+    ],
+    "constraints": ["1 <= area <= 10^7"],
+    "hints": ["The closest pair of factors is around the square root.", "Start at floor(sqrt(area)) and walk down until you find a divisor."],
+    "approach": "## Start from the square root\nThe most square-like rectangle has `W` as close to `sqrt(area)` as possible while still dividing the area. Since `W <= L`, `W` can be at most `sqrt(area)`.\n\nSo set `W = (int) Math.sqrt(area)` and decrease it until `area % W == 0`. The first divisor you meet is the largest one not exceeding the square root, which gives the smallest difference. Then `L = area / W`.\n\nThe loop always stops, at `W = 1` at the latest.",
+    "complexity": { "time": "O(sqrt(area))", "space": "O(1)" },
+    "videoQuery": "construct the rectangle leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass ConstructRectangleTest {\n\n  private final ConstructRectangle rectangle = new ConstructRectangle();\n\n  @Test\n  void testSquare() {\n    assertArrayEquals(new int[]{2, 2}, rectangle.constructRectangle(4));\n  }\n\n  @Test\n  void testPrime() {\n    assertArrayEquals(new int[]{37, 1}, rectangle.constructRectangle(37));\n  }\n\n  @Test\n  void testLarge() {\n    assertArrayEquals(new int[]{427, 286}, rectangle.constructRectangle(122122));\n  }\n\n  @Test\n  void testOne() {\n    assertArrayEquals(new int[]{1, 1}, rectangle.constructRectangle(1));\n  }\n}\n",
+    "viz": {
+      "input": "area = 12",
+      "panels": {
+        "state": { "kind": "vars", "values": { "W": 3, "area % W": 0, "L": null } }
+      },
+      "frames": [
+        { "msg": "sqrt(12) = 3.46, so start with W = 3.", "set": { "state": { "marks": { "W": "active" } } } },
+        { "msg": "12 % 3 = 0, so 3 divides the area. L = 12 / 3 = 4.", "set": { "state": { "values": { "W": 3, "area % W": 0, "L": 4 }, "marks": { "area % W": "good", "L": "good" } } } },
+        { "msg": "Answer [4, 3]. Difference 1, the smallest possible (other options: [6, 2], [12, 1]).", "set": { "state": { "marks": { "L": "good", "W": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "construct-string-from-binary-tree",
+    "title": "Construct String from Binary Tree",
+    "difficulty": "Easy",
+    "topics": ["Trees", "Strings", "Recursion"],
+    "statement": "Turn a binary tree into a string using preorder traversal: write the node value, then the left subtree in parentheses, then the right subtree in parentheses.\n\nOmit empty parentheses that are not needed, but keep `()` for a missing left child when a right child exists (otherwise the string would be ambiguous).\n\nImplement `String tree2str(TreeNode t)`.",
+    "examples": [
+      { "input": "root = [1, 2, 3, 4]", "output": "\"1(2(4))(3)\"" },
+      { "input": "root = [1, 2, 3, null, 4]", "output": "\"1(2()(4))(3)\"" }
+    ],
+    "constraints": ["1 <= number of nodes <= 10^4"],
+    "hints": ["Handle the four cases: no children, only left, only right, both.", "Only the 'only right' case needs empty parentheses."],
+    "approach": "## Recursion with four cases\nFor node `t` with string forms `left` and `right` of its subtrees:\n- no children: `\"val\"`\n- only left: `\"val(left)\"`\n- only right: `\"val()(right)\"` - the empty `()` shows the left child is missing\n- both: `\"val(left)(right)\"`\n\nFor big trees, prefer a `StringBuilder` passed through the recursion instead of concatenating strings at each level (which copies characters repeatedly).",
+    "complexity": { "time": "O(n) with a StringBuilder", "space": "O(h) recursion" },
+    "videoQuery": "construct string from binary tree leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\nimport util.TreeNode;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass ConstructStringFromBinaryTreeTest {\n\n  private final ConstructStringFromBinaryTree converter = new ConstructStringFromBinaryTree();\n\n  @Test\n  void testLeftOnly() {\n    TreeNode root = new TreeNode(1);\n    root.left = new TreeNode(2);\n    root.right = new TreeNode(3);\n    root.left.left = new TreeNode(4);\n    assertEquals(\"1(2(4))(3)\", converter.tree2str(root));\n  }\n\n  @Test\n  void testMissingLeft() {\n    TreeNode root = new TreeNode(1);\n    root.left = new TreeNode(2);\n    root.right = new TreeNode(3);\n    root.left.right = new TreeNode(4);\n    assertEquals(\"1(2()(4))(3)\", converter.tree2str(root));\n  }\n\n  @Test\n  void testSingleNode() {\n    assertEquals(\"5\", converter.tree2str(new TreeNode(5)));\n  }\n}\n",
+    "viz": {
+      "input": "root = [1, 2, 3, null, 4]",
+      "panels": {
+        "tree": { "kind": "tree", "values": [1, 2, 3, null, 4] },
+        "parts": { "kind": "map", "label": "string for each subtree", "entries": [] }
+      },
+      "frames": [
+        { "msg": "Leaves first. 4 has no children: \"4\".", "set": { "tree": { "marks": { "4": "good" } }, "parts": { "entries": [[4, "4"]] } } },
+        { "msg": "2 has only a right child, so keep empty parentheses for the left: \"2()(4)\".", "set": { "tree": { "marks": { "4": "done", "1": "good" } }, "parts": { "entries": [[4, "4"], [2, "2()(4)"]], "marks": { "2": "active" } } } },
+        { "msg": "3 is a leaf: \"3\".", "set": { "tree": { "marks": { "4": "done", "1": "done", "2": "good" } }, "parts": { "entries": [[4, "4"], [2, "2()(4)"], [3, "3"]], "marks": {} } } },
+        { "msg": "Root 1 has both children: \"1(2()(4))(3)\".", "set": { "tree": { "marks": { "0": "good", "1": "done", "2": "done", "4": "done" } }, "parts": { "entries": [[4, "4"], [2, "2()(4)"], [3, "3"], [1, "1(2()(4))(3)"]], "marks": { "1": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "container-with-most-water",
+    "title": "Container With Most Water",
+    "topics": ["Arrays", "Two Pointers", "Greedy"],
+    "statement": "You are given `height`, where `height[i]` is the height of a vertical line at position `i`. Pick two lines that, together with the x-axis, form a container. Its water area is `min(height[i], height[j]) * (j - i)`.\n\nReturn the maximum area. Implement `int maxArea(int[] height)`.",
+    "examples": [
+      { "input": "height = [1, 8, 6, 2, 5, 4, 8, 3, 7]", "output": "49", "explanation": "Lines at 1 and 8: min(8, 7) * 7 = 49." },
+      { "input": "height = [1, 1]", "output": "1" }
+    ],
+    "constraints": ["2 <= n <= 10^5", "0 <= height[i] <= 10^4"],
+    "hints": ["Start with the widest container (both ends).", "The shorter line limits the area. Moving the taller line inward can never help."],
+    "approach": "## Two pointers from both ends\nStart with `left = 0`, `right = n - 1` (the widest container) and compute its area.\n\nThen move the pointer at the **shorter** line inward. Why? The area is limited by the shorter line. If you moved the taller line instead, the width shrinks and the height can't exceed the shorter line, so the area can only get worse. Every container you skip this way is provably no better than one you have already measured.\n\nRepeat until the pointers meet, keeping the maximum. One pass instead of checking all O(n^2) pairs.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "container with most water leetcode java nikhil lohia",
+    "viz": {
+      "input": "height = [1, 8, 6, 2, 5, 4, 8, 3, 7]",
+      "panels": {
+        "height": { "kind": "array", "values": [1, 8, 6, 2, 5, 4, 8, 3, 7], "pointers": { "left": 0, "right": 8 } },
+        "state": { "kind": "vars", "values": { "area": 0, "maxArea": 0 } }
+      },
+      "frames": [
+        { "msg": "Widest container: min(1, 7) * 8 = 8. maxArea = 8.", "set": { "height": { "window": [0, 8] }, "state": { "values": { "area": 8, "maxArea": 8 } } } },
+        { "msg": "Left (1) is shorter, move it. min(8, 7) * 7 = 49. maxArea = 49.", "set": { "height": { "pointers": { "left": 1, "right": 8 }, "window": [1, 8], "marks": { "0": "muted" } }, "state": { "values": { "area": 49, "maxArea": 49 }, "marks": { "maxArea": "good" } } } },
+        { "msg": "Right (7) is shorter, move it. min(8, 3) * 6 = 18.", "set": { "height": { "pointers": { "left": 1, "right": 7 }, "window": [1, 7], "marks": { "0": "muted", "8": "muted" } }, "state": { "values": { "area": 18, "maxArea": 49 }, "marks": {} } } },
+        { "msg": "Move right again. min(8, 8) * 5 = 40.", "set": { "height": { "pointers": { "left": 1, "right": 6 }, "window": [1, 6], "marks": { "0": "muted", "8": "muted", "7": "muted" } }, "state": { "values": { "area": 40, "maxArea": 49 } } } },
+        { "msg": "The rest are narrower and no taller: 16, 15, 4, 6. Pointers meet.", "set": { "height": { "pointers": { "left": 1, "right": 2 }, "window": [1, 2], "marks": { "0": "muted", "8": "muted", "7": "muted", "6": "muted", "5": "muted", "4": "muted", "3": "muted" } }, "state": { "values": { "area": 6, "maxArea": 49 } } } },
+        { "msg": "Best container: lines 1 and 8, area 49.", "set": { "height": { "pointers": { "left": 1, "right": 8 }, "window": [1, 8], "marks": { "1": "good", "8": "good" } }, "state": { "marks": { "maxArea": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "contains-duplicate",
+    "title": "Contains Duplicate",
+    "topics": ["Arrays", "Hashing"],
+    "statement": "Given an integer array `nums`, return `true` if any value appears **at least twice**, and `false` if every element is distinct.\n\nImplement `boolean containsDuplicate(int[] nums)`.",
+    "examples": [
+      { "input": "nums = [1, 2, 3, 1]", "output": "true" },
+      { "input": "nums = [1, 2, 3, 4]", "output": "false" }
+    ],
+    "constraints": ["1 <= nums.length <= 10^5"],
+    "hints": ["A HashSet answers 'have I seen this before?' in O(1)."],
+    "approach": "## HashSet\nWalk the array. For each number, if it is already in the set, you found a duplicate. Otherwise add it.\n\n(`set.add(x)` returns `false` when `x` was already present, so you can even combine the check and the insert.)\n\n## Sorting alternative\nSort, then check adjacent pairs. O(n log n) time but O(1) extra space.",
+    "complexity": { "time": "O(n)", "space": "O(n)" },
+    "videoQuery": "contains duplicate leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [1, 2, 3, 1]",
+      "panels": {
+        "nums": { "kind": "array", "values": [1, 2, 3, 1] },
+        "set": { "kind": "map", "label": "seen set", "entries": [] }
+      },
+      "frames": [
+        { "msg": "1 is new. Add it.", "set": { "nums": { "pointers": { "i": 0 }, "marks": { "0": "active" } }, "set": { "entries": [[1, "seen"]] } } },
+        { "msg": "2 is new. Add it.", "set": { "nums": { "pointers": { "i": 1 }, "marks": { "1": "active" } }, "set": { "entries": [[1, "seen"], [2, "seen"]] } } },
+        { "msg": "3 is new. Add it.", "set": { "nums": { "pointers": { "i": 2 }, "marks": { "2": "active" } }, "set": { "entries": [[1, "seen"], [2, "seen"], [3, "seen"]] } } },
+        { "msg": "1 is already in the set. Duplicate found: true.", "set": { "nums": { "pointers": { "i": 3 }, "marks": { "0": "bad", "3": "bad" } }, "set": { "marks": { "1": "bad" } } } }
+      ]
+    }
+  },
+  {
+    "id": "contains-duplicate-ii",
+    "title": "Contains Duplicate II",
+    "topics": ["Arrays", "Hashing", "Sliding Window"],
+    "statement": "Given `nums` and an integer `k`, return `true` if there are two **distinct** indices `i` and `j` with `nums[i] == nums[j]` and `|i - j| <= k`.\n\nImplement `boolean containsNearbyDuplicate(int[] nums, int k)`.",
+    "examples": [
+      { "input": "nums = [1, 2, 3, 1], k = 3", "output": "true" },
+      { "input": "nums = [1, 2, 3, 1, 2, 3], k = 2", "output": "false" }
+    ],
+    "constraints": ["1 <= nums.length <= 10^5", "0 <= k <= 10^5"],
+    "hints": ["Only the last k elements matter for the current one.", "Keep a set of the last k values: a sliding window."],
+    "approach": "## Sliding window set\nA duplicate is only useful if it is at most `k` positions back. So keep a set holding **just the last `k` values**.\n\nFor each index `i`:\n1. If `i > k`, remove `nums[i - k - 1]`: it has slid out of range.\n2. Try to add `nums[i]`. If it is already in the set, a close duplicate exists.\n\nThe set never holds more than `k + 1` values.",
+    "complexity": { "time": "O(n)", "space": "O(min(n, k))" },
+    "videoQuery": "contains duplicate II leetcode java sliding window",
+    "viz": {
+      "input": "nums = [1, 2, 3, 1, 2, 3], k = 2",
+      "panels": {
+        "nums": { "kind": "array", "values": [1, 2, 3, 1, 2, 3] },
+        "window": { "kind": "map", "label": "set (last k values)", "entries": [] }
+      },
+      "frames": [
+        { "msg": "Add 1, 2, 3. Each is new.", "set": { "nums": { "window": [0, 2] }, "window": { "entries": [[1, "i=0"], [2, "i=1"], [3, "i=2"]] } } },
+        { "msg": "i = 3: nums[0] = 1 is now more than k = 2 back. Remove it, then add 1: no duplicate in range.", "set": { "nums": { "window": [1, 3], "marks": { "0": "muted" } }, "window": { "entries": [[2, "i=1"], [3, "i=2"], [1, "i=3"]] } } },
+        { "msg": "i = 4: remove nums[1] = 2, add 2. Still unique in the window.", "set": { "nums": { "window": [2, 4], "marks": { "0": "muted", "1": "muted" } }, "window": { "entries": [[3, "i=2"], [1, "i=3"], [2, "i=4"]] } } },
+        { "msg": "i = 5: remove nums[2] = 3, add 3. Unique again. The array ends: false.", "set": { "nums": { "window": [3, 5], "marks": { "0": "muted", "1": "muted", "2": "muted" } }, "window": { "entries": [[1, "i=3"], [2, "i=4"], [3, "i=5"]] } } }
+      ]
+    }
+  }
+]

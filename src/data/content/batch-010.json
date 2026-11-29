@@ -1,0 +1,289 @@
+[
+  {
+    "id": "generate-parantheses",
+    "title": "Generate Parentheses",
+    "topics": ["Backtracking", "Strings", "Recursion"],
+    "statement": "Given `n` pairs of parentheses, return **all** combinations of well-formed (balanced) parentheses strings of length `2n`. Any order is fine.\n\nImplement `List<String> generateParenthesis(int n)`.",
+    "examples": [
+      { "input": "n = 3", "output": "[\"((()))\", \"(()())\", \"(())()\", \"()(())\", \"()()()\"]" },
+      { "input": "n = 1", "output": "[\"()\"]" }
+    ],
+    "constraints": ["1 <= n <= 8"],
+    "hints": ["Build the string one character at a time.", "You may add '(' while you have some left, and ')' only if it would close an open one."],
+    "approach": "## Backtracking with two counters\nInstead of generating all `2^(2n)` strings and filtering, only ever build **valid prefixes**. Track `open` (how many `(` used) and `close` (how many `)` used):\n- You can add `(` if `open < n`.\n- You can add `)` if `close < open` (there is an unmatched `(` to close).\n- When the string has length `2n`, it is complete and balanced: record it.\n\nEvery branch of the recursion produces a valid answer, so no work is wasted on invalid strings. The number of results is the n-th Catalan number.",
+    "complexity": { "time": "O(4^n / sqrt(n))", "space": "O(n) recursion depth" },
+    "videoQuery": "generate parentheses backtracking leetcode java nikhil lohia",
+    "viz": {
+      "input": "n = 2",
+      "panels": {
+        "state": { "kind": "vars", "values": { "current": "\"\"", "open": 0, "close": 0 } },
+        "results": { "kind": "array", "values": [], "showIndex": false }
+      },
+      "frames": [
+        { "msg": "Start empty. Only '(' is allowed (nothing to close yet).", "set": {} },
+        { "msg": "Add '(' -> \"(\". Both '(' and ')' are now allowed. Try '(' first.", "set": { "state": { "values": { "current": "\"(\"", "open": 1, "close": 0 } } } },
+        { "msg": "Add '(' -> \"((\". open = n, so only ')' from here: \"(()\" then \"(())\".", "set": { "state": { "values": { "current": "\"(())\"", "open": 2, "close": 2 } }, "results": { "values": ["(())"], "marks": { "0": "good" } } } },
+        { "msg": "Backtrack to \"(\" and try ')' instead -> \"()\".", "set": { "state": { "values": { "current": "\"()\"", "open": 1, "close": 1 }, "marks": { "current": "active" } } } },
+        { "msg": "close == open, so only '(' is allowed: \"()(\", then ')' -> \"()()\".", "set": { "state": { "values": { "current": "\"()()\"", "open": 2, "close": 2 }, "marks": {} }, "results": { "values": ["(())", "()()"], "marks": { "0": "good", "1": "good" } } } },
+        { "msg": "All branches explored. 2 valid strings for n = 2.", "set": {} }
+      ]
+    }
+  },
+  {
+    "id": "graph-coloring",
+    "title": "Greedy Graph Coloring",
+    "difficulty": "Medium",
+    "topics": ["Graphs", "Greedy"],
+    "statement": "Assign a color (a positive integer) to every vertex of an undirected graph so that no two adjacent vertices share a color, using the **greedy** strategy: visit vertices in order `0, 1, 2, ...` and give each the smallest color not used by its already-colored neighbours.\n\nImplement `Map<Integer, Integer> colorGraph(WeightedGraph graph)` returning `vertex -> color`.",
+    "examples": [
+      { "input": "edges 0-1, 0-2, 1-2, 2-3, 2-4, 2-5, 3-4, 5-4", "output": "{0: 1, 1: 2, 2: 3, 3: 1, 4: 2, 5: 1}" }
+    ],
+    "constraints": ["Colors start at 1"],
+    "hints": ["For each vertex, collect the colors of its colored neighbours in a set.", "Then pick the smallest positive integer not in that set."],
+    "approach": "## Greedy coloring\nFor each vertex in order:\n1. Collect the colors already given to its neighbours.\n2. Choose the smallest color `1, 2, 3, ...` not in that set.\n\nThis never uses more than `maxDegree + 1` colors, because a vertex has at most `maxDegree` neighbours to avoid.\n\nGreedy is **not** always optimal: finding the true minimum number of colors (the chromatic number) is NP-hard. The visiting order matters; heuristics like \"highest degree first\" often do better.",
+    "complexity": { "time": "O(V + E)", "space": "O(V)" },
+    "videoQuery": "graph coloring greedy algorithm java",
+    "tests": "package util;\n\nimport org.junit.jupiter.api.Test;\n\nimport java.util.HashMap;\nimport java.util.Map;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass GraphColoringTest {\n\n  private final GraphColoring graphColoring = new GraphColoring();\n\n  private WeightedGraph exampleGraph() {\n    WeightedGraph graph = new WeightedGraph(6);\n    graph.addUndirectedEdge(0, 1, 4);\n    graph.addUndirectedEdge(0, 2, 4);\n    graph.addUndirectedEdge(1, 2, 2);\n    graph.addUndirectedEdge(2, 3, 3);\n    graph.addUndirectedEdge(2, 4, 6);\n    graph.addUndirectedEdge(2, 5, 1);\n    graph.addUndirectedEdge(3, 4, 2);\n    graph.addUndirectedEdge(5, 4, 3);\n    return graph;\n  }\n\n  @Test\n  void testGreedyColors() {\n    Map<Integer, Integer> expected = new HashMap<>();\n    expected.put(0, 1);\n    expected.put(1, 2);\n    expected.put(2, 3);\n    expected.put(3, 1);\n    expected.put(4, 2);\n    expected.put(5, 1);\n    assertEquals(expected, graphColoring.colorGraph(exampleGraph()));\n  }\n\n  @Test\n  void testNoNeighboursShareColor() {\n    WeightedGraph graph = exampleGraph();\n    Map<Integer, Integer> colors = graphColoring.colorGraph(graph);\n    for (int v = 0; v < graph.getVertices().length; v++) {\n      for (GraphEdge e : graph.getVertices()[v]) {\n        assertNotEquals(colors.get(v), colors.get(e.getDestination()));\n      }\n    }\n  }\n\n  @Test\n  void testNoEdges() {\n    Map<Integer, Integer> colors = graphColoring.colorGraph(new WeightedGraph(3));\n    assertEquals(1, colors.get(0));\n    assertEquals(1, colors.get(2));\n  }\n}\n",
+    "viz": {
+      "input": "edges 0-1, 0-2, 1-2, 2-3, 2-4, 2-5, 3-4, 5-4",
+      "panels": {
+        "colors": { "kind": "array", "label": "color of vertex", "values": [null, null, null, null, null, null] }
+      },
+      "frames": [
+        { "msg": "Vertex 0 has no colored neighbours: color 1.", "set": { "colors": { "values": [1, null, null, null, null, null], "marks": { "0": "good" } } } },
+        { "msg": "Vertex 1 is next to 0 (color 1): color 2.", "set": { "colors": { "values": [1, 2, null, null, null, null], "marks": { "1": "good" } } } },
+        { "msg": "Vertex 2 is next to 0 (1) and 1 (2): color 3.", "set": { "colors": { "values": [1, 2, 3, null, null, null], "marks": { "2": "good" } } } },
+        { "msg": "Vertex 3 is next to 2 (3) only so far: color 1.", "set": { "colors": { "values": [1, 2, 3, 1, null, null], "marks": { "3": "good" } } } },
+        { "msg": "Vertex 4 is next to 2 (3) and 3 (1): color 2.", "set": { "colors": { "values": [1, 2, 3, 1, 2, null], "marks": { "4": "good" } } } },
+        { "msg": "Vertex 5 is next to 2 (3) and 4 (2): color 1. Three colors used in total.", "set": { "colors": { "values": [1, 2, 3, 1, 2, 1], "marks": { "5": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "group-anagrams",
+    "title": "Group Anagrams",
+    "topics": ["Strings", "Hashing", "Sorting"],
+    "statement": "Given an array of strings `strs`, group the anagrams together (words made of the same letters with the same counts). Return the groups in any order.\n\nImplement `groupAnagramsCategorizeBySorting(String[] strs)` and `groupAnagramsCategorizeByFrequency(String[] strs)`.",
+    "examples": [
+      { "input": "strs = [\"eat\", \"tea\", \"tan\", \"ate\", \"nat\", \"bat\"]", "output": "[[\"eat\", \"tea\", \"ate\"], [\"tan\", \"nat\"], [\"bat\"]]" },
+      { "input": "strs = [\"\"]", "output": "[[\"\"]]" }
+    ],
+    "constraints": ["1 <= strs.length <= 10^4", "0 <= strs[i].length <= 100"],
+    "hints": ["Anagrams have the same letters, so they share some canonical key.", "Sorted letters make a good key, or a 26-letter count signature."],
+    "approach": "## Group by a canonical key\nPut every word into a `HashMap<key, List<String>>`, where all anagrams produce the **same key**:\n\n1. **Sorted key**: sort the word's characters: `eat`, `tea`, `ate` all become `aet`. Cost O(k log k) per word.\n2. **Frequency key**: count letters and turn the counts into a string like `a1b0c0...e1...t1`. Cost O(k) per word (better for long words).\n\nThe map's values are the groups.",
+    "complexity": { "time": "O(n * k log k) sorted, O(n * k) counting", "space": "O(n * k)" },
+    "videoQuery": "group anagrams leetcode java nikhil lohia",
+    "viz": {
+      "input": "strs = [\"eat\", \"tea\", \"tan\", \"ate\", \"nat\", \"bat\"]",
+      "panels": {
+        "strs": { "kind": "array", "values": ["eat", "tea", "tan", "ate", "nat", "bat"] },
+        "groups": { "kind": "map", "label": "sorted key -> words", "entries": [] }
+      },
+      "frames": [
+        { "msg": "\"eat\" sorted is \"aet\". New group.", "set": { "strs": { "pointers": { "i": 0 } }, "groups": { "entries": [["aet", "eat"]], "marks": { "aet": "active" } } } },
+        { "msg": "\"tea\" -> \"aet\". Same group.", "set": { "strs": { "pointers": { "i": 1 } }, "groups": { "entries": [["aet", "eat, tea"]], "marks": { "aet": "good" } } } },
+        { "msg": "\"tan\" -> \"ant\". New group.", "set": { "strs": { "pointers": { "i": 2 } }, "groups": { "entries": [["aet", "eat, tea"], ["ant", "tan"]], "marks": { "ant": "active" } } } },
+        { "msg": "\"ate\" -> \"aet\", \"nat\" -> \"ant\".", "set": { "strs": { "pointers": { "i": 4 } }, "groups": { "entries": [["aet", "eat, tea, ate"], ["ant", "tan, nat"]], "marks": { "aet": "good", "ant": "good" } } } },
+        { "msg": "\"bat\" -> \"abt\". New group. Three groups in total.", "set": { "strs": { "pointers": { "i": 5 } }, "groups": { "entries": [["aet", "eat, tea, ate"], ["ant", "tan, nat"], ["abt", "bat"]], "marks": { "abt": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "hamming-distance",
+    "title": "Hamming Distance",
+    "difficulty": "Easy",
+    "topics": ["Bit Manipulation"],
+    "statement": "The **Hamming distance** between two integers is the number of bit positions where they differ. Given `x` and `y`, return it.\n\nImplement `int hammingDistance(int x, int y)`.",
+    "examples": [
+      { "input": "x = 1, y = 4", "output": "2", "explanation": "0001 vs 0100: positions 0 and 2 differ." },
+      { "input": "x = 3, y = 1", "output": "1" }
+    ],
+    "constraints": ["0 <= x, y <= 2^31 - 1"],
+    "hints": ["XOR gives 1 exactly where the bits differ.", "Then count the 1 bits."],
+    "approach": "## XOR then count bits\n`x ^ y` has a 1 bit exactly where `x` and `y` differ. Count those bits:\n- `Integer.bitCount(x ^ y)`, or\n- Brian Kernighan's trick: `while (z != 0) { z &= z - 1; count++; }` removes the lowest set bit each step, so it loops once per 1 bit.",
+    "complexity": { "time": "O(1) (32 bits)", "space": "O(1)" },
+    "videoQuery": "hamming distance leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass HammingDistanceTest {\n\n  private final HammingDistance hamming = new HammingDistance();\n\n  @Test\n  void testExample() {\n    assertEquals(2, hamming.hammingDistance(1, 4));\n  }\n\n  @Test\n  void testOneBit() {\n    assertEquals(1, hamming.hammingDistance(3, 1));\n  }\n\n  @Test\n  void testSame() {\n    assertEquals(0, hamming.hammingDistance(93, 93));\n  }\n}\n",
+    "viz": {
+      "input": "x = 1, y = 4",
+      "panels": {
+        "x": { "kind": "array", "label": "x = 1", "values": ["0", "0", "0", "1"] },
+        "y": { "kind": "array", "label": "y = 4", "values": ["0", "1", "0", "0"] },
+        "xor": { "kind": "array", "label": "x ^ y", "values": [null, null, null, null] }
+      },
+      "frames": [
+        { "msg": "Write both numbers in binary.", "set": {} },
+        { "msg": "XOR: 1 where the bits differ: 0101.", "set": { "xor": { "values": ["0", "1", "0", "1"], "marks": { "1": "good", "3": "good" } } } },
+        { "msg": "Count the 1 bits: 2. Hamming distance = 2.", "set": {} }
+      ]
+    }
+  },
+  {
+    "id": "happy-number",
+    "title": "Happy Number",
+    "topics": ["Math", "Hashing"],
+    "statement": "Start with a positive integer and repeatedly replace it with the **sum of the squares of its digits**. If this process reaches 1, the number is **happy**; if it loops forever without reaching 1, it is not.\n\nImplement `boolean isHappy(int n)`.",
+    "examples": [
+      { "input": "n = 19", "output": "true", "explanation": "1 + 81 = 82, 64 + 4 = 68, 36 + 64 = 100, 1 + 0 + 0 = 1." },
+      { "input": "n = 2", "output": "false" }
+    ],
+    "constraints": ["1 <= n <= 2^31 - 1"],
+    "hints": ["The sequence either reaches 1 or repeats a number (enters a cycle).", "Detect the repeat with a HashSet, or with slow and fast pointers."],
+    "approach": "## Detect a cycle\nThe sum of squared digits of a large number is much smaller than the number, so the sequence quickly falls into a small range and must eventually **repeat**. Either it reaches 1 (and stays there) or it cycles.\n\n- **HashSet**: store each number; if one appears again, it's a cycle: not happy.\n- **Floyd**: move `slow` one step and `fast` two steps; if they meet at something other than 1, it's a cycle. O(1) memory.\n\nUse integer arithmetic for the squares (`d * d`); `Math.pow` works but goes through doubles.",
+    "complexity": { "time": "O(log n) per step, few steps", "space": "O(log n) with a set, O(1) with Floyd" },
+    "videoQuery": "happy number leetcode java nikhil lohia",
+    "viz": {
+      "input": "n = 19",
+      "panels": {
+        "seq": { "kind": "array", "label": "sequence", "values": [19], "showIndex": false },
+        "seen": { "kind": "map", "label": "seen", "entries": [] }
+      },
+      "frames": [
+        { "msg": "19 -> 1^2 + 9^2 = 82.", "set": { "seq": { "values": [19, 82] }, "seen": { "entries": [[82, "seen"]] } } },
+        { "msg": "82 -> 64 + 4 = 68.", "set": { "seq": { "values": [19, 82, 68] }, "seen": { "entries": [[82, "seen"], [68, "seen"]] } } },
+        { "msg": "68 -> 36 + 64 = 100.", "set": { "seq": { "values": [19, 82, 68, 100] }, "seen": { "entries": [[82, "seen"], [68, "seen"], [100, "seen"]] } } },
+        { "msg": "100 -> 1 + 0 + 0 = 1. Reached 1: 19 is happy.", "set": { "seq": { "values": [19, 82, 68, 100, 1], "marks": { "4": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "height-of-a-binary-tree",
+    "title": "Height of a Binary Tree",
+    "difficulty": "Easy",
+    "topics": ["Trees", "BFS"],
+    "statement": "The **height** of a binary tree is the number of **edges** on the longest path from the root to a leaf. A tree with only a root has height 0.\n\nImplement `int height(TreeNode root)`.",
+    "examples": [
+      { "input": "root = [3, 9, 20, null, null, 15, 7]", "output": "2" },
+      { "input": "root = [2]", "output": "0" }
+    ],
+    "constraints": ["1 <= number of nodes <= 20"],
+    "hints": ["Count the levels, then subtract 1.", "Recursive: height(node) = 1 + max(height(left), height(right)), with height(null) = -1."],
+    "approach": "## Count levels with BFS (the reference)\nProcess the tree level by level with a queue, counting levels. Start the counter at -1 so a single node gives 0 (heights count edges, levels count nodes).\n\n## Recursive\n`height(null) = -1`, `height(node) = 1 + max(height(node.left), height(node.right))`.\n\nWatch the definition: some problems count **nodes** on the longest path (\"maximum depth\"), which is one more than the edge count.",
+    "complexity": { "time": "O(n)", "space": "O(w) BFS, O(h) recursion" },
+    "videoQuery": "height of a binary tree hackerrank java",
+    "viz": {
+      "input": "root = [3, 9, 20, null, null, 15, 7]",
+      "panels": {
+        "tree": { "kind": "tree", "values": [3, 9, 20, null, null, 15, 7] },
+        "state": { "kind": "vars", "values": { "levels counted": -1 } }
+      },
+      "frames": [
+        { "msg": "Level with node 3. Counter: -1 -> 0.", "set": { "tree": { "marks": { "0": "active" } }, "state": { "values": { "levels counted": 0 } } } },
+        { "msg": "Level with 9 and 20. Counter -> 1.", "set": { "tree": { "marks": { "0": "done", "1": "active", "2": "active" } }, "state": { "values": { "levels counted": 1 } } } },
+        { "msg": "Level with 15 and 7. Counter -> 2.", "set": { "tree": { "marks": { "0": "done", "1": "done", "2": "done", "5": "active", "6": "active" } }, "state": { "values": { "levels counted": 2 } } } },
+        { "msg": "The queue is empty. Height = 2 edges (3 -> 20 -> 15).", "set": { "tree": { "marks": { "0": "good", "2": "good", "5": "good" } }, "state": { "marks": { "levels counted": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "house-robber",
+    "title": "House Robber",
+    "topics": ["Dynamic Programming", "Arrays"],
+    "statement": "Houses in a row hold `nums[i]` money each. You cannot rob two **adjacent** houses (the alarm would go off). Return the maximum amount you can rob.\n\nImplement `int rob(int[] nums)`.",
+    "examples": [
+      { "input": "nums = [1, 2, 3, 1]", "output": "4", "explanation": "Rob houses 0 and 2: 1 + 3." },
+      { "input": "nums = [2, 7, 9, 3, 1]", "output": "12", "explanation": "2 + 9 + 1." }
+    ],
+    "constraints": ["1 <= n <= 100", "0 <= nums[i] <= 400"],
+    "hints": ["At house i you either rob it (and skip i - 1) or skip it.", "dp[i] = max(dp[i-1], dp[i-2] + nums[i])."],
+    "approach": "## One decision per house\nLet `dp[i]` be the best loot from houses `0..i`. At house `i`:\n- **skip** it: you keep `dp[i-1]`\n- **rob** it: you can't have robbed `i-1`, so you get `dp[i-2] + nums[i]`\n\n`dp[i] = max(dp[i-1], dp[i-2] + nums[i])`, with `dp[0] = nums[0]` and `dp[1] = max(nums[0], nums[1])`.\n\nOnly the last two values are needed, so two variables suffice for O(1) space.",
+    "complexity": { "time": "O(n)", "space": "O(n), or O(1)" },
+    "videoQuery": "house robber dynamic programming leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [2, 7, 9, 3, 1]",
+      "panels": {
+        "nums": { "kind": "array", "values": [2, 7, 9, 3, 1] },
+        "dp": { "kind": "array", "label": "dp[i] = best loot up to house i", "values": [2, 7, null, null, null] }
+      },
+      "frames": [
+        { "msg": "dp[0] = 2. dp[1] = max(2, 7) = 7.", "set": { "dp": { "marks": { "0": "good", "1": "good" } } } },
+        { "msg": "dp[2] = max(skip: 7, rob: 2 + 9 = 11) = 11.", "set": { "nums": { "marks": { "2": "active" } }, "dp": { "values": [2, 7, 11, null, null], "marks": { "0": "active", "2": "good" } } } },
+        { "msg": "dp[3] = max(skip: 11, rob: 7 + 3 = 10) = 11.", "set": { "nums": { "marks": { "3": "active" } }, "dp": { "values": [2, 7, 11, 11, null], "marks": { "2": "active", "3": "good" } } } },
+        { "msg": "dp[4] = max(skip: 11, rob: 11 + 1 = 12) = 12. Rob houses 0, 2, 4.", "set": { "nums": { "marks": { "0": "good", "2": "good", "4": "good" } }, "dp": { "values": [2, 7, 11, 11, 12], "marks": { "4": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "house-robber-ii",
+    "title": "House Robber II",
+    "topics": ["Dynamic Programming", "Arrays"],
+    "statement": "Same as House Robber, but the houses are arranged in a **circle**: the first and the last house are neighbours. Return the maximum amount you can rob without robbing two adjacent houses.\n\nImplement `int rob(int[] nums)`.",
+    "examples": [
+      { "input": "nums = [2, 3, 2]", "output": "3" },
+      { "input": "nums = [1, 2, 3, 1]", "output": "4" }
+    ],
+    "constraints": ["1 <= n <= 100"],
+    "hints": ["You can never rob both the first and the last house.", "So solve the straight-line version twice: without the last house, and without the first."],
+    "approach": "## Break the circle\nThe only new rule is that houses `0` and `n-1` can't both be robbed. So at least one of them is skipped:\n- Case A: ignore the **last** house, solve houses `0..n-2` as a line.\n- Case B: ignore the **first** house, solve houses `1..n-1` as a line.\n\nThe answer is the max of the two. Each line uses the House Robber recurrence `dp[i] = max(dp[i-1], dp[i-2] + nums[i])`. A single house is a special case.",
+    "complexity": { "time": "O(n)", "space": "O(n), or O(1)" },
+    "videoQuery": "house robber II circular leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [1, 2, 3, 1]",
+      "panels": {
+        "nums": { "kind": "array", "values": [1, 2, 3, 1] },
+        "state": { "kind": "vars", "values": { "without last": null, "without first": null } }
+      },
+      "frames": [
+        { "msg": "Houses 0 and 3 are neighbours in the circle.", "set": { "nums": { "marks": { "0": "active", "3": "active" } } } },
+        { "msg": "Case A: houses [1, 2, 3] as a line. Best = 1 + 3 = 4.", "set": { "nums": { "window": [0, 2], "marks": { "0": "good", "2": "good", "3": "muted" } }, "state": { "values": { "without last": 4, "without first": null } } } },
+        { "msg": "Case B: houses [2, 3, 1] as a line. Best = max(2 + 1, 3) = 3.", "set": { "nums": { "window": [1, 3], "marks": { "0": "muted", "2": "good" } }, "state": { "values": { "without last": 4, "without first": 3 } } } },
+        { "msg": "max(4, 3) = 4.", "set": { "nums": { "window": null, "marks": { "0": "good", "2": "good" } }, "state": { "marks": { "without last": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "house-robber-iii",
+    "title": "House Robber III",
+    "topics": ["Trees", "Dynamic Programming", "DFS"],
+    "statement": "The houses now form a **binary tree**. Robbing two directly linked houses (a parent and its child) on the same night triggers the alarm. Return the maximum amount you can rob.\n\nImplement `int rob(TreeNode root)`.",
+    "examples": [
+      { "input": "root = [3, 2, 3, null, 3, null, 1]", "output": "7", "explanation": "3 + 3 + 1." },
+      { "input": "root = [3, 4, 5, 1, 3, null, 1]", "output": "9", "explanation": "4 + 5." }
+    ],
+    "constraints": ["1 <= number of nodes <= 10^4"],
+    "hints": ["For each node, compute two answers: best if this node is robbed, and best if it is not.", "Children report both numbers to their parent (post-order)."],
+    "approach": "## Two values per node\nFor every node return a pair:\n- `rob` = best total for this subtree **if this node is robbed** = `node.val + left.skip + right.skip` (children must be skipped)\n- `skip` = best total **if this node is not robbed** = `max(left.rob, left.skip) + max(right.rob, right.skip)` (children are free to choose)\n\nCompute bottom-up with a post-order DFS; a `null` child returns `(0, 0)`. The answer is `max(root.rob, root.skip)`.\n\nEach node is visited once. (A naive recursion that tries grandchildren directly recomputes subtrees exponentially.)",
+    "complexity": { "time": "O(n)", "space": "O(h)" },
+    "videoQuery": "house robber III binary tree leetcode java nikhil lohia",
+    "viz": {
+      "input": "root = [3, 2, 3, null, 3, null, 1]",
+      "panels": {
+        "tree": { "kind": "tree", "values": [3, 2, 3, null, 3, null, 1] },
+        "pairs": { "kind": "map", "label": "node -> (rob, skip)", "entries": [] }
+      },
+      "frames": [
+        { "msg": "Leaves: the 3 under the left child gives (3, 0). The 1 gives (1, 0).", "set": { "tree": { "marks": { "4": "good", "6": "good" } }, "pairs": { "entries": [["leaf 3", "(3, 0)"], ["leaf 1", "(1, 0)"]] } } },
+        { "msg": "Left child 2: rob = 2 + 0 = 2; skip = max(3, 0) = 3. Pair (2, 3).", "set": { "tree": { "marks": { "4": "done", "6": "done", "1": "active" } }, "pairs": { "entries": [["leaf 3", "(3, 0)"], ["leaf 1", "(1, 0)"], ["node 2", "(2, 3)"]] } } },
+        { "msg": "Right child 3: rob = 3 + 0 = 3; skip = max(1, 0) = 1. Pair (3, 1).", "set": { "tree": { "marks": { "4": "done", "6": "done", "1": "done", "2": "active" } }, "pairs": { "entries": [["leaf 3", "(3, 0)"], ["leaf 1", "(1, 0)"], ["node 2", "(2, 3)"], ["right 3", "(3, 1)"]] } } },
+        { "msg": "Root 3: rob = 3 + 3 (skip left) + 1 (skip right) = 7; skip = 3 + 3 = 6. Answer max(7, 6) = 7.", "set": { "tree": { "marks": { "0": "good", "4": "good", "6": "good" } }, "pairs": { "entries": [["leaf 3", "(3, 0)"], ["leaf 1", "(1, 0)"], ["node 2", "(2, 3)"], ["right 3", "(3, 1)"], ["root 3", "(7, 6)"]], "marks": { "root 3": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "identical-pair-of-indices",
+    "title": "Identical Pairs of Indices",
+    "topics": ["Arrays", "Hashing", "Counting", "Math"],
+    "statement": "Given an array `A`, count the pairs of indices `(P, Q)` with `P < Q` and `A[P] == A[Q]`. If the count exceeds 1,000,000,000, return 1,000,000,000.\n\nImplement `int solution(int[] a)`.",
+    "examples": [
+      { "input": "A = [3, 5, 6, 3, 3, 5]", "output": "4", "explanation": "Three 3s give 3 pairs; two 5s give 1 pair." }
+    ],
+    "constraints": ["0 <= n <= 100,000"],
+    "hints": ["Checking all pairs is O(n^2), too slow.", "A value that appears k times forms k * (k - 1) / 2 pairs."],
+    "approach": "## Count, then combine\n1. Count how many times each value occurs (`HashMap<value, count>`).\n2. A value with `k` occurrences forms `k * (k - 1) / 2` pairs (choose 2 of the k positions).\n3. Sum over all values, using `long` to avoid overflow, and cap the result at 1,000,000,000.\n\n## One-pass variant\nWhile scanning, every new occurrence of a value pairs with all its earlier occurrences: `count += seen[v]; seen[v]++`.",
+    "complexity": { "time": "O(n)", "space": "O(n)" },
+    "videoQuery": "number of good pairs counting java",
+    "viz": {
+      "input": "A = [3, 5, 6, 3, 3, 5]",
+      "panels": {
+        "a": { "kind": "array", "values": [3, 5, 6, 3, 3, 5] },
+        "freq": { "kind": "map", "label": "value -> count", "entries": [[3, 3], [5, 2], [6, 1]] },
+        "state": { "kind": "vars", "values": { "pairs": 0 } }
+      },
+      "frames": [
+        { "msg": "Count each value: 3 appears 3 times, 5 twice, 6 once.", "set": {} },
+        { "msg": "3: 3 * 2 / 2 = 3 pairs (indices 0-3, 0-4, 3-4).", "set": { "a": { "marks": { "0": "good", "3": "good", "4": "good" } }, "freq": { "marks": { "3": "good" } }, "state": { "values": { "pairs": 3 } } } },
+        { "msg": "5: 2 * 1 / 2 = 1 pair (1-5). 6: 0 pairs.", "set": { "a": { "marks": { "1": "good", "5": "good" } }, "freq": { "marks": { "5": "good", "6": "muted" } }, "state": { "values": { "pairs": 4 }, "marks": { "pairs": "good" } } } }
+      ]
+    }
+  }
+]

@@ -1,0 +1,295 @@
+[
+  {
+    "id": "find-all-anagrams-in-a-string",
+    "title": "Find All Anagrams in a String",
+    "topics": ["Strings", "Sliding Window", "Hashing"],
+    "statement": "Given strings `s` and `p`, return the start indices of every substring of `s` that is an **anagram** of `p` (same letters, same counts, any order).\n\nImplement `List<Integer> findAnagrams(String s, String p)`.",
+    "examples": [
+      { "input": "s = \"cbaebabacd\", p = \"abc\"", "output": "[0, 6]", "explanation": "\"cba\" at 0 and \"bac\" at 6." },
+      { "input": "s = \"abab\", p = \"ab\"", "output": "[0, 1, 2]" }
+    ],
+    "constraints": ["1 <= s.length, p.length <= 3 * 10^4", "Lowercase letters only"],
+    "hints": ["Every anagram has length p.length(). Slide a window of that size.", "Compare letter counts instead of sorting each window."],
+    "approach": "## Fixed-size sliding window\nAll candidate substrings have length `m = p.length()`. Keep letter counts for `p` (`pCount`) and for the current window of `s` (`sCount`).\n\nFor each index `i` of `s`:\n1. Add `s[i]` to `sCount`.\n2. If the window is now longer than `m`, remove the character that just left: `s[i - m]`.\n3. If `sCount` equals `pCount`, the window starting at `i - m + 1` is an anagram.\n\nComparing two 26-length arrays is O(26) = O(1), so the whole scan is linear. (A further optimisation tracks how many of the 26 counts currently match, updating it in O(1) per step.)",
+    "complexity": { "time": "O(n)", "space": "O(1) (26 counters)" },
+    "videoQuery": "find all anagrams in a string sliding window leetcode java nikhil lohia",
+    "viz": {
+      "input": "s = \"cbaebabacd\", p = \"abc\"",
+      "panels": {
+        "s": { "kind": "array", "values": ["c", "b", "a", "e", "b", "a", "b", "a", "c", "d"] },
+        "counts": { "kind": "vars", "label": "window counts vs p (a:1 b:1 c:1)", "values": { "window": "" } },
+        "result": { "kind": "array", "values": [], "showIndex": false }
+      },
+      "frames": [
+        { "msg": "Window [0, 2] = \"cba\": a1 b1 c1 matches p. Add 0.", "set": { "s": { "window": [0, 2], "marks": { "0": "good", "1": "good", "2": "good" } }, "counts": { "values": { "window": "a1 b1 c1" }, "marks": { "window": "good" } }, "result": { "values": [0] } } },
+        { "msg": "Slide: drop 'c', add 'e'. \"bae\" does not match.", "set": { "s": { "window": [1, 3], "marks": {} }, "counts": { "values": { "window": "a1 b1 e1" }, "marks": { "window": "bad" } } } },
+        { "msg": "\"aeb\", \"eba\", \"bab\" don't match either (e present or two b's).", "set": { "s": { "window": [4, 6] }, "counts": { "values": { "window": "a1 b2" } } } },
+        { "msg": "Window [5, 7] = \"aba\": a2 b1, no.", "set": { "s": { "window": [5, 7] }, "counts": { "values": { "window": "a2 b1" } } } },
+        { "msg": "Window [6, 8] = \"bac\": a1 b1 c1 matches. Add 6.", "set": { "s": { "window": [6, 8], "marks": { "6": "good", "7": "good", "8": "good" } }, "counts": { "values": { "window": "a1 b1 c1" }, "marks": { "window": "good" } }, "result": { "values": [0, 6] } } },
+        { "msg": "Window [7, 9] = \"acd\" doesn't match. Answer: [0, 6].", "set": { "s": { "window": [7, 9], "marks": {} }, "counts": { "values": { "window": "a1 c1 d1" }, "marks": { "window": "bad" } }, "result": { "marks": { "0": "good", "1": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "find-all-duplicates-in-an-array",
+    "title": "Find All Duplicates in an Array",
+    "topics": ["Arrays", "Hashing"],
+    "statement": "You are given an array `nums` of length `n` where every value is in `[1, n]` and each value appears **once or twice**. Return all values that appear twice.\n\nImplement `findDuplicatesConstantSpace(int[] nums)` (O(1) extra space) and `findDuplicatesLinearSpace(int[] nums)` (using a set).",
+    "examples": [
+      { "input": "nums = [4, 3, 2, 7, 8, 2, 3, 1]", "output": "[2, 3]" },
+      { "input": "nums = [1, 1, 2]", "output": "[1]" }
+    ],
+    "constraints": ["1 <= n <= 10^5", "1 <= nums[i] <= n"],
+    "hints": ["Values are in 1..n, so each value can point to an index of the array itself.", "Use the sign of nums[v - 1] as a 'seen v' flag."],
+    "approach": "## HashSet (O(n) space)\nRemember every value. If a value is already in the set, it is a duplicate.\n\n## Sign marking (O(1) space)\nSince every value `v` is between 1 and n, index `v - 1` exists. Use the **sign** at that index as a flag:\n- For each `nums[i]`, let `idx = |nums[i]| - 1` (use the absolute value because the number might already be flipped).\n- If `nums[idx]` is already negative, `idx + 1` was seen before: it is a duplicate.\n- Flip `nums[idx]` to negative.\n\nThe array is modified; restore signs afterwards if the caller needs the original.",
+    "complexity": { "time": "O(n)", "space": "O(1) extra with sign marking" },
+    "videoQuery": "find all duplicates in an array leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [4, 3, 2, 7, 8, 2, 3, 1]",
+      "panels": {
+        "nums": { "kind": "array", "values": [4, 3, 2, 7, 8, 2, 3, 1] },
+        "result": { "kind": "array", "values": [], "showIndex": false }
+      },
+      "frames": [
+        { "msg": "Value v flips the sign at index v - 1 to mean 'I have seen v'.", "set": {} },
+        { "msg": "4 -> flip index 3. 3 -> flip index 2. 2 -> flip index 1. 7 -> flip index 6. 8 -> flip index 7.", "set": { "nums": { "values": [4, -3, -2, -7, 8, 2, -3, -1], "marks": { "1": "active", "2": "active", "3": "active", "6": "active", "7": "active" } } } },
+        { "msg": "Next 2 -> index 1 is already negative. 2 is a duplicate.", "set": { "nums": { "pointers": { "i": 5 }, "marks": { "1": "bad" } }, "result": { "values": [2] } } },
+        { "msg": "Next 3 -> index 2 is already negative. 3 is a duplicate.", "set": { "nums": { "pointers": { "i": 6 }, "marks": { "1": "bad", "2": "bad" } }, "result": { "values": [2, 3] } } },
+        { "msg": "1 -> index 0 is positive, flip it. Done: [2, 3].", "set": { "nums": { "pointers": {}, "marks": { "0": "active", "1": "bad", "2": "bad" } }, "result": { "marks": { "0": "good", "1": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "find-all-numbers-disappeared-in-an-array",
+    "title": "Find All Numbers Disappeared in an Array",
+    "topics": ["Arrays", "Hashing"],
+    "statement": "Given an array `nums` of length `n` where every value is in `[1, n]`, return all numbers in `[1, n]` that do **not** appear in `nums`.\n\nImplement `List<Integer> findDisappearedNumbers(int[] nums)` without extra space (the output list does not count).",
+    "examples": [
+      { "input": "nums = [4, 3, 2, 7, 8, 2, 3, 1]", "output": "[5, 6]" },
+      { "input": "nums = [1, 1]", "output": "[2]" }
+    ],
+    "constraints": ["1 <= n <= 10^5", "1 <= nums[i] <= n"],
+    "hints": ["Mark value v as present by making nums[v - 1] negative.", "Indices that stay positive belong to missing values."],
+    "approach": "## Sign marking\n1. For each value `v` (use `|v|`, it may already be negative), make `nums[|v| - 1]` negative. That marks \"value `|v|` is present\".\n2. Scan again: if `nums[i]` is still **positive**, nobody pointed to index `i`, so the value `i + 1` is missing.\n\nBoth passes are linear and the array itself is the bookkeeping, so no extra memory is used.",
+    "complexity": { "time": "O(n)", "space": "O(1) extra" },
+    "videoQuery": "find all numbers disappeared in an array leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [4, 3, 2, 7, 8, 2, 3, 1]",
+      "panels": {
+        "nums": { "kind": "array", "values": [4, 3, 2, 7, 8, 2, 3, 1] },
+        "result": { "kind": "array", "values": [], "showIndex": false }
+      },
+      "frames": [
+        { "msg": "Pass 1: each value v marks index v - 1 as negative.", "set": {} },
+        { "msg": "Values 4, 3, 2, 7, 8, 1 mark indices 3, 2, 1, 6, 7, 0. Repeats of 2 and 3 change nothing.", "set": { "nums": { "values": [-4, -3, -2, -7, 8, 2, -3, -1], "marks": { "0": "done", "1": "done", "2": "done", "3": "done", "6": "done", "7": "done" } } } },
+        { "msg": "Pass 2: indices 4 and 5 are still positive, so values 5 and 6 never appeared.", "set": { "nums": { "marks": { "0": "done", "1": "done", "2": "done", "3": "done", "6": "done", "7": "done", "4": "good", "5": "good" } }, "result": { "values": [5, 6], "marks": { "0": "good", "1": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "find-anagram-mappings",
+    "title": "Find Anagram Mappings",
+    "difficulty": "Easy",
+    "topics": ["Arrays", "Hashing"],
+    "statement": "You are given two integer arrays `A` and `B` where `B` is an anagram of `A` (same values, different order). Values are distinct.\n\nReturn an index mapping `P` where `P[i] = j` means `B[i]` is found at index `j` in `A`. Implement `int[] anagramMappings(int[] A, int[] B)`.",
+    "examples": [
+      { "input": "A = [12, 28, 46, 32, 50], B = [50, 12, 32, 46, 28]", "output": "[4, 0, 3, 2, 1]", "explanation": "B[0] = 50 is at A[4], B[1] = 12 is at A[0], and so on." }
+    ],
+    "constraints": ["1 <= A.length <= 100", "B is a permutation of A"],
+    "hints": ["Searching A for each value is O(n^2).", "Store value -> index of A in a HashMap first."],
+    "approach": "## Index map\n1. Build `Map<value, index>` for `A`.\n2. For each `i`, `P[i] = map.get(B[i])`.\n\nO(n) instead of scanning `A` for every element of `B`. If values could repeat, store a list of indices per value and hand them out one at a time.",
+    "complexity": { "time": "O(n)", "space": "O(n)" },
+    "videoQuery": "find anagram mappings leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass FindAnagramMappingsTest {\n\n  private final FindAnagramMappings mappings = new FindAnagramMappings();\n\n  @Test\n  void testExample() {\n    int[] a = {12, 28, 46, 32, 50};\n    int[] b = {50, 12, 32, 46, 28};\n    assertArrayEquals(new int[]{4, 0, 3, 2, 1}, mappings.anagramMappings(a, b));\n  }\n\n  @Test\n  void testIdentity() {\n    assertArrayEquals(new int[]{0, 1, 2}, mappings.anagramMappings(new int[]{7, 8, 9}, new int[]{7, 8, 9}));\n  }\n}\n",
+    "viz": {
+      "input": "A = [12, 28, 46, 32, 50], B = [50, 12, 32, 46, 28]",
+      "panels": {
+        "map": { "kind": "map", "label": "value -> index in A", "entries": [[12, 0], [28, 1], [46, 2], [32, 3], [50, 4]] },
+        "B": { "kind": "array", "values": [50, 12, 32, 46, 28] },
+        "P": { "kind": "array", "values": [null, null, null, null, null] }
+      },
+      "frames": [
+        { "msg": "Index every value of A in a map.", "set": {} },
+        { "msg": "B[0] = 50 -> map says 4.", "set": { "B": { "marks": { "0": "active" } }, "map": { "marks": { "50": "good" } }, "P": { "values": [4, null, null, null, null] } } },
+        { "msg": "B[1] = 12 -> 0. B[2] = 32 -> 3.", "set": { "B": { "marks": { "1": "active", "2": "active" } }, "map": { "marks": { "12": "good", "32": "good" } }, "P": { "values": [4, 0, 3, null, null] } } },
+        { "msg": "B[3] = 46 -> 2. B[4] = 28 -> 1. P = [4, 0, 3, 2, 1].", "set": { "B": { "marks": { "3": "active", "4": "active" } }, "map": { "marks": { "46": "good", "28": "good" } }, "P": { "values": [4, 0, 3, 2, 1], "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "find-common-characters",
+    "title": "Find Common Characters",
+    "topics": ["Strings", "Hashing", "Counting"],
+    "statement": "Given an array of words, return every character that appears in **all** of the words, including duplicates. If a character appears twice in every word, include it twice. The order does not matter.\n\nImplement `List<String> commonChars(String[] A)`.",
+    "examples": [
+      { "input": "A = [\"bella\", \"label\", \"roller\"]", "output": "[\"e\", \"l\", \"l\"]" },
+      { "input": "A = [\"cool\", \"lock\", \"cook\"]", "output": "[\"c\", \"o\"]" }
+    ],
+    "constraints": ["1 <= A.length <= 100", "Lowercase letters only"],
+    "hints": ["For each letter, the answer contains it min(count in each word) times."],
+    "approach": "## Minimum count per letter\nA letter can appear in the answer only as many times as it appears in the word that has the **fewest** of it.\n\n1. Keep `minCount[26]`, initialised to infinity.\n2. For each word, count its letters and set `minCount[c] = min(minCount[c], count[c])`.\n3. Output each letter `minCount[c]` times.\n\nThe reference loops letter by letter over all words, which is the same idea (26 passes). Counting each word once is faster: O(total characters).",
+    "complexity": { "time": "O(total length)", "space": "O(1) (26 counters)" },
+    "videoQuery": "find common characters leetcode java",
+    "viz": {
+      "input": "A = [\"bella\", \"label\", \"roller\"]",
+      "panels": {
+        "counts": { "kind": "map", "label": "min count so far", "entries": [["b", 1], ["e", 1], ["l", 2], ["a", 1]] },
+        "result": { "kind": "array", "values": [], "showIndex": false }
+      },
+      "frames": [
+        { "msg": "\"bella\": b1 e1 l2 a1.", "set": {} },
+        { "msg": "\"label\" has l2 a1 b1 e1: minimums stay the same.", "set": { "counts": { "marks": { "l": "active" } } } },
+        { "msg": "\"roller\" has r2 o1 l2 e1, but no b or a. b and a drop to 0.", "set": { "counts": { "entries": [["b", 0], ["e", 1], ["l", 2], ["a", 0]], "marks": { "b": "bad", "a": "bad", "e": "good", "l": "good" } } } },
+        { "msg": "Output e once and l twice: [e, l, l].", "set": { "result": { "values": ["e", "l", "l"], "marks": { "0": "good", "1": "good", "2": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "find-complement",
+    "title": "Number Complement",
+    "difficulty": "Easy",
+    "topics": ["Bit Manipulation"],
+    "statement": "The **complement** of a positive integer flips every bit of its binary representation (ignoring leading zeros). For example, 5 is `101`, so its complement is `010` = 2.\n\nImplement `int findComplement(int num)`.",
+    "examples": [
+      { "input": "num = 5", "output": "2" },
+      { "input": "num = 1", "output": "0" },
+      { "input": "num = 10", "output": "5", "explanation": "1010 -> 0101." }
+    ],
+    "constraints": ["1 <= num < 2^31"],
+    "hints": ["~num flips too many bits (the leading zeros as well).", "XOR with a mask of all ones that is exactly as long as num."],
+    "approach": "## Bit by bit (the reference)\nRead the bits from lowest to highest with `% 2` and `/ 2`, flip each, and rebuild the number with powers of two.\n\n## Mask trick\nBuild `mask` = all ones with the same bit length as `num`, e.g. for `101` the mask is `111`. Then `num ^ mask` flips exactly those bits.\n\n```\nmask = 1\nwhile mask < num: mask = (mask << 1) | 1\nreturn num ^ mask\n```\nOr in one line: `mask = Integer.highestOneBit(num) * 2 - 1` (careful near 2^31).",
+    "complexity": { "time": "O(log n)", "space": "O(1)" },
+    "videoQuery": "number complement leetcode java bit manipulation",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass FindComplementTest {\n\n  private final FindComplement complement = new FindComplement();\n\n  @Test\n  void testFive() {\n    assertEquals(2, complement.findComplement(5));\n  }\n\n  @Test\n  void testOne() {\n    assertEquals(0, complement.findComplement(1));\n  }\n\n  @Test\n  void testTen() {\n    assertEquals(5, complement.findComplement(10));\n  }\n\n  @Test\n  void testAllOnes() {\n    assertEquals(0, complement.findComplement(7));\n  }\n}\n",
+    "viz": {
+      "input": "num = 10 (binary 1010)",
+      "panels": {
+        "num": { "kind": "array", "label": "num", "values": ["1", "0", "1", "0"] },
+        "mask": { "kind": "array", "label": "mask", "values": ["1", "1", "1", "1"] },
+        "result": { "kind": "array", "label": "num XOR mask", "values": [null, null, null, null] }
+      },
+      "frames": [
+        { "msg": "num = 1010 has 4 bits, so the mask is 1111.", "set": { "mask": { "marks": { "0": "active", "1": "active", "2": "active", "3": "active" } } } },
+        { "msg": "XOR flips each bit where the mask is 1: 1010 ^ 1111 = 0101.", "set": { "result": { "values": ["0", "1", "0", "1"], "marks": { "1": "good", "3": "good" } } } },
+        { "msg": "0101 = 5.", "set": {} }
+      ]
+    }
+  },
+  {
+    "id": "find-minimum-in-rotated-sorted-array",
+    "title": "Find Minimum in Rotated Sorted Array",
+    "topics": ["Arrays", "Binary Search"],
+    "statement": "An array of **distinct** numbers sorted in ascending order has been rotated some number of times, e.g. `[0,1,2,4,5,6,7]` might become `[4,5,6,7,0,1,2]`. Return the minimum element in O(log n) time.\n\nImplement `int findMin(int[] nums)`.",
+    "examples": [
+      { "input": "nums = [3, 4, 5, 1, 2]", "output": "1" },
+      { "input": "nums = [4, 5, 6, 7, 0, 1, 2]", "output": "0" },
+      { "input": "nums = [11, 13, 15, 17]", "output": "11" }
+    ],
+    "constraints": ["1 <= n <= 5000", "All values are unique"],
+    "hints": ["Compare the middle element with the rightmost element.", "If nums[mid] > nums[right], the drop (the minimum) is to the right of mid."],
+    "approach": "## Binary search against the right end\nThe array is two sorted runs; the minimum is the first element of the second run.\n\nCompare `nums[mid]` with `nums[right]`:\n- `nums[mid] > nums[right]`: mid is in the first (larger) run, so the minimum is strictly to the right: `left = mid + 1`.\n- otherwise: mid is in the second run, so the minimum is at mid or to its left: `right = mid`.\n\nStop when `left == right`; that index holds the minimum. Comparing with the right end (not the left) also handles the un-rotated case correctly.",
+    "complexity": { "time": "O(log n)", "space": "O(1)" },
+    "videoQuery": "find minimum in rotated sorted array leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [4, 5, 6, 7, 0, 1, 2]",
+      "panels": {
+        "nums": { "kind": "array", "values": [4, 5, 6, 7, 0, 1, 2], "pointers": { "left": 0, "right": 6 } }
+      },
+      "frames": [
+        { "msg": "left = 0, right = 6. mid = 3: nums[3] = 7 > nums[6] = 2, so the minimum is right of mid. left = 4.", "set": { "nums": { "pointers": { "left": 0, "mid": 3, "right": 6 }, "window": [0, 6], "marks": { "3": "active" } } } },
+        { "msg": "left = 4, right = 6. mid = 5: nums[5] = 1 <= 2, so the minimum is at mid or left of it. right = 5.", "set": { "nums": { "pointers": { "left": 4, "mid": 5, "right": 6 }, "window": [4, 6], "marks": { "0": "muted", "1": "muted", "2": "muted", "3": "muted", "5": "active" } } } },
+        { "msg": "left = 4, right = 5. mid = 4: nums[4] = 0 <= 1. right = 4.", "set": { "nums": { "pointers": { "left": 4, "mid": 4, "right": 5 }, "window": [4, 5], "marks": { "0": "muted", "1": "muted", "2": "muted", "3": "muted", "4": "active" } } } },
+        { "msg": "left == right == 4. The minimum is 0.", "set": { "nums": { "pointers": { "left": 4, "right": 4 }, "window": null, "marks": { "0": "muted", "1": "muted", "2": "muted", "3": "muted", "4": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "find-pivot-index",
+    "title": "Find Pivot Index",
+    "topics": ["Arrays", "Prefix Sum"],
+    "statement": "The **pivot index** is the index where the sum of all numbers strictly to its left equals the sum of all numbers strictly to its right. Return the leftmost pivot index, or `-1` if none exists.\n\nImplement `int pivotIndex(int[] nums)`.",
+    "examples": [
+      { "input": "nums = [1, 7, 3, 6, 5, 6]", "output": "3", "explanation": "Left: 1 + 7 + 3 = 11. Right: 5 + 6 = 11." },
+      { "input": "nums = [1, 2, 3]", "output": "-1" },
+      { "input": "nums = [2, 1, -1]", "output": "0", "explanation": "Left sum is 0 (nothing), right is 1 + -1 = 0." }
+    ],
+    "constraints": ["1 <= n <= 10^4", "-1000 <= nums[i] <= 1000"],
+    "hints": ["rightSum = total - leftSum - nums[i].", "Keep a running leftSum."],
+    "approach": "## Running sums\nCompute the total first. Then walk left to right with `leftSum = 0`:\n- `rightSum = total - leftSum - nums[i]` (the reference keeps `rightSum` and subtracts `nums[i]` as it goes).\n- If `leftSum == rightSum`, return `i`.\n- Add `nums[i]` to `leftSum`.\n\nTwo passes, no extra arrays.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "find pivot index leetcode java prefix sum",
+    "viz": {
+      "input": "nums = [1, 7, 3, 6, 5, 6]",
+      "panels": {
+        "nums": { "kind": "array", "values": [1, 7, 3, 6, 5, 6] },
+        "state": { "kind": "vars", "values": { "leftSum": 0, "rightSum": 28 } }
+      },
+      "frames": [
+        { "msg": "Total = 28.", "set": {} },
+        { "msg": "i = 0: right = 28 - 1 = 27, left = 0. Not equal. left becomes 1.", "set": { "nums": { "pointers": { "i": 0 } }, "state": { "values": { "leftSum": 0, "rightSum": 27 } } } },
+        { "msg": "i = 1: right = 20, left = 1. No. left = 8.", "set": { "nums": { "pointers": { "i": 1 } }, "state": { "values": { "leftSum": 1, "rightSum": 20 } } } },
+        { "msg": "i = 2: right = 17, left = 8. No. left = 11.", "set": { "nums": { "pointers": { "i": 2 } }, "state": { "values": { "leftSum": 8, "rightSum": 17 } } } },
+        { "msg": "i = 3: right = 11, left = 11. Equal! Pivot index 3.", "set": { "nums": { "pointers": { "i": 3 }, "marks": { "0": "active", "1": "active", "2": "active", "3": "good", "4": "active", "5": "active" } }, "state": { "values": { "leftSum": 11, "rightSum": 11 }, "marks": { "leftSum": "good", "rightSum": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "find-the-difference",
+    "title": "Find the Difference",
+    "difficulty": "Easy",
+    "topics": ["Strings", "Hashing", "Bit Manipulation"],
+    "statement": "String `t` is made by shuffling string `s` and adding **one more** letter at a random position. Return the added letter.\n\nImplement `char findTheDifference(String s, String t)`.",
+    "examples": [
+      { "input": "s = \"abcd\", t = \"abcde\"", "output": "'e'" },
+      { "input": "s = \"\", t = \"y\"", "output": "'y'" }
+    ],
+    "constraints": ["0 <= s.length <= 1000", "t.length == s.length + 1"],
+    "hints": ["Count letters of s, then subtract letters of t.", "Or XOR every character of both strings: pairs cancel out."],
+    "approach": "## Counting\nCount each letter of `s`. Walk `t` and decrement; the first letter whose count goes below zero is the extra one.\n\n## XOR trick\n`x ^ x = 0` and `x ^ 0 = x`. XOR all characters of `s` and `t` together: every letter present in both cancels, leaving only the added letter.\n\n## Sum trick\n`sum(t) - sum(s)` (as char codes) is the extra letter's code.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "find the difference leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass FindTheDifferenceTest {\n\n  private final FindTheDifference difference = new FindTheDifference();\n\n  @Test\n  void testAddedAtEnd() {\n    assertEquals('e', difference.findTheDifference(\"abcd\", \"abcde\"));\n  }\n\n  @Test\n  void testEmptySource() {\n    assertEquals('y', difference.findTheDifference(\"\", \"y\"));\n  }\n\n  @Test\n  void testDuplicateLetterAdded() {\n    assertEquals('a', difference.findTheDifference(\"ab\", \"aba\"));\n  }\n}\n",
+    "viz": {
+      "input": "s = \"abcd\", t = \"abcde\"",
+      "panels": {
+        "counts": { "kind": "map", "label": "counts from s", "entries": [["a", 1], ["b", 1], ["c", 1], ["d", 1]] },
+        "t": { "kind": "array", "values": ["a", "b", "c", "d", "e"] }
+      },
+      "frames": [
+        { "msg": "Count the letters of s.", "set": {} },
+        { "msg": "Subtract the letters of t: a, b, c, d each go to 0.", "set": { "counts": { "entries": [["a", 0], ["b", 0], ["c", 0], ["d", 0]] }, "t": { "marks": { "0": "done", "1": "done", "2": "done", "3": "done" } } } },
+        { "msg": "'e' goes to -1: it was not in s. Answer: 'e'.", "set": { "counts": { "entries": [["a", 0], ["b", 0], ["c", 0], ["d", 0], ["e", -1]], "marks": { "e": "good" } }, "t": { "marks": { "0": "done", "1": "done", "2": "done", "3": "done", "4": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "find-the-duplicate-number",
+    "title": "Find the Duplicate Number",
+    "topics": ["Arrays", "Two Pointers", "Binary Search"],
+    "statement": "`nums` has `n + 1` integers, each in `[1, n]`, so at least one value repeats. There is exactly **one** repeated value (it may repeat more than twice). Return it without modifying the array and using O(1) extra space.\n\nImplement `findDuplicate(int[] nums)` (Floyd's cycle detection), plus `findDuplicatesSorting` and `findDuplicatesHashSet` for comparison.",
+    "examples": [
+      { "input": "nums = [1, 3, 4, 2, 2]", "output": "2" },
+      { "input": "nums = [3, 1, 3, 4, 2]", "output": "3" }
+    ],
+    "constraints": ["1 <= n <= 10^5", "1 <= nums[i] <= n"],
+    "hints": ["Treat i -> nums[i] as a linked list.", "Two indices point to the same value: that creates a cycle, and the duplicate is where the cycle begins."],
+    "approach": "## Simple ways (break a rule)\n- **HashSet**: O(n) space.\n- **Sort** and look for equal neighbours: modifies the array.\n\n## Floyd's cycle detection\nView the array as a linked list where index `i` points to `nums[i]`. Start at index 0 (no value points to 0, since values are 1..n). Because two indices hold the duplicate value, two arrows point to the same node: the list has a cycle, and the duplicate is the **entrance** of the cycle.\n\n1. **Phase 1**: `slow = nums[slow]`, `fast = nums[nums[fast]]` until they meet inside the cycle.\n2. **Phase 2**: reset `slow = 0`; move both one step at a time. They meet at the cycle entrance, which is the duplicate.\n\nSame algorithm as finding where a linked list cycle starts.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "find the duplicate number floyd cycle leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [1, 3, 4, 2, 2]  (arrows: 0->1, 1->3, 2->4, 3->2, 4->2)",
+      "panels": {
+        "nums": { "kind": "array", "values": [1, 3, 4, 2, 2], "pointers": { "slow": 0, "fast": 0 } }
+      },
+      "frames": [
+        { "msg": "Index i points to index nums[i]. Both pointers start at 0.", "set": {} },
+        { "msg": "slow = nums[0] = 1. fast = nums[nums[0]] = 3.", "set": { "nums": { "pointers": { "slow": 1, "fast": 3 } } } },
+        { "msg": "slow = nums[1] = 3. fast = nums[nums[3]] = nums[2] = 4.", "set": { "nums": { "pointers": { "slow": 3, "fast": 4 } } } },
+        { "msg": "slow = nums[3] = 2. fast = nums[nums[4]] = nums[2] = 4.", "set": { "nums": { "pointers": { "slow": 2, "fast": 4 } } } },
+        { "msg": "slow = nums[2] = 4. fast = nums[nums[4]] = 4. They meet at 4 (inside the cycle 2 -> 4 -> 2).", "set": { "nums": { "pointers": { "slow": 4, "fast": 4 }, "marks": { "4": "active" } } } },
+        { "msg": "Phase 2: slow restarts at 0. Step both by one: slow 0 -> 1 -> 3 -> 2, fast 4 -> 2 -> 4 -> 2.", "set": { "nums": { "pointers": { "slow": 2, "fast": 2 }, "marks": { "2": "good" } } } },
+        { "msg": "They meet at index 2: the cycle entrance. The duplicate value is 2.", "set": { "nums": { "marks": { "3": "good", "4": "good" } } } }
+      ]
+    }
+  }
+]

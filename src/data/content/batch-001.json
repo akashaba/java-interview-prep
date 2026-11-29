@@ -1,0 +1,314 @@
+[
+  {
+    "id": "add-digits",
+    "title": "Add Digits",
+    "difficulty": "Easy",
+    "topics": ["Math"],
+    "statement": "Given a non-negative integer `num`, keep adding its digits together until only a single digit is left, and return that digit.\n\nImplement `int addDigits(int num)`. Try to do it without any loop or recursion.",
+    "examples": [
+      { "input": "num = 38", "output": "2", "explanation": "3 + 8 = 11, then 1 + 1 = 2." },
+      { "input": "num = 0", "output": "0" }
+    ],
+    "constraints": ["0 <= num <= 2^31 - 1"],
+    "hints": ["Write down the answers for 1..20. Do you see a repeating cycle?", "The result is closely related to num % 9."],
+    "approach": "## Simulation\nRepeatedly split the number into digits and sum them until it is below 10. That works but needs loops.\n\n## Digital root (O(1))\nA number and the sum of its digits leave the **same remainder when divided by 9** (because 10 = 9 + 1, so every power of 10 is 1 more than a multiple of 9). So the final single digit is just `num % 9`, except:\n- a multiple of 9 (but not 0) should give **9**, not 0\n- 0 should give 0\n\nThe formula `1 + (num - 1) % 9` handles both cases at once: it maps 1..9 to 1..9, 10 to 1, 18 to 9, and 0 to 0 (Java's `%` keeps the sign, so `(-1) % 9 = -1`).",
+    "complexity": { "time": "O(1)", "space": "O(1)" },
+    "videoQuery": "add digits digital root leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass AddDigitsTest {\n\n  private final AddDigits addDigits = new AddDigits();\n\n  @Test\n  void testTwoRounds() {\n    assertEquals(2, addDigits.addDigits(38));\n  }\n\n  @Test\n  void testZero() {\n    assertEquals(0, addDigits.addDigits(0));\n  }\n\n  @Test\n  void testMultipleOfNine() {\n    assertEquals(9, addDigits.addDigits(18));\n    assertEquals(9, addDigits.addDigits(9));\n  }\n\n  @Test\n  void testLarge() {\n    assertEquals(1, addDigits.addDigits(1000000));\n    assertEquals(1, addDigits.addDigits(Integer.MAX_VALUE));\n  }\n}\n",
+    "viz": {
+      "input": "num = 38",
+      "panels": {
+        "digits": { "kind": "array", "label": "digits", "values": [3, 8], "showIndex": false },
+        "state": { "kind": "vars", "values": { "num": 38 } }
+      },
+      "frames": [
+        { "msg": "Start with 38. It has two digits, so keep going.", "set": { "digits": { "marks": { "0": "active", "1": "active" } } } },
+        { "msg": "3 + 8 = 11. Still two digits.", "set": { "digits": { "values": [1, 1] }, "state": { "values": { "num": 11 }, "marks": { "num": "active" } } } },
+        { "msg": "1 + 1 = 2. Only one digit left, so the answer is 2.", "set": { "digits": { "values": [2], "marks": { "0": "good" } }, "state": { "values": { "num": 2 }, "marks": { "num": "good" } } } },
+        { "msg": "Shortcut: 1 + (38 - 1) % 9 = 1 + 37 % 9 = 1 + 1 = 2. Same answer, no loop.", "set": { "state": { "values": { "num": 2, "1 + (num - 1) % 9": 2 }, "marks": { "1 + (num - 1) % 9": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "add-two-numbers",
+    "title": "Add Two Numbers",
+    "topics": ["Linked Lists", "Math"],
+    "statement": "You are given two non-empty linked lists that each represent a non-negative integer. The digits are stored in **reverse order** (the head is the ones digit) and each node holds one digit.\n\nAdd the two numbers and return the sum as a linked list in the same reverse format.\n\nImplement `ListNode addTwoNumbers(ListNode l1, ListNode l2)`.",
+    "examples": [
+      { "input": "l1 = 2 -> 4 -> 3, l2 = 5 -> 6 -> 4", "output": "7 -> 0 -> 8", "explanation": "342 + 465 = 807." },
+      { "input": "l1 = 9 -> 9, l2 = 1", "output": "0 -> 0 -> 1", "explanation": "99 + 1 = 100." }
+    ],
+    "constraints": ["1 <= nodes in each list <= 100", "0 <= Node.val <= 9", "No leading zeros except the number 0"],
+    "hints": ["The lists are already in the order you add digits by hand: ones first.", "Carry a 1 to the next position when a sum reaches 10."],
+    "approach": "## Grade-school addition\nBecause the ones digit comes first, you can walk both lists together, exactly like adding numbers on paper from right to left.\n\n1. Create a **dummy** head node so you never special-case the first digit.\n2. While either list has nodes:\n   - `sum = carry + (l1 digit if any) + (l2 digit if any)`\n   - new digit = `sum % 10`, new carry = `sum / 10`\n   - append the digit and advance the pointers\n3. If a carry of 1 is left over, append one more node.\n4. Return `dummy.next`.\n\nLists of different lengths are handled because a finished list simply contributes 0.",
+    "complexity": { "time": "O(max(m, n))", "space": "O(max(m, n)) for the result" },
+    "videoQuery": "add two numbers linked list leetcode java nikhil lohia",
+    "viz": {
+      "input": "l1 = 2 -> 4 -> 3 (342), l2 = 5 -> 6 -> 4 (465)",
+      "panels": {
+        "l1": { "kind": "list", "values": [2, 4, 3], "pointers": { "l1": 0 } },
+        "l2": { "kind": "list", "values": [5, 6, 4], "pointers": { "l2": 0 } },
+        "result": { "kind": "list", "values": [] },
+        "state": { "kind": "vars", "values": { "sum": 0, "carry": 0 } }
+      },
+      "frames": [
+        { "msg": "Both lists start at the ones digit. carry = 0.", "set": {} },
+        { "msg": "Ones: 2 + 5 + carry 0 = 7. Digit 7, carry 0.", "set": { "l1": { "marks": { "0": "active" } }, "l2": { "marks": { "0": "active" } }, "result": { "values": [7], "marks": { "0": "good" } }, "state": { "values": { "sum": 7, "carry": 0 } } } },
+        { "msg": "Tens: 4 + 6 + 0 = 10. Write 0, carry 1 to the next position.", "set": { "l1": { "pointers": { "l1": 1 }, "marks": { "1": "active" } }, "l2": { "pointers": { "l2": 1 }, "marks": { "1": "active" } }, "result": { "values": [7, 0], "marks": { "1": "good" } }, "state": { "values": { "sum": 10, "carry": 1 }, "marks": { "carry": "active" } } } },
+        { "msg": "Hundreds: 3 + 4 + carry 1 = 8. Digit 8, carry 0.", "set": { "l1": { "pointers": { "l1": 2 }, "marks": { "2": "active" } }, "l2": { "pointers": { "l2": 2 }, "marks": { "2": "active" } }, "result": { "values": [7, 0, 8], "marks": { "2": "good" } }, "state": { "values": { "sum": 8, "carry": 0 }, "marks": {} } } },
+        { "msg": "Both lists are done and no carry is left. Result 7 -> 0 -> 8, which is 807 = 342 + 465.", "set": { "l1": { "pointers": {}, "marks": {} }, "l2": { "pointers": {}, "marks": {} }, "result": { "marks": { "0": "good", "1": "good", "2": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "add-two-numbers-ii",
+    "title": "Add Two Numbers II",
+    "topics": ["Linked Lists", "Stacks", "Math"],
+    "statement": "Two non-empty linked lists each represent a non-negative integer, with the **most significant digit first** (the head is the leading digit). Add the numbers and return the sum as a linked list in the same order.\n\nImplement `ListNode addTwoNumbers(ListNode l1, ListNode l2)` without reversing the input lists.",
+    "examples": [
+      { "input": "l1 = 7 -> 2 -> 4 -> 3, l2 = 5 -> 6 -> 4", "output": "7 -> 8 -> 0 -> 7", "explanation": "7243 + 564 = 7807." },
+      { "input": "l1 = 5, l2 = 5", "output": "1 -> 0" }
+    ],
+    "constraints": ["1 <= nodes in each list <= 100", "0 <= Node.val <= 9"],
+    "hints": ["Addition starts from the last digit, but a singly linked list can only be walked forwards.", "Push the digits onto stacks so you can pop them from the back."],
+    "approach": "## Use two stacks\nWe must add from the ones digit, which is at the **end** of each list. Push all digits of each list onto its own stack; popping then gives digits from least to most significant.\n\n## Build the answer backwards\nEach new digit belongs **in front** of the digits already computed, so prepend nodes:\n1. Pop one digit from each stack (0 if a stack is empty), add the carry.\n2. Create a node with `sum % 10` and point it at the current head of the answer.\n3. `carry = sum / 10`.\n4. When both stacks are empty, prepend a final `1` if a carry remains.\n\nPrepending means no reversal is ever needed.",
+    "complexity": { "time": "O(m + n)", "space": "O(m + n) for the stacks" },
+    "videoQuery": "add two numbers II leetcode java stack",
+    "viz": {
+      "input": "l1 = 7 -> 2 -> 4 -> 3, l2 = 5 -> 6 -> 4",
+      "panels": {
+        "s1": { "kind": "stack", "label": "stack 1", "values": [7, 2, 4, 3] },
+        "s2": { "kind": "stack", "label": "stack 2", "values": [5, 6, 4] },
+        "answer": { "kind": "list", "values": [] },
+        "state": { "kind": "vars", "values": { "sum": 0, "carry": 0 } }
+      },
+      "frames": [
+        { "msg": "Push every digit onto a stack. The ones digits (3 and 4) are now on top.", "set": { "s1": { "marks": { "3": "active" } }, "s2": { "marks": { "2": "active" } } } },
+        { "msg": "Pop 3 and 4: 3 + 4 + 0 = 7. Prepend 7.", "set": { "s1": { "values": [7, 2, 4], "marks": { "2": "active" } }, "s2": { "values": [5, 6], "marks": { "1": "active" } }, "answer": { "values": [7], "marks": { "0": "good" } }, "state": { "values": { "sum": 7, "carry": 0 } } } },
+        { "msg": "Pop 4 and 6: 4 + 6 + 0 = 10. Prepend 0, carry 1.", "set": { "s1": { "values": [7, 2], "marks": { "1": "active" } }, "s2": { "values": [5], "marks": { "0": "active" } }, "answer": { "values": [0, 7], "marks": { "0": "good" } }, "state": { "values": { "sum": 10, "carry": 1 }, "marks": { "carry": "active" } } } },
+        { "msg": "Pop 2 and 5: 2 + 5 + 1 = 8. Prepend 8, carry 0.", "set": { "s1": { "values": [7], "marks": { "0": "active" } }, "s2": { "values": [], "marks": {} }, "answer": { "values": [8, 0, 7], "marks": { "0": "good" } }, "state": { "values": { "sum": 8, "carry": 0 }, "marks": {} } } },
+        { "msg": "Stack 2 is empty. Pop 7 from stack 1: 7 + 0 = 7. Prepend 7.", "set": { "s1": { "values": [], "marks": {} }, "answer": { "values": [7, 8, 0, 7], "marks": { "0": "good" } }, "state": { "values": { "sum": 7, "carry": 0 } } } },
+        { "msg": "Both stacks empty, no carry. Answer 7 -> 8 -> 0 -> 7 = 7807.", "set": { "answer": { "marks": { "0": "good", "1": "good", "2": "good", "3": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "almost-palindromes",
+    "title": "Almost Palindromes",
+    "difficulty": "Easy",
+    "topics": ["Strings", "Two Pointers"],
+    "statement": "A string is a palindrome when it reads the same forwards and backwards. Measure how far a string is from being a palindrome: compare the string with its reverse and count the positions where the characters differ.\n\nImplement `static int almost_palindromes(String str)`. A palindrome returns `0`. Note that every mismatched mirror pair is counted twice (once from each side).",
+    "examples": [
+      { "input": "str = \"abca\"", "output": "2", "explanation": "Reverse is \"acba\". Positions 1 and 2 differ." },
+      { "input": "str = \"racecar\"", "output": "0" },
+      { "input": "str = \"abcd\"", "output": "4" }
+    ],
+    "constraints": ["0 <= str.length <= 10^5"],
+    "hints": ["Position i in the reverse holds str.charAt(n - 1 - i).", "You do not need to build the reversed string at all."],
+    "approach": "## Compare with the reverse\nBuild `reversed` with `new StringBuilder(str).reverse()` and count indices `i` where `str.charAt(i) != reversed.charAt(i)`.\n\n## Without extra memory\n`reversed.charAt(i)` is just `str.charAt(n - 1 - i)`, so you can compare the string with itself using two pointers moving towards the middle. Each mismatched pair counts twice in this problem's definition, so add 2 per mismatch found in the first half.\n\nTo find the **minimum number of changes** needed to make a palindrome, you would count each mismatched pair once (that is the answer divided by 2).",
+    "complexity": { "time": "O(n)", "space": "O(n) with a reversed copy, O(1) with two pointers" },
+    "videoQuery": "check palindrome string two pointers java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass AlmostPalindromesTest {\n\n  @Test\n  void testOneMismatchedPair() {\n    assertEquals(2, AlmostPalindromes.almost_palindromes(\"abca\"));\n  }\n\n  @Test\n  void testPalindrome() {\n    assertEquals(0, AlmostPalindromes.almost_palindromes(\"racecar\"));\n    assertEquals(0, AlmostPalindromes.almost_palindromes(\"a\"));\n  }\n\n  @Test\n  void testAllDifferent() {\n    assertEquals(4, AlmostPalindromes.almost_palindromes(\"abcd\"));\n  }\n\n  @Test\n  void testEmpty() {\n    assertEquals(0, AlmostPalindromes.almost_palindromes(\"\"));\n  }\n}\n",
+    "viz": {
+      "input": "str = \"abca\"",
+      "panels": {
+        "str": { "kind": "array", "values": ["a", "b", "c", "a"] },
+        "reversed": { "kind": "array", "values": ["a", "c", "b", "a"] },
+        "state": { "kind": "vars", "values": { "count": 0 } }
+      },
+      "frames": [
+        { "msg": "Line the string up with its reverse and compare position by position.", "set": {} },
+        { "msg": "i = 0: 'a' vs 'a' match.", "set": { "str": { "pointers": { "i": 0 }, "marks": { "0": "good" } }, "reversed": { "pointers": { "i": 0 }, "marks": { "0": "good" } } } },
+        { "msg": "i = 1: 'b' vs 'c' differ. count = 1.", "set": { "str": { "pointers": { "i": 1 }, "marks": { "0": "good", "1": "bad" } }, "reversed": { "pointers": { "i": 1 }, "marks": { "0": "good", "1": "bad" } }, "state": { "values": { "count": 1 }, "marks": { "count": "active" } } } },
+        { "msg": "i = 2: 'c' vs 'b' differ. count = 2 (the same pair seen from the other side).", "set": { "str": { "pointers": { "i": 2 }, "marks": { "0": "good", "1": "bad", "2": "bad" } }, "reversed": { "pointers": { "i": 2 }, "marks": { "0": "good", "1": "bad", "2": "bad" } }, "state": { "values": { "count": 2 } } } },
+        { "msg": "i = 3: 'a' vs 'a' match. Final count = 2.", "set": { "str": { "pointers": { "i": 3 }, "marks": { "0": "good", "1": "bad", "2": "bad", "3": "good" } }, "reversed": { "pointers": { "i": 3 }, "marks": { "0": "good", "1": "bad", "2": "bad", "3": "good" } }, "state": { "marks": { "count": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "array-nesting",
+    "title": "Array Nesting",
+    "difficulty": "Medium",
+    "topics": ["Arrays", "Graphs"],
+    "statement": "You are given an array `nums` of length `n` that is a permutation of `0..n-1`.\n\nStarting at some index `k`, build a set by repeatedly jumping: `nums[k]`, `nums[nums[k]]`, `nums[nums[nums[k]]]`, ... and stop just before a value would repeat.\n\nReturn the size of the largest such set. Implement `int findSetS(int[] nums)`.",
+    "examples": [
+      { "input": "nums = [5, 4, 0, 3, 1, 6, 2]", "output": "4", "explanation": "Starting at index 0: 5 -> 6 -> 2 -> 0, then 5 would repeat." }
+    ],
+    "constraints": ["1 <= n <= 10^5", "nums is a permutation of 0..n-1"],
+    "hints": ["A permutation splits into disjoint cycles.", "Once an index is part of a cycle, starting from it again gives the same cycle."],
+    "approach": "## Cycles in a permutation\nDraw an arrow from every index `i` to `nums[i]`. Because `nums` is a permutation, every index has exactly one arrow in and one arrow out, so the arrows form **disjoint cycles**. The set built from index `k` is exactly the cycle that contains `k`.\n\nSo the task is: **find the longest cycle**.\n\n## Visit each cycle once\nKeep a `visited` array. For each unvisited index, follow the arrows until you come back to the start, marking every index you touch and counting the steps. Keep the maximum count.\n\nEvery index is visited once in total, so the whole thing is linear.",
+    "complexity": { "time": "O(n)", "space": "O(n) for visited (O(1) if you mark inside nums)" },
+    "videoQuery": "array nesting leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass ArrayNestingTest {\n\n  private final ArrayNesting arrayNesting = new ArrayNesting();\n\n  @Test\n  void testExample() {\n    assertEquals(4, arrayNesting.findSetS(new int[]{5, 4, 0, 3, 1, 6, 2}));\n  }\n\n  @Test\n  void testIdentity() {\n    assertEquals(1, arrayNesting.findSetS(new int[]{0, 1, 2}));\n  }\n\n  @Test\n  void testSingleCycle() {\n    assertEquals(4, arrayNesting.findSetS(new int[]{1, 2, 3, 0}));\n  }\n\n  @Test\n  void testSingleElement() {\n    assertEquals(1, arrayNesting.findSetS(new int[]{0}));\n  }\n}\n",
+    "viz": {
+      "input": "nums = [5, 4, 0, 3, 1, 6, 2]",
+      "panels": {
+        "nums": { "kind": "array", "values": [5, 4, 0, 3, 1, 6, 2] },
+        "cycle": { "kind": "queue", "label": "current cycle", "values": [] },
+        "state": { "kind": "vars", "values": { "count": 0, "best": 0 } }
+      },
+      "frames": [
+        { "msg": "Each index points to nums[index]. Start at index 0.", "set": { "nums": { "pointers": { "at": 0 }, "marks": { "0": "active" } } } },
+        { "msg": "nums[0] = 5, jump to index 5.", "set": { "nums": { "pointers": { "at": 5 }, "marks": { "0": "done", "5": "active" } }, "cycle": { "values": [5] }, "state": { "values": { "count": 1, "best": 0 } } } },
+        { "msg": "nums[5] = 6, jump to index 6.", "set": { "nums": { "pointers": { "at": 6 }, "marks": { "0": "done", "5": "done", "6": "active" } }, "cycle": { "values": [5, 6] }, "state": { "values": { "count": 2, "best": 0 } } } },
+        { "msg": "nums[6] = 2, jump to index 2.", "set": { "nums": { "pointers": { "at": 2 }, "marks": { "0": "done", "5": "done", "6": "done", "2": "active" } }, "cycle": { "values": [5, 6, 2] }, "state": { "values": { "count": 3, "best": 0 } } } },
+        { "msg": "nums[2] = 0, back where we started. The cycle {5, 6, 2, 0} has size 4. best = 4.", "set": { "nums": { "pointers": {}, "marks": { "0": "good", "5": "good", "6": "good", "2": "good" } }, "cycle": { "values": [5, 6, 2, 0] }, "state": { "values": { "count": 4, "best": 4 }, "marks": { "best": "good" } } } },
+        { "msg": "Index 1 is unvisited: 1 -> 4 -> 1. Cycle size 2, best stays 4.", "set": { "nums": { "marks": { "0": "done", "5": "done", "6": "done", "2": "done", "1": "active", "4": "active" } }, "cycle": { "values": [4, 1] }, "state": { "values": { "count": 2, "best": 4 }, "marks": {} } } },
+        { "msg": "Index 3 points to itself: cycle size 1. Every index is visited, so the answer is 4.", "set": { "nums": { "marks": { "0": "done", "5": "done", "6": "done", "2": "done", "1": "done", "4": "done", "3": "done" } }, "cycle": { "values": [3] }, "state": { "values": { "count": 1, "best": 4 }, "marks": { "best": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "array-partition1",
+    "title": "Array Partition I",
+    "difficulty": "Easy",
+    "topics": ["Arrays", "Sorting", "Greedy"],
+    "statement": "Given an array `nums` of `2n` integers, group them into `n` pairs so that the sum of `min(a, b)` over all pairs is as **large** as possible. Return that maximum sum.\n\nImplement `int arrayPairSum(int[] nums)`.",
+    "examples": [
+      { "input": "nums = [1, 4, 3, 2]", "output": "4", "explanation": "Pairs (1, 2) and (3, 4): 1 + 3 = 4." },
+      { "input": "nums = [6, 2, 6, 5, 1, 2]", "output": "9", "explanation": "Pairs (1, 2), (2, 5), (6, 6): 1 + 2 + 6 = 9." }
+    ],
+    "constraints": ["1 <= n <= 10^4", "nums.length == 2n", "-10^4 <= nums[i] <= 10^4"],
+    "hints": ["The smallest number is always the min of its pair. Who should it be wasted on?", "Pair it with the second smallest so you lose as little as possible."],
+    "approach": "## Greedy after sorting\nThe smallest element will be the `min` of whatever pair it joins, so the larger partner is \"wasted\". To waste as little as possible, pair it with the **next smallest** element. Repeating this argument gives: sort the array and pair neighbours `(nums[0], nums[1]), (nums[2], nums[3]), ...`.\n\nThe min of each pair is the element at the even index, so the answer is `nums[0] + nums[2] + nums[4] + ...`.\n\nSince values are bounded (-10^4..10^4), a counting sort would make this O(n).",
+    "complexity": { "time": "O(n log n)", "space": "O(1) extra (in-place sort)" },
+    "videoQuery": "array partition I leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass ArrayPartition1Test {\n\n  private final ArrayPartition1 arrayPartition1 = new ArrayPartition1();\n\n  @Test\n  void testExample1() {\n    assertEquals(4, arrayPartition1.arrayPairSum(new int[]{1, 4, 3, 2}));\n  }\n\n  @Test\n  void testExample2() {\n    assertEquals(9, arrayPartition1.arrayPairSum(new int[]{6, 2, 6, 5, 1, 2}));\n  }\n\n  @Test\n  void testNegatives() {\n    assertEquals(-3, arrayPartition1.arrayPairSum(new int[]{-1, -2, 0, -1}));\n  }\n}\n",
+    "viz": {
+      "input": "nums = [1, 4, 3, 2]",
+      "panels": {
+        "nums": { "kind": "array", "values": [1, 4, 3, 2] },
+        "state": { "kind": "vars", "values": { "sum": 0 } }
+      },
+      "frames": [
+        { "msg": "Unsorted input. Sorting lets us pair each number with its closest neighbour.", "set": {} },
+        { "msg": "After sorting: [1, 2, 3, 4].", "set": { "nums": { "values": [1, 2, 3, 4] } } },
+        { "msg": "Pair (1, 2): min is 1. sum = 1.", "set": { "nums": { "window": [0, 1], "marks": { "0": "good" } }, "state": { "values": { "sum": 1 } } } },
+        { "msg": "Pair (3, 4): min is 3. sum = 4.", "set": { "nums": { "window": [2, 3], "marks": { "0": "done", "2": "good" } }, "state": { "values": { "sum": 4 }, "marks": { "sum": "good" } } } },
+        { "msg": "The answer is the sum of elements at even indices: 1 + 3 = 4.", "set": { "nums": { "window": null, "marks": { "0": "good", "2": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "ascii-distance",
+    "title": "ASCII Distance",
+    "difficulty": "Easy",
+    "topics": ["Strings", "Hashing", "Counting"],
+    "statement": "Given two lowercase strings `str1` and `str2`, find the characters that appear in **exactly one** of the two strings. For each such character, multiply its ASCII code by the number of times it occurs, and return the total.\n\nImplement `int distance(String str1, String str2)`.",
+    "examples": [
+      { "input": "str1 = \"thought\", str2 = \"sloughs\"", "output": "570", "explanation": "'t' appears only in str1 (twice): 116 * 2. 's' only in str2 (twice): 115 * 2. 'l' only in str2 (once): 108. Total 232 + 230 + 108 = 570." }
+    ],
+    "constraints": ["Strings contain only 'a'..'z'"],
+    "hints": ["Count characters with a frequency array of size 26.", "A character is in exactly one string when it is in the union but not in the intersection."],
+    "approach": "## Count and compare sets\n1. Count every character of both strings in one frequency array `histogram[26]`.\n2. Build `set1` (characters of `str1`) and `set2` (characters of `str2`).\n3. Characters in exactly one string = **symmetric difference** = union minus intersection.\n4. For each of those characters `c`, add `c * histogram[c - 'a']` (the cast to int gives its ASCII code).\n\nFor a character in only one string, the shared histogram only holds that string's count, so mixing both counts in one array is safe.",
+    "complexity": { "time": "O(n + m)", "space": "O(1) (at most 26 letters)" },
+    "videoQuery": "set symmetric difference java strings",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass AsciiDistanceTest {\n\n  private final AsciiDistance asciiDistance = new AsciiDistance();\n\n  @Test\n  void testExample() {\n    assertEquals(570, asciiDistance.distance(\"thought\", \"sloughs\"));\n  }\n\n  @Test\n  void testSameLetters() {\n    assertEquals(0, asciiDistance.distance(\"abc\", \"cab\"));\n  }\n\n  @Test\n  void testNothingShared() {\n    assertEquals('a' * 2 + 'b', asciiDistance.distance(\"aa\", \"b\"));\n  }\n}\n",
+    "viz": {
+      "input": "str1 = \"thought\", str2 = \"sloughs\"",
+      "panels": {
+        "counts1": { "kind": "map", "label": "letters in str1 (count)", "entries": [["t", 2], ["h", 2], ["o", 1], ["u", 1], ["g", 1]] },
+        "counts2": { "kind": "map", "label": "letters in str2 (count)", "entries": [["s", 2], ["l", 1], ["o", 1], ["u", 1], ["g", 1], ["h", 1]] },
+        "state": { "kind": "vars", "values": { "sum": 0 } }
+      },
+      "frames": [
+        { "msg": "Count the letters of each string.", "set": {} },
+        { "msg": "Shared letters h, o, u, g appear in both strings, so they are ignored.", "set": { "counts1": { "marks": { "h": "muted", "o": "muted", "u": "muted", "g": "muted" } }, "counts2": { "marks": { "h": "muted", "o": "muted", "u": "muted", "g": "muted" } } } },
+        { "msg": "'t' is only in str1, 2 times: 116 * 2 = 232.", "set": { "counts1": { "marks": { "h": "muted", "o": "muted", "u": "muted", "g": "muted", "t": "good" } }, "state": { "values": { "sum": 232 } } } },
+        { "msg": "'s' is only in str2, 2 times: 115 * 2 = 230. sum = 462.", "set": { "counts2": { "marks": { "h": "muted", "o": "muted", "u": "muted", "g": "muted", "s": "good" } }, "state": { "values": { "sum": 462 } } } },
+        { "msg": "'l' is only in str2, once: 108. sum = 570.", "set": { "counts2": { "marks": { "h": "muted", "o": "muted", "u": "muted", "g": "muted", "s": "good", "l": "good" } }, "state": { "values": { "sum": 570 }, "marks": { "sum": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "assign-cookies",
+    "title": "Assign Cookies",
+    "difficulty": "Easy",
+    "topics": ["Arrays", "Greedy", "Sorting", "Two Pointers"],
+    "statement": "Each child `i` has a greed factor `g[i]`: the minimum cookie size that makes them content. Each cookie `j` has a size `s[j]`. A child can get at most one cookie, and is content when `s[j] >= g[i]`.\n\nReturn the maximum number of content children. Implement `int findContentChildren(int[] g, int[] s)`.",
+    "examples": [
+      { "input": "g = [1, 2, 3], s = [1, 1]", "output": "1" },
+      { "input": "g = [1, 2], s = [1, 2, 3]", "output": "2" }
+    ],
+    "constraints": ["0 <= g.length, s.length <= 3 * 10^4", "1 <= g[i], s[j] <= 2^31 - 1"],
+    "hints": ["Satisfy the least greedy child first.", "Give each child the smallest cookie that is big enough."],
+    "approach": "## Greedy with two pointers\nSort both arrays. Then walk the cookies from smallest to largest while pointing at the least greedy child that is not yet content:\n- If the current cookie is big enough for that child, the child is content; move to the next child.\n- Otherwise this cookie is too small for **every** remaining child (they are all at least as greedy), so throw it away and try the next cookie.\n\nUsing the smallest sufficient cookie keeps the larger cookies free for greedier children, which is why this greedy choice is optimal.",
+    "complexity": { "time": "O(n log n + m log m)", "space": "O(1) extra" },
+    "videoQuery": "assign cookies leetcode greedy java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass AssignCookiesTest {\n\n  private final AssignCookies assignCookies = new AssignCookies();\n\n  @Test\n  void testNotEnoughCookies() {\n    assertEquals(1, assignCookies.findContentChildren(new int[]{1, 2, 3}, new int[]{1, 1}));\n  }\n\n  @Test\n  void testEveryoneContent() {\n    assertEquals(2, assignCookies.findContentChildren(new int[]{1, 2}, new int[]{1, 2, 3}));\n  }\n\n  @Test\n  void testSkipSmallCookies() {\n    assertEquals(2, assignCookies.findContentChildren(new int[]{4, 2, 1}, new int[]{1, 3, 1}));\n  }\n\n  @Test\n  void testNoCookies() {\n    assertEquals(0, assignCookies.findContentChildren(new int[]{1, 2}, new int[]{}));\n  }\n}\n",
+    "viz": {
+      "input": "g = [1, 2, 4], s = [1, 1, 3]  (already sorted)",
+      "panels": {
+        "g": { "kind": "array", "label": "greed (children)", "values": [1, 2, 4], "pointers": { "child": 0 } },
+        "s": { "kind": "array", "label": "cookie sizes", "values": [1, 1, 3], "pointers": { "cookie": 0 } },
+        "state": { "kind": "vars", "values": { "content": 0 } }
+      },
+      "frames": [
+        { "msg": "Both arrays are sorted. Start with the least greedy child and the smallest cookie.", "set": {} },
+        { "msg": "Cookie 1 >= greed 1. Child 0 is content. content = 1.", "set": { "g": { "pointers": { "child": 1 }, "marks": { "0": "good" } }, "s": { "pointers": { "cookie": 1 }, "marks": { "0": "good" } }, "state": { "values": { "content": 1 } } } },
+        { "msg": "Cookie 1 < greed 2. Too small for every remaining child, skip it.", "set": { "s": { "pointers": { "cookie": 2 }, "marks": { "0": "good", "1": "bad" } } } },
+        { "msg": "Cookie 3 >= greed 2. Child 1 is content. content = 2.", "set": { "g": { "pointers": { "child": 2 }, "marks": { "0": "good", "1": "good" } }, "s": { "pointers": { "cookie": 3 }, "marks": { "0": "good", "1": "bad", "2": "good" } }, "state": { "values": { "content": 2 } } } },
+        { "msg": "No cookies left. The child with greed 4 goes without. Answer: 2.", "set": { "g": { "pointers": {}, "marks": { "0": "good", "1": "good", "2": "muted" } }, "s": { "pointers": {} }, "state": { "marks": { "content": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "average-of-levels-in-binary-tree",
+    "title": "Average of Levels in Binary Tree",
+    "topics": ["Trees", "BFS"],
+    "statement": "Given the `root` of a binary tree, return the average value of the nodes on each level, from top to bottom, as a `List<Double>`.\n\nImplement `List<Double> averageOfLevels(TreeNode root)`.",
+    "examples": [
+      { "input": "root = [3, 9, 20, null, null, 15, 7]", "output": "[3.0, 14.5, 11.0]" }
+    ],
+    "constraints": ["1 <= number of nodes <= 10^4", "-2^31 <= Node.val <= 2^31 - 1"],
+    "hints": ["Process the tree level by level with a queue (BFS).", "Use a double for the sum: values can overflow an int."],
+    "approach": "## Level-order traversal\nA queue visits nodes level by level. The trick is knowing where one level ends.\n\nThis solution puts a `null` **marker** after each level:\n1. Start the queue as `[root, null]`.\n2. Poll nodes until you reach the `null`: add each value to `sum`, count it, and enqueue its children.\n3. When you reach the marker, the current level is done: record `sum / count`, and move the marker to the back of the queue (it now separates the next level).\n4. Stop when the front of the queue is the marker with nothing before it.\n\nA common alternative: at the start of each level read `size = queue.size()` and poll exactly `size` nodes.",
+    "complexity": { "time": "O(n)", "space": "O(w), w = widest level" },
+    "videoQuery": "average of levels in binary tree leetcode java",
+    "viz": {
+      "input": "root = [2, 8, 4, 3, 7, null, 1, null, null, null, null, 6]",
+      "panels": {
+        "tree": { "kind": "tree", "values": [2, 8, 4, 3, 7, null, 1, null, null, null, null, 6] },
+        "queue": { "kind": "queue", "values": [2, "null"] },
+        "averages": { "kind": "array", "values": [], "showIndex": false }
+      },
+      "frames": [
+        { "msg": "Queue starts with the root and a null marker that ends level 0.", "set": { "tree": { "marks": { "0": "active" } } } },
+        { "msg": "Level 0: poll 2, enqueue 8 and 4. Hit the marker: average = 2 / 1 = 2.0.", "set": { "tree": { "marks": { "0": "good", "1": "active", "2": "active" } }, "queue": { "values": [8, 4, "null"] }, "averages": { "values": [2.0] } } },
+        { "msg": "Level 1: poll 8 and 4 (sum 12), enqueue 3, 7, 1. Average = 12 / 2 = 6.0.", "set": { "tree": { "marks": { "0": "done", "1": "good", "2": "good", "3": "active", "4": "active", "6": "active" } }, "queue": { "values": [3, 7, 1, "null"] }, "averages": { "values": [2.0, 6.0] } } },
+        { "msg": "Level 2: poll 3, 7, 1 (sum 11), enqueue 6. Average = 11 / 3 = 3.67.", "set": { "tree": { "marks": { "0": "done", "1": "done", "2": "done", "3": "good", "4": "good", "6": "good", "11": "active" } }, "queue": { "values": [6, "null"] }, "averages": { "values": [2.0, 6.0, 3.67] } } },
+        { "msg": "Level 3: poll 6. Average = 6.0. Only the marker is left, so we stop.", "set": { "tree": { "marks": { "0": "done", "1": "done", "2": "done", "3": "done", "4": "done", "6": "done", "11": "good" } }, "queue": { "values": ["null"] }, "averages": { "values": [2.0, 6.0, 3.67, 6.0], "marks": { "0": "good", "1": "good", "2": "good", "3": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "backspace-string-compare",
+    "title": "Backspace String Compare",
+    "topics": ["Strings", "Two Pointers", "Stacks"],
+    "statement": "Two strings `s` and `t` are typed into empty text editors, where `'#'` means backspace. Return `true` if both editors end up with the same text.\n\nBackspacing an empty editor leaves it empty. Implement `boolean backspaceCompare(String s, String t)`.",
+    "examples": [
+      { "input": "s = \"ab#c\", t = \"ad#c\"", "output": "true", "explanation": "Both become \"ac\"." },
+      { "input": "s = \"a#c\", t = \"b\"", "output": "false", "explanation": "\"c\" vs \"b\"." }
+    ],
+    "constraints": ["1 <= s.length, t.length <= 200", "Only lowercase letters and '#'"],
+    "hints": ["A '#' only affects characters to its left.", "Scan from the right and keep a count of pending backspaces."],
+    "approach": "## Scan from the right\nA backspace deletes the character **before** it. Reading right to left, you meet the `#` first, so you know to skip the next real character.\n\nFor each string:\n1. Walk from the end, keeping `hashCount` = pending backspaces.\n2. On `#`: `hashCount++`.\n3. On a letter: if `hashCount > 0`, skip it and decrement; otherwise it survives, so prepend it to the result.\n\nCompare the two results.\n\n## Stack alternative\nPush letters, pop on `#` (if not empty). The stack holds the final text.\n\n## O(1) space follow-up\nRun the same right-to-left skip logic on both strings at the same time with two pointers and compare the surviving characters one by one.",
+    "complexity": { "time": "O(n + m)", "space": "O(n + m) (O(1) with two pointers)" },
+    "videoQuery": "backspace string compare leetcode java nikhil lohia",
+    "viz": {
+      "input": "s = \"ab#c\"  (t = \"ad#c\" is processed the same way)",
+      "panels": {
+        "s": { "kind": "array", "values": ["a", "b", "#", "c"] },
+        "state": { "kind": "vars", "values": { "hashCount": 0, "result": "\"\"" } }
+      },
+      "frames": [
+        { "msg": "Read s from right to left.", "set": {} },
+        { "msg": "'c': no pending backspaces, so it survives. result = \"c\".", "set": { "s": { "pointers": { "i": 3 }, "marks": { "3": "good" } }, "state": { "values": { "hashCount": 0, "result": "\"c\"" } } } },
+        { "msg": "'#': one pending backspace. hashCount = 1.", "set": { "s": { "pointers": { "i": 2 }, "marks": { "3": "good", "2": "active" } }, "state": { "values": { "hashCount": 1, "result": "\"c\"" }, "marks": { "hashCount": "active" } } } },
+        { "msg": "'b': deleted by the backspace. hashCount = 0.", "set": { "s": { "pointers": { "i": 1 }, "marks": { "3": "good", "2": "muted", "1": "bad" } }, "state": { "values": { "hashCount": 0, "result": "\"c\"" }, "marks": {} } } },
+        { "msg": "'a': survives. result = \"ac\".", "set": { "s": { "pointers": { "i": 0 }, "marks": { "3": "good", "2": "muted", "1": "bad", "0": "good" } }, "state": { "values": { "hashCount": 0, "result": "\"ac\"" } } } },
+        { "msg": "t = \"ad#c\" also becomes \"ac\". They are equal, so the answer is true.", "set": { "s": { "pointers": {} }, "state": { "values": { "hashCount": 0, "result": "\"ac\"", "t result": "\"ac\"" }, "marks": { "result": "good", "t result": "good" } } } }
+      ]
+    }
+  }
+]

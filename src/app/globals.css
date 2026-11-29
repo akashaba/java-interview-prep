@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #0d1117;
+  --panel: #151b23;
+  --panel-2: #1c2430;
+  --border: #2a3441;
+  --text: #e6edf3;
+  --muted: #8b98a8;
+  --accent: #4f9dff;
+  --accent-2: #7c5cff;
+  --good: #3fb950;
+  --bad: #f85149;
+  --warn: #d29922;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-line: var(--border);
+  --color-fg: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --color-warn: var(--warn);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2f3a48 transparent;
+}
+
+.prose-dark {
+  line-height: 1.65;
+  font-size: 0.925rem;
+}
+.prose-dark p {
+  margin: 0.6rem 0;
+}
+.prose-dark h2,
+.prose-dark h3 {
+  font-weight: 600;
+  margin: 1.2rem 0 0.4rem;
+}
+.prose-dark h2 {
+  font-size: 1.05rem;
+}
+.prose-dark h3 {
+  font-size: 0.975rem;
+}
+.prose-dark ul,
+.prose-dark ol {
+  padding-left: 1.3rem;
+  margin: 0.5rem 0;
+}
+.prose-dark ul {
+  list-style: disc;
+}
+.prose-dark ol {
+  list-style: decimal;
+}
+.prose-dark li {
+  margin: 0.2rem 0;
+}
+.prose-dark code {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.84em;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.05rem 0.3rem;
+}
+.prose-dark pre {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.75rem 0.9rem;
+  overflow-x: auto;
+  margin: 0.7rem 0;
+}
+.prose-dark pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.prose-dark strong {
+  color: #fff;
+}
+.prose-dark table {
+  border-collapse: collapse;
+  margin: 0.6rem 0;
+}
+.prose-dark th,
+.prose-dark td {
+  border: 1px solid var(--border);
+  padding: 0.3rem 0.6rem;
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.4;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.anim-pop {
+  animation: pop 220ms ease-out;
+}
+
+/* LeetCode statement HTML */
+.statement-html img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  background: #fff;
+  padding: 4px;
+  margin: 0.5rem 0;
+}
+.statement-html pre {
+  white-space: pre-wrap;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.82rem;
+}
+.statement-html sup {
+  font-size: 0.7em;
+}
+.prose-dark blockquote {
+  border-left: 3px solid var(--border);
+  padding-left: 0.8rem;
+  color: var(--muted);
+  margin: 0.6rem 0;
+}
+.prose-dark .katex {
+  font-size: 1.02em;
+}

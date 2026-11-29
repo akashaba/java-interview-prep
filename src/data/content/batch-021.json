@@ -1,0 +1,1325 @@
+[
+  {
+    "id": "pascal-triangle-ii",
+    "title": "Pascal's Triangle II",
+    "topics": [
+      "Arrays",
+      "Math",
+      "Dynamic Programming"
+    ],
+    "statement": "Return row `rowIndex` (0-indexed) of Pascal's triangle, where each number is the sum of the two numbers directly above it.\n\nImplement `List<Integer> getRow(int rowIndex)` using only O(rowIndex) extra space.",
+    "examples": [
+      {
+        "input": "rowIndex = 3",
+        "output": "[1, 3, 3, 1]"
+      },
+      {
+        "input": "rowIndex = 0",
+        "output": "[1]"
+      }
+    ],
+    "constraints": [
+      "0 <= rowIndex <= 33"
+    ],
+    "hints": [
+      "Row n is the binomial coefficients C(n, 0), C(n, 1), ..., C(n, n).",
+      "C(n, k) = C(n, k - 1) * (n - k + 1) / k."
+    ],
+    "approach": "## Binomial coefficients directly (the reference)\nRow `n` of Pascal's triangle is `C(n, 0) ... C(n, n)`. Each entry follows from the previous one:\n\n`C(n, k) = C(n, k-1) * (n - k + 1) / k`\n\nMultiply first (in `long` to avoid overflow), then divide; the division is always exact.\n\n## In-place DP\nStart with `[1]`. For each new row, append 1 and update from right to left: `row[j] += row[j-1]`. Going right to left means you never overwrite a value you still need.",
+    "complexity": {
+      "time": "O(rowIndex)",
+      "space": "O(rowIndex)"
+    },
+    "videoQuery": "pascals triangle II leetcode java",
+    "tests": "package leetcode.easy;\n\nimport org.junit.jupiter.api.Test;\n\nimport java.util.Arrays;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass PascalTriangleIITest {\n\n  private final PascalTriangleII pascal = new PascalTriangleII();\n\n  @Test\n  void testRowThree() {\n    assertEquals(Arrays.asList(1, 3, 3, 1), pascal.getRow(3));\n  }\n\n  @Test\n  void testRowZero() {\n    assertEquals(Arrays.asList(1), pascal.getRow(0));\n  }\n\n  @Test\n  void testRowFour() {\n    assertEquals(Arrays.asList(1, 4, 6, 4, 1), pascal.getRow(4));\n  }\n\n  @Test\n  void testLargeRow() {\n    assertEquals(155117520, pascal.getRow(30).get(15));\n  }\n}\n",
+    "viz": {
+      "input": "rowIndex = 4",
+      "panels": {
+        "row": {
+          "kind": "array",
+          "values": [
+            1,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      },
+      "frames": [
+        {
+          "msg": "C(4, 0) = 1.",
+          "set": {
+            "row": {
+              "marks": {
+                "0": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "C(4, 1) = 1 * 4 / 1 = 4.",
+          "set": {
+            "row": {
+              "values": [
+                1,
+                4,
+                null,
+                null,
+                null
+              ],
+              "marks": {
+                "1": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "C(4, 2) = 4 * 3 / 2 = 6.",
+          "set": {
+            "row": {
+              "values": [
+                1,
+                4,
+                6,
+                null,
+                null
+              ],
+              "marks": {
+                "2": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "C(4, 3) = 6 * 2 / 3 = 4. C(4, 4) = 4 * 1 / 4 = 1. Row: [1, 4, 6, 4, 1].",
+          "set": {
+            "row": {
+              "values": [
+                1,
+                4,
+                6,
+                4,
+                1
+              ],
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "good",
+                "3": "good",
+                "4": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "pascals-triangle",
+    "title": "Pascal's Triangle",
+    "topics": [
+      "Arrays",
+      "Dynamic Programming"
+    ],
+    "statement": "Return the first `numRows` rows of Pascal's triangle. Each row starts and ends with 1, and every inner number is the sum of the two numbers above it.\n\nImplement `List<List<Integer>> generate(int numRows)`.",
+    "examples": [
+      {
+        "input": "numRows = 5",
+        "output": "[[1], [1,1], [1,2,1], [1,3,3,1], [1,4,6,4,1]]"
+      },
+      {
+        "input": "numRows = 1",
+        "output": "[[1]]"
+      }
+    ],
+    "constraints": [
+      "1 <= numRows <= 30"
+    ],
+    "hints": [
+      "Build each row from the previous one."
+    ],
+    "approach": "## Row by row\nStart with `[1]`. For each next row:\n1. Begin with 1.\n2. For each adjacent pair in the previous row, append their sum.\n3. End with 1.\n\nRow `i` has `i + 1` entries, so the whole triangle has about `n^2 / 2` numbers.",
+    "complexity": {
+      "time": "O(n^2)",
+      "space": "O(n^2) for the output"
+    },
+    "videoQuery": "pascals triangle leetcode java nikhil lohia",
+    "viz": {
+      "input": "numRows = 5",
+      "panels": {
+        "rows": {
+          "kind": "grid",
+          "values": [
+            [
+              1,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ]
+        }
+      },
+      "frames": [
+        {
+          "msg": "Row 0: [1].",
+          "set": {
+            "rows": {
+              "marks": {
+                "0,0": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Row 1: [1, 1].",
+          "set": {
+            "rows": {
+              "values": [
+                [
+                  1,
+                  null,
+                  null,
+                  null,
+                  null
+                ],
+                [
+                  1,
+                  1,
+                  null,
+                  null,
+                  null
+                ],
+                [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ],
+                [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ],
+                [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              ],
+              "marks": {
+                "1,0": "good",
+                "1,1": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Row 2: 1, then 1 + 1 = 2, then 1.",
+          "set": {
+            "rows": {
+              "values": [
+                [
+                  1,
+                  null,
+                  null,
+                  null,
+                  null
+                ],
+                [
+                  1,
+                  1,
+                  null,
+                  null,
+                  null
+                ],
+                [
+                  1,
+                  2,
+                  1,
+                  null,
+                  null
+                ],
+                [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ],
+                [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              ],
+              "marks": {
+                "1,0": "active",
+                "1,1": "active",
+                "2,1": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Row 3: 1, 1 + 2 = 3, 2 + 1 = 3, 1.",
+          "set": {
+            "rows": {
+              "values": [
+                [
+                  1,
+                  null,
+                  null,
+                  null,
+                  null
+                ],
+                [
+                  1,
+                  1,
+                  null,
+                  null,
+                  null
+                ],
+                [
+                  1,
+                  2,
+                  1,
+                  null,
+                  null
+                ],
+                [
+                  1,
+                  3,
+                  3,
+                  1,
+                  null
+                ],
+                [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              ],
+              "marks": {
+                "3,1": "good",
+                "3,2": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Row 4: 1, 4, 6, 4, 1.",
+          "set": {
+            "rows": {
+              "values": [
+                [
+                  1,
+                  null,
+                  null,
+                  null,
+                  null
+                ],
+                [
+                  1,
+                  1,
+                  null,
+                  null,
+                  null
+                ],
+                [
+                  1,
+                  2,
+                  1,
+                  null,
+                  null
+                ],
+                [
+                  1,
+                  3,
+                  3,
+                  1,
+                  null
+                ],
+                [
+                  1,
+                  4,
+                  6,
+                  4,
+                  1
+                ]
+              ],
+              "marks": {
+                "3,1": "active",
+                "3,2": "active",
+                "4,2": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "path-sum",
+    "title": "Path Sum",
+    "topics": [
+      "Trees",
+      "DFS"
+    ],
+    "statement": "Given the `root` of a binary tree and an integer `sum`, return `true` if there is a **root-to-leaf** path whose values add up to `sum`.\n\nImplement `boolean hasPathSum(TreeNode root, int sum)`.",
+    "examples": [
+      {
+        "input": "root = [5, 4, 8, 11, null, 13, 4, 7, 2, null, null, null, 1], sum = 22",
+        "output": "true",
+        "explanation": "5 -> 4 -> 11 -> 2."
+      },
+      {
+        "input": "root = [1, 2, 3], sum = 5",
+        "output": "false"
+      }
+    ],
+    "constraints": [
+      "0 <= nodes <= 5000"
+    ],
+    "hints": [
+      "Subtract the node's value from the target as you go down.",
+      "Only check the remaining target at leaves."
+    ],
+    "approach": "## DFS carrying the running sum\nThe reference uses two stacks: one for nodes and one for the sum from the root to that node. Pop a node; if it is a **leaf** and its path sum equals `sum`, return `true`. Otherwise push its children with their updated sums.\n\n## Recursive form\n```\nhas(node, remaining):\n  if node == null: return false\n  remaining -= node.val\n  if node is a leaf: return remaining == 0\n  return has(node.left, remaining) || has(node.right, remaining)\n```\nThe check must happen at a leaf: stopping at an inner node whose partial sum matches would be wrong.",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(h)"
+    },
+    "videoQuery": "path sum binary tree leetcode java",
+    "viz": {
+      "input": "root = [5, 4, 8, 11, null, 13, 4, 7, 2], sum = 22",
+      "panels": {
+        "tree": {
+          "kind": "tree",
+          "values": [
+            5,
+            4,
+            8,
+            11,
+            null,
+            13,
+            4,
+            7,
+            2
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "path": "",
+            "sum": 0
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "Go down the left side: 5 -> 4 -> 11, running sum 20.",
+          "set": {
+            "tree": {
+              "marks": {
+                "0": "active",
+                "1": "active",
+                "3": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "path": "5 > 4 > 11",
+                "sum": 20
+              }
+            }
+          }
+        },
+        {
+          "msg": "Leaf 7: sum 27, not 22.",
+          "set": {
+            "tree": {
+              "marks": {
+                "0": "active",
+                "1": "active",
+                "3": "active",
+                "7": "bad"
+              }
+            },
+            "state": {
+              "values": {
+                "path": "5 > 4 > 11 > 7",
+                "sum": 27
+              }
+            }
+          }
+        },
+        {
+          "msg": "Leaf 2: sum 22. It is a leaf and matches: true.",
+          "set": {
+            "tree": {
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "3": "good",
+                "7": "muted",
+                "8": "good"
+              }
+            },
+            "state": {
+              "values": {
+                "path": "5 > 4 > 11 > 2",
+                "sum": 22
+              },
+              "marks": {
+                "sum": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "peak-index-in-a-mountain-array",
+    "title": "Peak Index in a Mountain Array",
+    "difficulty": "Medium",
+    "topics": [
+      "Arrays",
+      "Binary Search"
+    ],
+    "statement": "A **mountain array** strictly increases up to a peak and then strictly decreases. Given a mountain array `A`, return the index of the peak.\n\nImplement `int peakIndexInMountainArray(int[] A)`.",
+    "examples": [
+      {
+        "input": "A = [0, 1, 0]",
+        "output": "1"
+      },
+      {
+        "input": "A = [0, 2, 1, 0]",
+        "output": "1"
+      },
+      {
+        "input": "A = [0, 10, 5, 2]",
+        "output": "1"
+      }
+    ],
+    "constraints": [
+      "3 <= A.length <= 10^5",
+      "A is guaranteed to be a mountain"
+    ],
+    "hints": [
+      "Linear: the peak is where the next value goes down.",
+      "Binary search: if A[mid] < A[mid + 1] you are still climbing, so the peak is to the right."
+    ],
+    "approach": "## Linear scan (the reference)\nWalk while values keep increasing; the last increasing index is the peak. The reference also checks that the rest strictly decreases. O(n).\n\n## Binary search - O(log n)\nCompare `A[mid]` with `A[mid + 1]`:\n- `A[mid] < A[mid + 1]`: you are on the rising slope, the peak is to the right: `lo = mid + 1`.\n- otherwise: you are at the peak or on the falling slope: `hi = mid`.\n\nWhen `lo == hi`, that is the peak.",
+    "complexity": {
+      "time": "O(n) linear, O(log n) binary search",
+      "space": "O(1)"
+    },
+    "videoQuery": "peak index in a mountain array binary search leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass PeakIndexInAMountainArrayTest {\n\n  private final PeakIndexInAMountainArray peak = new PeakIndexInAMountainArray();\n\n  @Test\n  void testSmall() {\n    assertEquals(1, peak.peakIndexInMountainArray(new int[]{0, 1, 0}));\n  }\n\n  @Test\n  void testEarlyPeak() {\n    assertEquals(1, peak.peakIndexInMountainArray(new int[]{0, 10, 5, 2}));\n  }\n\n  @Test\n  void testLatePeak() {\n    assertEquals(3, peak.peakIndexInMountainArray(new int[]{1, 3, 5, 7, 2}));\n  }\n}\n",
+    "viz": {
+      "input": "A = [1, 3, 5, 7, 2]  (binary search)",
+      "panels": {
+        "a": {
+          "kind": "array",
+          "values": [
+            1,
+            3,
+            5,
+            7,
+            2
+          ],
+          "pointers": {
+            "lo": 0,
+            "hi": 4
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "mid = 2: 5 < 7, still climbing. lo = 3.",
+          "set": {
+            "a": {
+              "pointers": {
+                "lo": 0,
+                "mid": 2,
+                "hi": 4
+              },
+              "marks": {
+                "2": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "lo = 3, hi = 4. mid = 3: 7 > 2, past the top or at it. hi = 3.",
+          "set": {
+            "a": {
+              "pointers": {
+                "lo": 3,
+                "mid": 3,
+                "hi": 4
+              },
+              "marks": {
+                "0": "muted",
+                "1": "muted",
+                "2": "muted",
+                "3": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "lo == hi == 3. The peak is at index 3 (value 7).",
+          "set": {
+            "a": {
+              "pointers": {
+                "lo": 3,
+                "hi": 3
+              },
+              "marks": {
+                "0": "muted",
+                "1": "muted",
+                "2": "muted",
+                "3": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "permutations",
+    "title": "Permutations",
+    "topics": [
+      "Backtracking",
+      "Arrays",
+      "Recursion"
+    ],
+    "statement": "Given an array `nums` of **distinct** integers, return all possible orderings (permutations). The reference returns them in lexicographic order of choices.\n\nImplement `List<List<Integer>> permute(int[] nums)`.",
+    "examples": [
+      {
+        "input": "nums = [1, 2, 3]",
+        "output": "[[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]]"
+      },
+      {
+        "input": "nums = [0, 1]",
+        "output": "[[0,1],[1,0]]"
+      }
+    ],
+    "constraints": [
+      "1 <= nums.length <= 6",
+      "All values are distinct"
+    ],
+    "hints": [
+      "Build a permutation one position at a time.",
+      "At each position, try every number not used yet, then undo the choice."
+    ],
+    "approach": "## Backtracking\nKeep a growing list `temp`.\n- If `temp` has all `n` numbers, record a copy.\n- Otherwise, for each number not yet in `temp`: add it, recurse, then **remove it** (backtrack) to try the next choice.\n\nThe reference checks \"not used\" with `temp.contains(x)` (O(n)); a `boolean[] used` makes that O(1).\n\nThere are `n!` permutations, each of length `n`, so the output alone is O(n * n!).",
+    "complexity": {
+      "time": "O(n * n!)",
+      "space": "O(n) recursion (plus output)"
+    },
+    "videoQuery": "permutations backtracking leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [1, 2, 3]",
+      "panels": {
+        "temp": {
+          "kind": "array",
+          "label": "current choice",
+          "values": []
+        },
+        "results": {
+          "kind": "text",
+          "label": "results",
+          "value": ""
+        }
+      },
+      "frames": [
+        {
+          "msg": "Choose 1 first, then 2, then 3: [1, 2, 3] is complete.",
+          "set": {
+            "temp": {
+              "values": [
+                1,
+                2,
+                3
+              ],
+              "marks": {
+                "0": "active",
+                "1": "active",
+                "2": "active"
+              }
+            },
+            "results": {
+              "value": "[1,2,3]"
+            }
+          }
+        },
+        {
+          "msg": "Backtrack: remove 3 and 2. Choose 3 then 2: [1, 3, 2].",
+          "set": {
+            "temp": {
+              "values": [
+                1,
+                3,
+                2
+              ]
+            },
+            "results": {
+              "value": "[1,2,3] [1,3,2]"
+            }
+          }
+        },
+        {
+          "msg": "Backtrack to the first position. Start with 2: [2, 1, 3] and [2, 3, 1].",
+          "set": {
+            "temp": {
+              "values": [
+                2,
+                3,
+                1
+              ]
+            },
+            "results": {
+              "value": "[1,2,3] [1,3,2] [2,1,3] [2,3,1]"
+            }
+          }
+        },
+        {
+          "msg": "Start with 3: [3, 1, 2] and [3, 2, 1]. 3! = 6 permutations in total.",
+          "set": {
+            "temp": {
+              "values": [
+                3,
+                2,
+                1
+              ],
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "good"
+              }
+            },
+            "results": {
+              "value": "[1,2,3] [1,3,2] [2,1,3] [2,3,1] [3,1,2] [3,2,1]"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "permutations-ii",
+    "title": "Permutations II",
+    "topics": [
+      "Backtracking",
+      "Arrays",
+      "Sorting"
+    ],
+    "statement": "Given an array `nums` that may contain **duplicates**, return all **unique** permutations.\n\nImplement `List<List<Integer>> permuteUnique(int[] nums)`.",
+    "examples": [
+      {
+        "input": "nums = [1, 1, 2]",
+        "output": "[[1,1,2],[1,2,1],[2,1,1]]"
+      },
+      {
+        "input": "nums = [1, 2, 3]",
+        "output": "all 6 permutations"
+      }
+    ],
+    "constraints": [
+      "1 <= nums.length <= 8"
+    ],
+    "hints": [
+      "Sort first so equal values sit next to each other.",
+      "Skip a value if it equals the previous one and the previous copy is not currently used."
+    ],
+    "approach": "## Backtracking with a used[] array\nTrack which **indices** are used (values can repeat, so `contains` won't work).\n\n## Avoiding duplicates\n- **Reference:** generate everything and skip a finished permutation if `resultList` already contains it. Simple, but each check scans all results.\n- **Better:** sort `nums`, then when choosing index `i`, skip it if `nums[i] == nums[i-1]` and `!used[i-1]`. This forces equal values to be used in left-to-right order, so each distinct arrangement is generated exactly once and no duplicate branches are explored at all.",
+    "complexity": {
+      "time": "O(n * n!) worst case",
+      "space": "O(n)"
+    },
+    "videoQuery": "permutations II duplicates backtracking leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [1, 1, 2]  (sorted, with the skip rule)",
+      "panels": {
+        "nums": {
+          "kind": "array",
+          "values": [
+            1,
+            1,
+            2
+          ]
+        },
+        "temp": {
+          "kind": "array",
+          "label": "current choice",
+          "values": []
+        },
+        "results": {
+          "kind": "text",
+          "label": "results",
+          "value": ""
+        }
+      },
+      "frames": [
+        {
+          "msg": "First position: take index 0 (value 1).",
+          "set": {
+            "nums": {
+              "marks": {
+                "0": "active"
+              }
+            },
+            "temp": {
+              "values": [
+                1
+              ]
+            }
+          }
+        },
+        {
+          "msg": "Then index 1 (1), then 2: [1, 1, 2]. Or index 2 then 1: [1, 2, 1].",
+          "set": {
+            "temp": {
+              "values": [
+                1,
+                2,
+                1
+              ]
+            },
+            "results": {
+              "value": "[1,1,2] [1,2,1]"
+            }
+          }
+        },
+        {
+          "msg": "First position = index 1 (also 1)? It equals index 0, which is unused here: skip, it would repeat the same results.",
+          "set": {
+            "nums": {
+              "marks": {
+                "0": "muted",
+                "1": "bad"
+              }
+            },
+            "temp": {
+              "values": []
+            }
+          }
+        },
+        {
+          "msg": "First position = 2: only [2, 1, 1] is possible. Three unique permutations.",
+          "set": {
+            "nums": {
+              "marks": {
+                "2": "active"
+              }
+            },
+            "temp": {
+              "values": [
+                2,
+                1,
+                1
+              ],
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "good"
+              }
+            },
+            "results": {
+              "value": "[1,1,2] [1,2,1] [2,1,1]"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "print-in-reverse",
+    "title": "Print in Reverse",
+    "difficulty": "Easy",
+    "topics": [
+      "Linked Lists",
+      "Stacks",
+      "Recursion"
+    ],
+    "statement": "Given the `head` of a linked list, print its values from **last to first**, one per line, without modifying the list.\n\nImplement `reversePrintUsingStack(ListNode head)` and `reversePrintUsingRecursion(ListNode head)`.",
+    "examples": [
+      {
+        "input": "4 -> 8 -> 15 -> 16",
+        "output": "16\n15\n8\n4"
+      }
+    ],
+    "constraints": [
+      "0 <= nodes <= 1000"
+    ],
+    "hints": [
+      "A stack reverses order.",
+      "Recursion uses the call stack: recurse first, print after."
+    ],
+    "approach": "## Stack\nPush every value while walking the list, then pop and print. The last value pushed comes out first.\n\n## Recursion\n```\nprintReverse(node):\n  if node == null: return\n  printReverse(node.next)\n  print(node.val)\n```\nPrinting **after** the recursive call means the deepest (last) node prints first. The base case must be `node == null`; stopping at `node.next == null` would skip printing the last node.\n\nBoth are O(n) time and O(n) space (explicit stack or call stack).",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "videoQuery": "print linked list in reverse hackerrank java",
+    "viz": {
+      "input": "4 -> 8 -> 15 -> 16",
+      "panels": {
+        "list": {
+          "kind": "list",
+          "values": [
+            4,
+            8,
+            15,
+            16
+          ]
+        },
+        "stack": {
+          "kind": "stack",
+          "values": []
+        },
+        "out": {
+          "kind": "array",
+          "label": "printed",
+          "values": [],
+          "showIndex": false
+        }
+      },
+      "frames": [
+        {
+          "msg": "Walk the list, pushing each value.",
+          "set": {
+            "list": {
+              "marks": {
+                "0": "done",
+                "1": "done",
+                "2": "done",
+                "3": "done"
+              }
+            },
+            "stack": {
+              "values": [
+                4,
+                8,
+                15,
+                16
+              ]
+            }
+          }
+        },
+        {
+          "msg": "Pop 16 and 15: printed first.",
+          "set": {
+            "stack": {
+              "values": [
+                4,
+                8
+              ]
+            },
+            "out": {
+              "values": [
+                16,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "msg": "Pop 8 and 4. Output: 16, 15, 8, 4.",
+          "set": {
+            "stack": {
+              "values": []
+            },
+            "out": {
+              "values": [
+                16,
+                15,
+                8,
+                4
+              ],
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "good",
+                "3": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "problem1",
+    "title": "Project Euler #1: Multiples of 3 and 5",
+    "difficulty": "Easy",
+    "topics": [
+      "Math"
+    ],
+    "statement": "For each test case, print the sum of all natural numbers **below** `N` that are multiples of 3 or 5.\n\nInput (stdin): the number of test cases `T`, then `T` lines each with `N`. Output: one sum per line. Implement `main`.",
+    "examples": [
+      {
+        "input": "2\n10\n100",
+        "output": "23\n2318",
+        "explanation": "Below 10: 3 + 5 + 6 + 9 = 23."
+      }
+    ],
+    "constraints": [
+      "1 <= T <= 10^5",
+      "1 <= N <= 10^9"
+    ],
+    "hints": [
+      "Looping up to 10^9 for 10^5 test cases is far too slow.",
+      "Sum of multiples of k below N is an arithmetic series. Use inclusion-exclusion for 15."
+    ],
+    "approach": "## Arithmetic series\nThe multiples of `k` below `N` are `k, 2k, ..., m*k` with `m = (N - 1) / k`. Their sum is `k * m * (m + 1) / 2`.\n\n## Inclusion-exclusion\nMultiples of both 3 and 5 (multiples of 15) would be counted twice:\n\n`answer = S(3) + S(5) - S(15)`\n\nUse `long`: the sums reach about 2 * 10^17. Each test case is O(1). Reading input with a fast reader matters for 10^5 lines.",
+    "complexity": {
+      "time": "O(1) per test",
+      "space": "O(1)"
+    },
+    "videoQuery": "project euler 1 multiples of 3 and 5 hackerrank java",
+    "tests": "package hackerrank.projecteuler;\n\nimport org.junit.jupiter.api.Test;\n\nimport java.io.ByteArrayInputStream;\nimport java.io.ByteArrayOutputStream;\nimport java.io.InputStream;\nimport java.io.PrintStream;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass Problem1Test {\n\n  private String run(String input) {\n    InputStream originalIn = System.in;\n    PrintStream originalOut = System.out;\n    ByteArrayOutputStream out = new ByteArrayOutputStream();\n    System.setIn(new ByteArrayInputStream(input.getBytes()));\n    System.setOut(new PrintStream(out));\n    try {\n      Problem1.main(new String[0]);\n    } finally {\n      System.setIn(originalIn);\n      System.setOut(originalOut);\n    }\n    return out.toString().replace(\"\\r\", \"\").trim();\n  }\n\n  @Test\n  void testSample() {\n    assertEquals(\"23\\n2318\", run(\"2\\n10\\n100\\n\"));\n  }\n\n  @Test\n  void testSmall() {\n    assertEquals(\"0\\n3\", run(\"2\\n1\\n4\\n\"));\n  }\n\n  @Test\n  void testLarge() {\n    assertEquals(\"233333333166666668\", run(\"1\\n1000000000\\n\"));\n  }\n}\n",
+    "viz": {
+      "input": "N = 10",
+      "panels": {
+        "state": {
+          "kind": "vars",
+          "values": {
+            "S(3)": null,
+            "S(5)": null,
+            "S(15)": null,
+            "answer": null
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "Multiples of 3 below 10: 3, 6, 9. m = 3, sum = 3 * 3 * 4 / 2 = 18.",
+          "set": {
+            "state": {
+              "values": {
+                "S(3)": 18,
+                "S(5)": null,
+                "S(15)": null,
+                "answer": null
+              }
+            }
+          }
+        },
+        {
+          "msg": "Multiples of 5 below 10: just 5. m = 1, sum = 5.",
+          "set": {
+            "state": {
+              "values": {
+                "S(3)": 18,
+                "S(5)": 5,
+                "S(15)": null,
+                "answer": null
+              }
+            }
+          }
+        },
+        {
+          "msg": "Multiples of 15 below 10: none. Answer = 18 + 5 - 0 = 23.",
+          "set": {
+            "state": {
+              "values": {
+                "S(3)": 18,
+                "S(5)": 5,
+                "S(15)": 0,
+                "answer": 23
+              },
+              "marks": {
+                "answer": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "problem2",
+    "title": "Project Euler #2: Even Fibonacci Numbers",
+    "difficulty": "Easy",
+    "topics": [
+      "Math"
+    ],
+    "statement": "For each test case, print the sum of the **even-valued** Fibonacci numbers (sequence `1, 2, 3, 5, 8, 13, ...`) that do **not exceed** `N`.\n\nInput (stdin): `T`, then `T` values of `N`. Output: one sum per line. Implement `main` (and optionally `static long solve(long n)`).",
+    "examples": [
+      {
+        "input": "2\n10\n100",
+        "output": "10\n44",
+        "explanation": "Even terms: 2, 8 (and 34 for 100)."
+      }
+    ],
+    "constraints": [
+      "1 <= T <= 10^5",
+      "10 <= N <= 4 * 10^16"
+    ],
+    "hints": [
+      "Generate Fibonacci numbers until they exceed N.",
+      "Every third Fibonacci number is even: E(k) = 4 * E(k-1) + E(k-2)."
+    ],
+    "approach": "## Walk the sequence\nGenerate terms `a, b = 1, 2` and keep adding even `b` while `b <= N`. The sequence grows exponentially, so there are only about 80 terms below 4 * 10^16.\n\n## Only even terms\nEven Fibonacci numbers are every third term: 2, 8, 34, 144, ... and satisfy `E(k) = 4 * E(k-1) + E(k-2)`. You can generate just those.\n\nCareful with the loop condition: the terms must **not exceed** N, so a term equal to N is included.",
+    "complexity": {
+      "time": "O(log N) per test",
+      "space": "O(1)"
+    },
+    "videoQuery": "project euler 2 even fibonacci numbers hackerrank java",
+    "tests": "package hackerrank.projecteuler;\n\nimport org.junit.jupiter.api.Test;\n\nimport java.io.ByteArrayInputStream;\nimport java.io.ByteArrayOutputStream;\nimport java.io.InputStream;\nimport java.io.PrintStream;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass Problem2Test {\n\n  private String run(String input) {\n    InputStream originalIn = System.in;\n    PrintStream originalOut = System.out;\n    ByteArrayOutputStream out = new ByteArrayOutputStream();\n    System.setIn(new ByteArrayInputStream(input.getBytes()));\n    System.setOut(new PrintStream(out));\n    try {\n      Problem2.main(new String[0]);\n    } finally {\n      System.setIn(originalIn);\n      System.setOut(originalOut);\n    }\n    return out.toString().replace(\"\\r\", \"\").trim();\n  }\n\n  @Test\n  void testSample() {\n    assertEquals(\"10\\n44\", run(\"2\\n10\\n100\\n\"));\n  }\n\n  @Test\n  void testLimitIsEvenFibonacci() {\n    assertEquals(\"44\", run(\"1\\n34\\n\"));\n  }\n\n  @Test\n  void testLarge() {\n    assertEquals(\"4613732\", run(\"1\\n4000000\\n\"));\n  }\n}\n",
+    "viz": {
+      "input": "N = 100",
+      "panels": {
+        "fib": {
+          "kind": "array",
+          "label": "Fibonacci terms <= 100",
+          "values": [
+            1,
+            2,
+            3,
+            5,
+            8,
+            13,
+            21,
+            34,
+            55,
+            89
+          ],
+          "showIndex": false
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "sum": 0
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "2 is even: sum = 2.",
+          "set": {
+            "fib": {
+              "marks": {
+                "1": "good"
+              }
+            },
+            "state": {
+              "values": {
+                "sum": 2
+              }
+            }
+          }
+        },
+        {
+          "msg": "8 is even: sum = 10.",
+          "set": {
+            "fib": {
+              "marks": {
+                "1": "good",
+                "4": "good"
+              }
+            },
+            "state": {
+              "values": {
+                "sum": 10
+              }
+            }
+          }
+        },
+        {
+          "msg": "34 is even: sum = 44. 144 exceeds 100, stop. Notice the even terms are every third term.",
+          "set": {
+            "fib": {
+              "marks": {
+                "1": "good",
+                "4": "good",
+                "7": "good"
+              }
+            },
+            "state": {
+              "values": {
+                "sum": 44
+              },
+              "marks": {
+                "sum": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "problem3",
+    "title": "Project Euler #3: Largest Prime Factor",
+    "difficulty": "Easy",
+    "topics": [
+      "Math"
+    ],
+    "statement": "For each test case, print the **largest prime factor** of `N`.\n\nInput (stdin): `T`, then `T` values of `N`. Output: one answer per line. Implement `main`.",
+    "examples": [
+      {
+        "input": "2\n10\n17",
+        "output": "5\n17"
+      },
+      {
+        "input": "1\n13195",
+        "output": "29"
+      }
+    ],
+    "constraints": [
+      "1 <= T <= 10",
+      "10 <= N <= 10^12"
+    ],
+    "hints": [
+      "Divide out each factor completely as you find it.",
+      "You only need to test divisors up to sqrt(N); whatever remains above 1 is prime."
+    ],
+    "approach": "## Trial division\n1. Divide out all 2s.\n2. Try odd divisors `j = 3, 5, 7, ...` while `j * j <= N`, dividing `N` by `j` as long as it divides.\n3. If what remains is greater than 1 (here: > 2), it is a prime factor larger than every divisor tried, so it is the answer. Otherwise the answer is the last factor divided out.\n\nBecause factors are removed as they are found, `N` shrinks and the `sqrt` bound shrinks with it. Worst case about 10^6 steps for N = 10^12.",
+    "complexity": {
+      "time": "O(sqrt(N)) per test",
+      "space": "O(1)"
+    },
+    "videoQuery": "project euler 3 largest prime factor hackerrank java",
+    "tests": "package hackerrank.projecteuler;\n\nimport org.junit.jupiter.api.Test;\n\nimport java.io.ByteArrayInputStream;\nimport java.io.ByteArrayOutputStream;\nimport java.io.InputStream;\nimport java.io.PrintStream;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass Problem3Test {\n\n  private String run(String input) {\n    InputStream originalIn = System.in;\n    PrintStream originalOut = System.out;\n    ByteArrayOutputStream out = new ByteArrayOutputStream();\n    System.setIn(new ByteArrayInputStream(input.getBytes()));\n    System.setOut(new PrintStream(out));\n    try {\n      Problem3.main(new String[0]);\n    } finally {\n      System.setIn(originalIn);\n      System.setOut(originalOut);\n    }\n    return out.toString().replace(\"\\r\", \"\").trim();\n  }\n\n  @Test\n  void testSample() {\n    assertEquals(\"5\\n17\", run(\"2\\n10\\n17\\n\"));\n  }\n\n  @Test\n  void testComposite() {\n    assertEquals(\"29\", run(\"1\\n13195\\n\"));\n  }\n\n  @Test\n  void testPowerOfTwo() {\n    assertEquals(\"2\", run(\"1\\n1024\\n\"));\n  }\n\n  @Test\n  void testLarge() {\n    assertEquals(\"6857\", run(\"1\\n600851475143\\n\"));\n  }\n}\n",
+    "viz": {
+      "input": "N = 13195",
+      "panels": {
+        "state": {
+          "kind": "vars",
+          "values": {
+            "N": 13195,
+            "divisor": 2,
+            "lastFactor": 0
+          }
+        },
+        "factors": {
+          "kind": "array",
+          "label": "factors found",
+          "values": [],
+          "showIndex": false
+        }
+      },
+      "frames": [
+        {
+          "msg": "13195 is odd: no factor 2. Try 3: no.",
+          "set": {
+            "state": {
+              "values": {
+                "N": 13195,
+                "divisor": 3,
+                "lastFactor": 0
+              }
+            }
+          }
+        },
+        {
+          "msg": "5 divides it: N = 2639.",
+          "set": {
+            "state": {
+              "values": {
+                "N": 2639,
+                "divisor": 5,
+                "lastFactor": 5
+              }
+            },
+            "factors": {
+              "values": [
+                5
+              ]
+            }
+          }
+        },
+        {
+          "msg": "7 divides: N = 377. 13 divides: N = 29.",
+          "set": {
+            "state": {
+              "values": {
+                "N": 29,
+                "divisor": 13,
+                "lastFactor": 13
+              }
+            },
+            "factors": {
+              "values": [
+                5,
+                7,
+                13
+              ]
+            }
+          }
+        },
+        {
+          "msg": "Next divisor 15 > sqrt(29), stop. 29 > 1 remains: it is prime and the largest factor.",
+          "set": {
+            "state": {
+              "values": {
+                "N": 29,
+                "divisor": 15,
+                "lastFactor": 13
+              },
+              "marks": {
+                "N": "good"
+              }
+            },
+            "factors": {
+              "values": [
+                5,
+                7,
+                13,
+                29
+              ],
+              "marks": {
+                "3": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

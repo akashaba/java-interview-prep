@@ -1,0 +1,289 @@
+[
+  {
+    "id": "jewels-and-stones",
+    "title": "Jewels and Stones",
+    "topics": ["Strings", "Hashing"],
+    "statement": "The string `jewels` lists the types of stones that are jewels (each character is one type, case sensitive). The string `stones` lists the stones you have. Return how many of your stones are jewels.\n\nImplement `int numJewelsInStones(String jewels, String stones)`.",
+    "examples": [
+      { "input": "jewels = \"aA\", stones = \"aAAbbbb\"", "output": "3" },
+      { "input": "jewels = \"z\", stones = \"ZZ\"", "output": "0" }
+    ],
+    "constraints": ["1 <= lengths <= 50", "Letters only, case sensitive"],
+    "hints": ["Put the jewel types in a set for O(1) lookups."],
+    "approach": "## HashSet lookup\nAdd every jewel character to a `HashSet<Character>`. Then count the stones whose character is in the set.\n\nWithout a set, you would check every stone against every jewel: O(J * S). With the set it is O(J + S). A `boolean[128]` indexed by character works just as well.",
+    "complexity": { "time": "O(J + S)", "space": "O(J)" },
+    "videoQuery": "jewels and stones leetcode java nikhil lohia",
+    "viz": {
+      "input": "jewels = \"aA\", stones = \"aAAbbbb\"",
+      "panels": {
+        "jewels": { "kind": "map", "label": "jewel set", "entries": [["a", "jewel"], ["A", "jewel"]] },
+        "stones": { "kind": "array", "values": ["a", "A", "A", "b", "b", "b", "b"] },
+        "state": { "kind": "vars", "values": { "count": 0 } }
+      },
+      "frames": [
+        { "msg": "Put 'a' and 'A' in a set.", "set": {} },
+        { "msg": "'a', 'A', 'A' are in the set. count = 3.", "set": { "stones": { "marks": { "0": "good", "1": "good", "2": "good" } }, "state": { "values": { "count": 3 } } } },
+        { "msg": "The four 'b's are not jewels. Answer: 3.", "set": { "stones": { "marks": { "0": "good", "1": "good", "2": "good", "3": "muted", "4": "muted", "5": "muted", "6": "muted" } }, "state": { "marks": { "count": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "judge-route-circle",
+    "title": "Robot Return to Origin",
+    "difficulty": "Easy",
+    "topics": ["Strings", "Simulation"],
+    "statement": "A robot starts at `(0, 0)` and follows a string of moves: `U` (up), `D` (down), `L` (left), `R` (right), one unit each. Return `true` if it ends back at the origin.\n\nImplement `boolean judgeCircle(String moves)`.",
+    "examples": [
+      { "input": "moves = \"UD\"", "output": "true" },
+      { "input": "moves = \"LL\"", "output": "false" }
+    ],
+    "constraints": ["1 <= moves.length <= 2 * 10^4"],
+    "hints": ["Track x and y.", "Equivalently: count(U) == count(D) and count(L) == count(R)."],
+    "approach": "## Track the position\nKeep `x` and `y`. `U` adds 1 to `y`, `D` subtracts 1, `R` adds 1 to `x`, `L` subtracts 1. The robot is home if both are 0 at the end.\n\nThe order of moves doesn't matter at all, only the counts: the robot returns exactly when ups equal downs and lefts equal rights.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "robot return to origin leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass JudgeRouteCircleTest {\n\n  private final JudgeRouteCircle judge = new JudgeRouteCircle();\n\n  @Test\n  void testReturns() {\n    assertTrue(judge.judgeCircle(\"UD\"));\n    assertTrue(judge.judgeCircle(\"URDL\"));\n  }\n\n  @Test\n  void testDoesNotReturn() {\n    assertFalse(judge.judgeCircle(\"LL\"));\n    assertFalse(judge.judgeCircle(\"RRDD\"));\n  }\n}\n",
+    "viz": {
+      "input": "moves = \"URDL\"",
+      "panels": {
+        "moves": { "kind": "array", "values": ["U", "R", "D", "L"] },
+        "pos": { "kind": "vars", "values": { "x": 0, "y": 0 } }
+      },
+      "frames": [
+        { "msg": "U: y = 1.", "set": { "moves": { "pointers": { "i": 0 } }, "pos": { "values": { "x": 0, "y": 1 } } } },
+        { "msg": "R: x = 1.", "set": { "moves": { "pointers": { "i": 1 } }, "pos": { "values": { "x": 1, "y": 1 } } } },
+        { "msg": "D: y = 0.", "set": { "moves": { "pointers": { "i": 2 } }, "pos": { "values": { "x": 1, "y": 0 } } } },
+        { "msg": "L: x = 0. Back at (0, 0): true.", "set": { "moves": { "pointers": { "i": 3 } }, "pos": { "values": { "x": 0, "y": 0 }, "marks": { "x": "good", "y": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "jump-game",
+    "title": "Jump Game",
+    "topics": ["Arrays", "Greedy", "Dynamic Programming"],
+    "statement": "You start at index 0 of `nums`. Each element is the **maximum** jump length from that position. Return `true` if you can reach the last index.\n\nImplement `boolean canJump(int[] nums)`.",
+    "examples": [
+      { "input": "nums = [2, 3, 1, 1, 4]", "output": "true", "explanation": "0 -> 1 -> 4." },
+      { "input": "nums = [3, 2, 1, 0, 4]", "output": "false", "explanation": "Every path gets stuck at index 3." }
+    ],
+    "constraints": ["1 <= n <= 10^4", "0 <= nums[i] <= 10^5"],
+    "hints": ["Work backwards: which is the leftmost index from which the end is reachable?", "If index i can jump to the current goal, i becomes the new goal."],
+    "approach": "## Move the goal backwards (greedy)\nKeep `finalPosition` = the leftmost index known to reach the end. Start with the last index.\n\nWalk from right to left. If `idx + nums[idx] >= finalPosition`, then from `idx` you can jump to a position that reaches the end, so `idx` becomes the new goal.\n\nAt the end, the answer is `finalPosition == 0`.\n\n## Forward alternative\nTrack `maxReach`. For each `i`, if `i > maxReach` you are stuck; otherwise `maxReach = max(maxReach, i + nums[i])`.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "jump game greedy leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [2, 3, 1, 1, 4]",
+      "panels": {
+        "nums": { "kind": "array", "values": [2, 3, 1, 1, 4], "pointers": { "goal": 4 } }
+      },
+      "frames": [
+        { "msg": "The goal starts at the last index, 4.", "set": { "nums": { "marks": { "4": "good" } } } },
+        { "msg": "Index 3: 3 + 1 = 4 >= 4. It can reach the goal: goal = 3.", "set": { "nums": { "pointers": { "idx": 3, "goal": 3 }, "marks": { "4": "good", "3": "good" } } } },
+        { "msg": "Index 2: 2 + 1 = 3 >= 3: goal = 2.", "set": { "nums": { "pointers": { "idx": 2, "goal": 2 }, "marks": { "4": "good", "3": "good", "2": "good" } } } },
+        { "msg": "Index 1: 1 + 3 = 4 >= 2: goal = 1.", "set": { "nums": { "pointers": { "idx": 1, "goal": 1 }, "marks": { "4": "good", "3": "good", "2": "good", "1": "good" } } } },
+        { "msg": "Index 0: 0 + 2 = 2 >= 1: goal = 0. The start reaches the end: true.", "set": { "nums": { "pointers": { "goal": 0 }, "marks": { "4": "good", "3": "good", "2": "good", "1": "good", "0": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "jump-game-ii",
+    "title": "Jump Game II",
+    "topics": ["Arrays", "Greedy", "BFS"],
+    "statement": "Each element of `nums` is the maximum jump length from that position. Starting at index 0, return the **minimum number of jumps** to reach the last index (it is always reachable).\n\nImplement `int jump(int[] nums)`.",
+    "examples": [
+      { "input": "nums = [2, 3, 1, 1, 4]", "output": "2", "explanation": "0 -> 1 -> 4." },
+      { "input": "nums = [2, 3, 0, 1, 4]", "output": "2" }
+    ],
+    "constraints": ["1 <= n <= 10^4"],
+    "hints": ["Think of it as BFS over levels: all indices reachable with 1 jump, then with 2 jumps...", "Track the farthest index reachable within the current number of jumps."],
+    "approach": "## Greedy level-by-level (implicit BFS)\nThe indices reachable with exactly `k` jumps form a contiguous range. Walk the array once:\n- `coverage` = the farthest index reachable using one more jump from anything seen so far.\n- `lastJumpIdx` = the end of the range reachable with the current number of jumps.\n\nWhen `i` reaches `lastJumpIdx`, you have explored the whole current range, so you must jump: `totalJumps++` and the next range ends at `coverage`. Stop as soon as `coverage` reaches the last index.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "jump game II greedy leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [2, 3, 1, 1, 4]",
+      "panels": {
+        "nums": { "kind": "array", "values": [2, 3, 1, 1, 4] },
+        "state": { "kind": "vars", "values": { "coverage": 0, "lastJumpIdx": 0, "jumps": 0 } }
+      },
+      "frames": [
+        { "msg": "i = 0: coverage = 0 + 2 = 2. i reached lastJumpIdx, so jump: jumps = 1, next range ends at 2.", "set": { "nums": { "pointers": { "i": 0 }, "window": [1, 2] }, "state": { "values": { "coverage": 2, "lastJumpIdx": 2, "jumps": 1 } } } },
+        { "msg": "i = 1: coverage = max(2, 1 + 3) = 4.", "set": { "nums": { "pointers": { "i": 1 }, "marks": { "1": "active" } }, "state": { "values": { "coverage": 4, "lastJumpIdx": 2, "jumps": 1 }, "marks": { "coverage": "active" } } } },
+        { "msg": "i = 2: coverage stays 4. i reached lastJumpIdx: jump again, jumps = 2. Coverage 4 reaches the end.", "set": { "nums": { "pointers": { "i": 2 }, "window": [3, 4], "marks": { "1": "active", "4": "good" } }, "state": { "values": { "coverage": 4, "lastJumpIdx": 4, "jumps": 2 }, "marks": { "jumps": "good" } } } },
+        { "msg": "Minimum jumps: 2 (0 -> 1 -> 4).", "set": { "nums": { "pointers": {}, "window": null, "marks": { "0": "good", "1": "good", "4": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "jump-game-iii",
+    "title": "Jump Game III",
+    "topics": ["Arrays", "BFS", "Graphs"],
+    "statement": "You start at index `start` of a non-negative array `arr`. From index `i` you can jump to `i + arr[i]` or `i - arr[i]` (staying inside the array). Return `true` if you can reach **any** index whose value is 0.\n\nImplement `boolean canReach(int[] arr, int start)`.",
+    "examples": [
+      { "input": "arr = [4, 2, 3, 0, 3, 1, 2], start = 5", "output": "true", "explanation": "5 -> 4 -> 1 -> 3." },
+      { "input": "arr = [3, 0, 2, 1, 2], start = 2", "output": "false" }
+    ],
+    "constraints": ["1 <= n <= 5 * 10^4", "0 <= arr[i] < n"],
+    "hints": ["Indices are nodes, jumps are edges. Explore with BFS or DFS.", "Mark visited indices so you don't loop forever."],
+    "approach": "## Graph search\nEach index has at most two outgoing edges (`i + arr[i]`, `i - arr[i]`). Run BFS from `start`:\n1. Poll an index. If `arr[i] == 0`, return `true`.\n2. If already visited, skip it.\n3. Push both valid neighbours and mark `i` as visited.\n\nThe reference marks visited by **negating** `arr[i]` (values are non-negative, so a negative value means visited). This saves a `boolean[]` but modifies the input. If the queue empties, no zero is reachable.",
+    "complexity": { "time": "O(n)", "space": "O(n)" },
+    "videoQuery": "jump game III bfs leetcode java nikhil lohia",
+    "viz": {
+      "input": "arr = [4, 2, 3, 0, 3, 1, 2], start = 5",
+      "panels": {
+        "arr": { "kind": "array", "values": [4, 2, 3, 0, 3, 1, 2] },
+        "queue": { "kind": "queue", "values": [5] }
+      },
+      "frames": [
+        { "msg": "Start at index 5 (value 1). Neighbours: 6 and 4.", "set": { "arr": { "pointers": { "at": 5 }, "marks": { "5": "done" } }, "queue": { "values": [6, 4] } } },
+        { "msg": "Index 6 (value 2): 8 is outside, 4 is pushed again. Mark 6 visited.", "set": { "arr": { "pointers": { "at": 6 }, "marks": { "5": "done", "6": "done" } }, "queue": { "values": [4, 4] } } },
+        { "msg": "Index 4 (value 3): 7 is outside, 1 is valid. Mark 4 visited.", "set": { "arr": { "pointers": { "at": 4 }, "marks": { "5": "done", "6": "done", "4": "done" } }, "queue": { "values": [4, 1] } } },
+        { "msg": "Index 4 again: already visited, skip. Index 1 (value 2): neighbours 3 and -1 (outside).", "set": { "arr": { "pointers": { "at": 1 }, "marks": { "5": "done", "6": "done", "4": "done", "1": "done" } }, "queue": { "values": [3] } } },
+        { "msg": "Index 3 has value 0. Reached: true.", "set": { "arr": { "pointers": { "at": 3 }, "marks": { "5": "good", "4": "good", "1": "good", "3": "good", "6": "done" } }, "queue": { "values": [] } } }
+      ]
+    }
+  },
+  {
+    "id": "k-closest-points-to-origin",
+    "title": "K Closest Points to Origin",
+    "topics": ["Arrays", "Heaps", "Sorting"],
+    "statement": "Given a list of `points` on a plane and an integer `K`, return the `K` points closest to the origin `(0, 0)` (Euclidean distance). Points at equal distance keep their input order in the reference solution.\n\nImplement `int[][] kClosest(int[][] points, int K)`.",
+    "examples": [
+      { "input": "points = [[1, 3], [-2, 2]], K = 1", "output": "[[-2, 2]]", "explanation": "Squared distances 10 and 8." },
+      { "input": "points = [[3, 3], [5, -1], [-2, 4]], K = 2", "output": "[[3, 3], [-2, 4]]" }
+    ],
+    "constraints": ["1 <= K <= points.length <= 10^4"],
+    "hints": ["Compare squared distances; no square root needed.", "A max-heap of size K keeps the K closest seen so far."],
+    "approach": "## Squared distance\n`x^2 + y^2` orders points exactly like the true distance, without floating-point `sqrt`.\n\n## Reference: sorted map\nGroup points by squared distance in a `TreeMap` (sorted by key) and take the first `K`. O(n log n).\n\n## Max-heap of size K (common interview answer)\nKeep a max-heap by distance. Push each point; if the heap grows beyond `K`, pop the farthest. The heap ends with the K closest. O(n log K).\n\n## Quickselect\nPartition around a pivot distance until the first K positions hold the K closest. Average O(n).",
+    "complexity": { "time": "O(n log n) sorted, O(n log K) heap", "space": "O(n) / O(K)" },
+    "videoQuery": "k closest points to origin heap leetcode java nikhil lohia",
+    "tests": "package leetcode.medium;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass KClosestPointsToOriginTest {\n\n  private final KClosestPointsToOrigin kClosest = new KClosestPointsToOrigin();\n\n  @Test\n  void testOnePoint() {\n    assertArrayEquals(new int[][]{{-2, 2}}, kClosest.kClosest(new int[][]{{1, 3}, {-2, 2}}, 1));\n  }\n\n  @Test\n  void testTwoPoints() {\n    assertArrayEquals(new int[][]{{3, 3}, {-2, 4}}, kClosest.kClosest(new int[][]{{3, 3}, {5, -1}, {-2, 4}}, 2));\n  }\n\n  @Test\n  void testAllPoints() {\n    assertArrayEquals(new int[][]{{0, 1}, {1, 0}}, kClosest.kClosest(new int[][]{{0, 1}, {1, 0}}, 2));\n  }\n}\n",
+    "viz": {
+      "input": "points = [[3, 3], [5, -1], [-2, 4]], K = 2",
+      "panels": {
+        "points": { "kind": "array", "values": ["(3,3)", "(5,-1)", "(-2,4)"] },
+        "dist": { "kind": "map", "label": "squared distance", "entries": [] }
+      },
+      "frames": [
+        { "msg": "Squared distances: 9 + 9 = 18, 25 + 1 = 26, 4 + 16 = 20.", "set": { "dist": { "entries": [["(3,3)", 18], ["(5,-1)", 26], ["(-2,4)", 20]] } } },
+        { "msg": "Sorted by distance: 18, 20, 26.", "set": { "dist": { "entries": [["(3,3)", 18], ["(-2,4)", 20], ["(5,-1)", 26]] } } },
+        { "msg": "Take the first K = 2: (3, 3) and (-2, 4).", "set": { "points": { "marks": { "0": "good", "2": "good", "1": "muted" } }, "dist": { "marks": { "(3,3)": "good", "(-2,4)": "good", "(5,-1)": "muted" } } } }
+      ]
+    }
+  },
+  {
+    "id": "keyboard-row",
+    "title": "Keyboard Row",
+    "difficulty": "Easy",
+    "topics": ["Strings", "Hashing"],
+    "statement": "Given an array of words, return the words that can be typed using letters from only **one row** of a QWERTY keyboard (rows: `qwertyuiop`, `asdfghjkl`, `zxcvbnm`; case-insensitive).\n\nImplement `static String[] findWords(String[] words)`.",
+    "examples": [
+      { "input": "words = [\"Hello\", \"Alaska\", \"Dad\", \"Peace\"]", "output": "[\"Alaska\", \"Dad\"]" },
+      { "input": "words = [\"omk\"]", "output": "[]" }
+    ],
+    "constraints": ["1 <= words.length <= 20"],
+    "hints": ["Map each letter to its row number.", "A word is valid if all its letters have the same row number."],
+    "approach": "## Row of each letter\nBuild a lookup `row[c]` for the 26 letters. For each word, take the row of its first letter (lowercased) and check that every other letter has the same row.\n\nThe reference tries each of the 3 rows and checks `row.contains(letter)` for every letter, which is fine for short words but does extra string searching.",
+    "complexity": { "time": "O(total characters)", "space": "O(1)" },
+    "videoQuery": "keyboard row leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass KeyboardRowTest {\n\n  @Test\n  void testExample() {\n    assertArrayEquals(new String[]{\"Alaska\", \"Dad\"}, KeyboardRow.findWords(new String[]{\"Hello\", \"Alaska\", \"Dad\", \"Peace\"}));\n  }\n\n  @Test\n  void testNone() {\n    assertArrayEquals(new String[]{}, KeyboardRow.findWords(new String[]{\"omk\"}));\n  }\n\n  @Test\n  void testTopRow() {\n    assertArrayEquals(new String[]{\"typewriter\"}, KeyboardRow.findWords(new String[]{\"typewriter\"}));\n  }\n}\n",
+    "viz": {
+      "input": "words = [\"Hello\", \"Alaska\", \"Dad\", \"Peace\"]",
+      "panels": {
+        "words": { "kind": "array", "values": ["Hello", "Alaska", "Dad", "Peace"] },
+        "rows": { "kind": "map", "label": "keyboard rows", "entries": [[1, "qwertyuiop"], [2, "asdfghjkl"], [3, "zxcvbnm"]] }
+      },
+      "frames": [
+        { "msg": "\"Hello\": h is row 2, e is row 1. Mixed rows.", "set": { "words": { "marks": { "0": "bad" } } } },
+        { "msg": "\"Alaska\": a, l, s, k are all row 2. Valid.", "set": { "words": { "marks": { "0": "bad", "1": "good" } }, "rows": { "marks": { "2": "good" } } } },
+        { "msg": "\"Dad\": all row 2. Valid.", "set": { "words": { "marks": { "0": "bad", "1": "good", "2": "good" } } } },
+        { "msg": "\"Peace\": p is row 1, a is row 2. Mixed. Answer: [Alaska, Dad].", "set": { "words": { "marks": { "0": "bad", "1": "good", "2": "good", "3": "bad" } } } }
+      ]
+    }
+  },
+  {
+    "id": "koko-eating-bananas",
+    "title": "Koko Eating Bananas",
+    "topics": ["Arrays", "Binary Search"],
+    "statement": "Koko has `piles` of bananas and `h` hours. Each hour she picks one pile and eats `k` bananas from it (if the pile has fewer than `k`, she eats them all and waits for the hour to end).\n\nReturn the minimum integer speed `k` that lets her finish all piles within `h` hours. Implement `int minEatingSpeed(int[] piles, int h)`.",
+    "examples": [
+      { "input": "piles = [3, 6, 7, 11], h = 8", "output": "4" },
+      { "input": "piles = [30, 11, 23, 4, 20], h = 5", "output": "30" }
+    ],
+    "constraints": ["piles.length <= h <= 10^9", "1 <= piles[i] <= 10^9"],
+    "hints": ["At speed k, pile p takes ceil(p / k) hours.", "Faster is always at least as good, so binary search the speed."],
+    "approach": "## Binary search on the speed\nThe speed is between `1` and `max(piles)` (eating faster than the biggest pile never helps). Hours needed at speed `k` = sum of `ceil(pile / k)`, which only decreases as `k` grows.\n\nSo binary search for the smallest `k` whose hours are `<= h`:\n- if `k` works, try smaller: `hi = mid`\n- else go faster: `lo = mid + 1`\n\nTip: `ceil(p / k)` in integers is `(p + k - 1) / k`; use `long` for the hour total to avoid overflow.",
+    "complexity": { "time": "O(n log max(piles))", "space": "O(1)" },
+    "videoQuery": "koko eating bananas binary search leetcode java nikhil lohia",
+    "viz": {
+      "input": "piles = [3, 6, 7, 11], h = 8",
+      "panels": {
+        "piles": { "kind": "array", "values": [3, 6, 7, 11] },
+        "state": { "kind": "vars", "values": { "lo": 1, "hi": 11, "mid": null, "hours": null } }
+      },
+      "frames": [
+        { "msg": "Speed is between 1 and 11.", "set": {} },
+        { "msg": "mid = 6: hours = 1 + 1 + 2 + 2 = 6 <= 8. Works: hi = 6.", "set": { "state": { "values": { "lo": 1, "hi": 6, "mid": 6, "hours": 6 }, "marks": { "hours": "good" } } } },
+        { "msg": "mid = 3: hours = 1 + 2 + 3 + 4 = 10 > 8. Too slow: lo = 4.", "set": { "state": { "values": { "lo": 4, "hi": 6, "mid": 3, "hours": 10 }, "marks": { "hours": "bad" } } } },
+        { "msg": "mid = 5: hours = 1 + 2 + 2 + 3 = 8. Works: hi = 5.", "set": { "state": { "values": { "lo": 4, "hi": 5, "mid": 5, "hours": 8 }, "marks": { "hours": "good" } } } },
+        { "msg": "mid = 4: hours = 1 + 2 + 2 + 3 = 8. Works: hi = 4. lo == hi: answer 4.", "set": { "state": { "values": { "lo": 4, "hi": 4, "mid": 4, "hours": 8 }, "marks": { "lo": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "kth-missing-positive-number",
+    "title": "Kth Missing Positive Number",
+    "topics": ["Arrays", "Binary Search"],
+    "statement": "Given a strictly increasing array `arr` of positive integers and an integer `k`, return the `k`-th positive integer that is **missing** from the array.\n\nImplement `int findKthPositive(int[] arr, int k)`.",
+    "examples": [
+      { "input": "arr = [2, 3, 4, 7, 11], k = 5", "output": "9", "explanation": "Missing: 1, 5, 6, 8, 9, ... The 5th is 9." },
+      { "input": "arr = [1, 2, 3, 4], k = 2", "output": "6" }
+    ],
+    "constraints": ["1 <= arr.length <= 1000", "1 <= k <= 1000"],
+    "hints": ["How many numbers are missing before arr[i]? It is arr[i] - (i + 1).", "That count never decreases, so binary search for where it reaches k."],
+    "approach": "## Missing count at each index\nIf nothing were missing, `arr[i]` would be `i + 1`. So the number of missing positives before `arr[i]` is `arr[i] - i - 1`.\n\nThis count is non-decreasing, so binary search for the first index `left` where it is `>= k`. Then exactly `left` array elements are smaller than the answer, and the answer is `left + k` (the k-th missing number, shifted by the `left` present numbers below it).\n\nA linear scan also works (O(n)), but binary search is O(log n).",
+    "complexity": { "time": "O(log n)", "space": "O(1)" },
+    "videoQuery": "kth missing positive number binary search leetcode java nikhil lohia",
+    "viz": {
+      "input": "arr = [2, 3, 4, 7, 11], k = 5",
+      "panels": {
+        "arr": { "kind": "array", "values": [2, 3, 4, 7, 11] },
+        "missing": { "kind": "array", "label": "missing before arr[i] = arr[i] - i - 1", "values": [1, 1, 1, 3, 6] }
+      },
+      "frames": [
+        { "msg": "Missing counts: [1, 1, 1, 3, 6]. Find the first index where the count >= 5.", "set": {} },
+        { "msg": "left = 0, right = 5. mid = 2: missing 1 < 5, so left = 3.", "set": { "missing": { "pointers": { "mid": 2 }, "marks": { "2": "muted" } } } },
+        { "msg": "mid = 4: missing 6 >= 5, so right = 4.", "set": { "missing": { "pointers": { "mid": 4 }, "marks": { "2": "muted", "4": "active" } } } },
+        { "msg": "mid = 3: missing 3 < 5, so left = 4. left == right = 4.", "set": { "missing": { "pointers": { "left": 4 }, "marks": { "0": "muted", "1": "muted", "2": "muted", "3": "muted", "4": "active" } } } },
+        { "msg": "4 array values (2, 3, 4, 7) are below the answer. Answer = left + k = 4 + 5 = 9.", "set": { "arr": { "marks": { "0": "done", "1": "done", "2": "done", "3": "done" } } } }
+      ]
+    }
+  },
+  {
+    "id": "last-stone-weight",
+    "title": "Last Stone Weight",
+    "topics": ["Heaps", "Arrays", "Simulation"],
+    "statement": "Each turn, take the two **heaviest** stones `y >= x` and smash them together: if equal, both are destroyed; otherwise the lighter is destroyed and the heavier becomes `y - x`. Continue until at most one stone is left.\n\nReturn its weight (or 0 if none remain). Implement `int lastStoneWeight(int[] stones)`.",
+    "examples": [
+      { "input": "stones = [2, 7, 4, 1, 8, 1]", "output": "1" },
+      { "input": "stones = [1]", "output": "1" }
+    ],
+    "constraints": ["1 <= stones.length <= 30"],
+    "hints": ["You repeatedly need the two largest elements.", "A max-heap (PriorityQueue with reverse order) gives them in O(log n)."],
+    "approach": "## Max-heap simulation\nPut all stones in a max-heap (`new PriorityQueue<>(Collections.reverseOrder())`). While at least two remain:\n1. Poll the heaviest `y` and the next `x`.\n2. If they differ, push `y - x` back.\n\nReturn the last stone or 0.\n\nSorting the array every turn would be O(n^2 log n); the heap keeps each step O(log n).",
+    "complexity": { "time": "O(n log n)", "space": "O(n)" },
+    "videoQuery": "last stone weight priority queue leetcode java nikhil lohia",
+    "viz": {
+      "input": "stones = [2, 7, 4, 1, 8, 1]",
+      "panels": {
+        "heap": { "kind": "array", "label": "max-heap (sorted for display)", "values": [8, 7, 4, 2, 1, 1] }
+      },
+      "frames": [
+        { "msg": "Smash 8 and 7: 8 - 7 = 1 goes back.", "set": { "heap": { "marks": { "0": "bad", "1": "bad" } } } },
+        { "msg": "Heap: 4, 2, 1, 1, 1. Smash 4 and 2: 2 goes back.", "set": { "heap": { "values": [4, 2, 1, 1, 1], "marks": { "0": "bad", "1": "bad" } } } },
+        { "msg": "Heap: 2, 1, 1, 1. Smash 2 and 1: 1 goes back.", "set": { "heap": { "values": [2, 1, 1, 1], "marks": { "0": "bad", "1": "bad" } } } },
+        { "msg": "Heap: 1, 1, 1. Smash 1 and 1: both destroyed.", "set": { "heap": { "values": [1, 1, 1], "marks": { "0": "bad", "1": "bad" } } } },
+        { "msg": "One stone of weight 1 is left. Answer: 1.", "set": { "heap": { "values": [1], "marks": { "0": "good" } } } }
+      ]
+    }
+  }
+]

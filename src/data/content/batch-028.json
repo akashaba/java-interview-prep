@@ -1,0 +1,304 @@
+[
+  {
+    "id": "swap-nodes-in-pairs",
+    "title": "Swap Nodes in Pairs",
+    "topics": ["Linked Lists", "Recursion"],
+    "statement": "Swap every two adjacent nodes of a linked list and return its head. Change the links, not the values.\n\nImplement `ListNode swapPairs(ListNode head)`.",
+    "examples": [
+      { "input": "1 -> 2 -> 3 -> 4", "output": "2 -> 1 -> 4 -> 3" },
+      { "input": "1 -> 2 -> 3", "output": "2 -> 1 -> 3" }
+    ],
+    "constraints": ["0 <= nodes <= 100"],
+    "hints": ["A dummy head lets you treat the first pair like any other.", "For each pair you need the node before it to reconnect."],
+    "approach": "## Dummy + three re-links per pair\n`point` is the node before the current pair (`swap1`, `swap2`):\n1. `swap1.next = swap2.next` (first node now points past the pair)\n2. `swap2.next = swap1` (second points back to first)\n3. `point.next = swap2` (the previous part now leads into the swapped pair)\n4. move `point` to `swap1`, which is now the second node of the pair.\n\nStop when fewer than two nodes remain. A recursive version swaps the first pair and recurses on the rest.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "swap nodes in pairs leetcode java nikhil lohia",
+    "viz": {
+      "input": "1 -> 2 -> 3 -> 4",
+      "panels": {
+        "list": { "kind": "list", "values": ["dummy", 1, 2, 3, 4], "pointers": { "point": 0 } }
+      },
+      "frames": [
+        { "msg": "The first pair is 1, 2.", "set": { "list": { "marks": { "1": "active", "2": "active" } } } },
+        { "msg": "Re-link: dummy -> 2 -> 1 -> 3. point moves to 1.", "set": { "list": { "values": ["dummy", 2, 1, 3, 4], "pointers": { "point": 2 }, "marks": { "1": "good", "2": "good" } } } },
+        { "msg": "Next pair 3, 4: 1 -> 4 -> 3 -> null.", "set": { "list": { "values": ["dummy", 2, 1, 4, 3], "pointers": { "point": 4 }, "marks": { "1": "good", "2": "good", "3": "good", "4": "good" } } } },
+        { "msg": "No pair left. Result: 2 -> 1 -> 4 -> 3.", "set": { "list": { "pointers": {} } } }
+      ]
+    }
+  },
+  {
+    "id": "symmetric-tree",
+    "title": "Symmetric Tree",
+    "topics": ["Trees", "BFS", "DFS"],
+    "statement": "Return `true` if a binary tree is a **mirror of itself** (symmetric around its center).\n\nImplement `boolean isSymmetric(TreeNode root)`.",
+    "examples": [
+      { "input": "root = [1, 2, 2, 3, 4, 4, 3]", "output": "true" },
+      { "input": "root = [1, 2, 2, null, 3, null, 3]", "output": "false" }
+    ],
+    "constraints": ["1 <= nodes <= 1000"],
+    "hints": ["Compare the left subtree with the right subtree mirrored.", "Outer pairs: left.left with right.right. Inner pairs: left.right with right.left."],
+    "approach": "## Compare mirrored pairs\nTwo subtrees `a` and `b` are mirrors when:\n- both are null, or\n- both exist, `a.val == b.val`, `a.left` mirrors `b.right`, and `a.right` mirrors `b.left`.\n\nThe tree is symmetric if `root.left` mirrors `root.right`.\n\nThe reference does this iteratively with two queues: the left queue enqueues children left-then-right, the right queue right-then-left, so polled nodes always form mirrored pairs.",
+    "complexity": { "time": "O(n)", "space": "O(w) or O(h)" },
+    "videoQuery": "symmetric tree leetcode java nikhil lohia",
+    "viz": {
+      "input": "root = [1, 2, 2, 3, 4, 4, 3]",
+      "panels": {
+        "tree": { "kind": "tree", "values": [1, 2, 2, 3, 4, 4, 3] }
+      },
+      "frames": [
+        { "msg": "Compare the two children of the root: 2 and 2. Equal.", "set": { "tree": { "marks": { "1": "active", "2": "active" } } } },
+        { "msg": "Outer pair: left.left (3) with right.right (3). Equal.", "set": { "tree": { "marks": { "1": "good", "2": "good", "3": "active", "6": "active" } } } },
+        { "msg": "Inner pair: left.right (4) with right.left (4). Equal.", "set": { "tree": { "marks": { "1": "good", "2": "good", "3": "good", "6": "good", "4": "active", "5": "active" } } } },
+        { "msg": "All mirrored pairs match: symmetric.", "set": { "tree": { "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good", "5": "good", "6": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "target-sum",
+    "title": "Target Sum",
+    "topics": ["Dynamic Programming", "Hashing", "Backtracking"],
+    "statement": "Put a `+` or `-` in front of every number in `nums` and add them up. Return the number of sign assignments whose total equals `target`.\n\nImplement `int findTargetSumWays(int[] nums, int target)`.",
+    "examples": [
+      { "input": "nums = [1, 1, 1, 1, 1], target = 3", "output": "5", "explanation": "One of the five 1s is negative." },
+      { "input": "nums = [1], target = 1", "output": "1" }
+    ],
+    "constraints": ["1 <= n <= 20", "0 <= nums[i] <= 1000"],
+    "hints": ["Trying all 2^n assignments works for n = 20 but repeats work.", "Track how many ways each partial sum can be reached."],
+    "approach": "## DP over reachable sums\nKeep a map `sum -> number of ways to reach it` after processing some numbers. Start with `{0: 1}`.\n\nFor each number `x`, build a new map: every sum `s` with `count` ways contributes `count` to `s + x` and to `s - x`.\n\nAfter all numbers, the answer is the count for `target`. The number of distinct sums is at most `2 * sum(nums) + 1`, so this is far smaller than `2^n` paths.\n\n## Subset-sum trick\nIf `P` is the positive set: `sum(P) - (total - sum(P)) = target`, so `sum(P) = (total + target) / 2`. Count subsets with that sum (0/1 knapsack).",
+    "complexity": { "time": "O(n * S), S = sum of nums", "space": "O(S)" },
+    "videoQuery": "target sum dynamic programming leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [1, 1, 1, 1, 1], target = 3",
+      "panels": {
+        "ways": { "kind": "map", "label": "sum -> ways", "entries": [[0, 1]] }
+      },
+      "frames": [
+        { "msg": "After the 1st number: sums -1 and +1, one way each.", "set": { "ways": { "entries": [[-1, 1], [1, 1]] } } },
+        { "msg": "After the 2nd: -2 (1 way), 0 (2 ways), 2 (1 way).", "set": { "ways": { "entries": [[-2, 1], [0, 2], [2, 1]] } } },
+        { "msg": "After the 3rd: -3:1, -1:3, 1:3, 3:1. After the 4th: -4:1, -2:4, 0:6, 2:4, 4:1.", "set": { "ways": { "entries": [[-4, 1], [-2, 4], [0, 6], [2, 4], [4, 1]] } } },
+        { "msg": "After the 5th: 3 is reached from 2 (4 ways) and from 4 (1 way): 5 ways.", "set": { "ways": { "entries": [[-5, 1], [-3, 5], [-1, 10], [1, 10], [3, 5], [5, 1]], "marks": { "3": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "three-sum",
+    "title": "3Sum",
+    "topics": ["Arrays", "Two Pointers", "Sorting"],
+    "statement": "Return all **unique** triplets `[a, b, c]` from `nums` (different indices) such that `a + b + c == 0`. The order of triplets doesn't matter.\n\nImplement `List<List<Integer>> threeSum(int[] arr)`.",
+    "examples": [
+      { "input": "nums = [-1, 0, 1, 2, -1, -4]", "output": "[[-1, -1, 2], [-1, 0, 1]]" },
+      { "input": "nums = [0, 0, 0]", "output": "[[0, 0, 0]]" }
+    ],
+    "constraints": ["3 <= n <= 3000"],
+    "hints": ["Sort, fix the first number, then solve Two Sum on the rest with two pointers.", "Skip equal values to avoid duplicate triplets."],
+    "approach": "## Sort + two pointers\n1. Sort the array.\n2. For each index `i` (the smallest of the triplet), look for two numbers in `i+1..n-1` summing to `-arr[i]` with two pointers `left` and `right`:\n   - sum too small: `left++`\n   - too big: `right--`\n   - zero: record it, move both.\n3. Avoid duplicates: skip an `i` equal to the previous one, and after a match skip equal values at `left` and `right`.\n\nThe reference avoids duplicates by collecting triplets in a `HashSet` instead, which also works.\n\nO(n^2) overall, versus O(n^3) for checking all triplets.",
+    "complexity": { "time": "O(n^2)", "space": "O(1) besides the output (sorting in place)" },
+    "videoQuery": "3sum two pointers leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [-1, 0, 1, 2, -1, -4]",
+      "panels": {
+        "arr": { "kind": "array", "label": "sorted", "values": [-4, -1, -1, 0, 1, 2], "pointers": { "i": 0 } },
+        "found": { "kind": "text", "label": "triplets", "value": "" }
+      },
+      "frames": [
+        { "msg": "i = 0 (-4): need two numbers summing to 4. The largest pair is 1 + 2 = 3: impossible.", "set": { "arr": { "pointers": { "i": 0, "left": 1, "right": 5 }, "marks": { "0": "active" } } } },
+        { "msg": "i = 1 (-1): need 1. left = -1, right = 2: sum 0. Found [-1, -1, 2].", "set": { "arr": { "pointers": { "i": 1, "left": 2, "right": 5 }, "marks": { "0": "muted", "1": "good", "2": "good", "5": "good" } }, "found": { "value": "[-1, -1, 2]" } } },
+        { "msg": "Move both: left = 0, right = 1: sum 0. Found [-1, 0, 1].", "set": { "arr": { "pointers": { "i": 1, "left": 3, "right": 4 }, "marks": { "0": "muted", "1": "good", "3": "good", "4": "good" } }, "found": { "value": "[-1, -1, 2]  [-1, 0, 1]" } } },
+        { "msg": "i = 2 is another -1: skip it (same triplets). The rest give no new zero sums.", "set": { "arr": { "pointers": {}, "marks": { "2": "muted" } } } }
+      ]
+    }
+  },
+  {
+    "id": "three-sum-closest",
+    "title": "3Sum Closest",
+    "topics": ["Arrays", "Two Pointers", "Sorting"],
+    "statement": "Find three numbers in `nums` whose sum is **closest** to `target` and return that sum. Exactly one closest sum exists.\n\nImplement `int threeSumClosest(int[] arr, int target)`.",
+    "examples": [
+      { "input": "nums = [-1, 2, 1, -4], target = 1", "output": "2", "explanation": "-1 + 2 + 1 = 2." },
+      { "input": "nums = [0, 0, 0], target = 1", "output": "0" }
+    ],
+    "constraints": ["3 <= n <= 500"],
+    "hints": ["Same structure as 3Sum: sort, fix one number, move two pointers.", "Track the sum with the smallest |sum - target|."],
+    "approach": "## Sort + two pointers\nSort. For each `i`, use `left = i + 1`, `right = n - 1`:\n- compute `sum`; if it's exactly `target`, return it\n- update the best if `|sum - target|` is smaller\n- `sum < target`: `left++`; else `right--`\n\nMoving the pointers this way always moves the sum towards `target`, so no closer pair is skipped for this `i`.",
+    "complexity": { "time": "O(n^2)", "space": "O(1)" },
+    "videoQuery": "3sum closest two pointers leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [-1, 2, 1, -4], target = 1",
+      "panels": {
+        "arr": { "kind": "array", "label": "sorted", "values": [-4, -1, 1, 2] },
+        "state": { "kind": "vars", "values": { "sum": null, "best": null } }
+      },
+      "frames": [
+        { "msg": "i = -4: -4 + -1 + 2 = -3 (distance 4). best = -3. Too small: left++.", "set": { "arr": { "pointers": { "i": 0, "left": 1, "right": 3 } }, "state": { "values": { "sum": -3, "best": -3 } } } },
+        { "msg": "-4 + 1 + 2 = -1 (distance 2). best = -1.", "set": { "arr": { "pointers": { "i": 0, "left": 2, "right": 3 } }, "state": { "values": { "sum": -1, "best": -1 } } } },
+        { "msg": "i = -1: -1 + 1 + 2 = 2 (distance 1). best = 2.", "set": { "arr": { "pointers": { "i": 1, "left": 2, "right": 3 }, "marks": { "1": "good", "2": "good", "3": "good" } }, "state": { "values": { "sum": 2, "best": 2 }, "marks": { "best": "good" } } } },
+        { "msg": "No closer sum exists. Answer: 2.", "set": { "arr": { "pointers": {} } } }
+      ]
+    }
+  },
+  {
+    "id": "tic-tac-toe",
+    "title": "Design Tic-Tac-Toe",
+    "topics": ["Design", "Matrix", "Hashing"],
+    "statement": "Design an `n x n` tic-tac-toe game for two players. `move(row, col, player)` places the player's mark (player 1 or 2) and returns the winning player if that move completes a full row, column or diagonal, otherwise 0. Moves are always valid.\n\nImplement the class `TicTacToe(int n)` with `int move(int row, int col, int player)` in better than O(n^2) per move.",
+    "examples": [
+      { "input": "n = 3; moves (0,0,1), (0,2,2), (2,2,1), (1,1,2), (2,0,1), (1,0,2), (2,1,1)", "output": "0, 0, 0, 0, 0, 0, 1", "explanation": "Player 1 fills the bottom row." }
+    ],
+    "constraints": ["2 <= n <= 100"],
+    "hints": ["Don't scan the board after each move.", "Keep a counter per row, per column and per diagonal: +1 for player 1, -1 for player 2."],
+    "approach": "## Line counters (O(1) per move)\nKeep `rows[n]`, `cols[n]`, `diag`, `antiDiag`. Player 1 adds +1, player 2 adds -1 to the counters of every line the move touches. A player wins when any of those counters reaches `+n` or `-n`.\n\n## The reference\nIt keeps, for each line, how many cells are filled and whether they all have the same mark. A line is won when it is full and uniform. It then scans every line after each move (O(n)); checking only the four lines touched by the move is enough.",
+    "complexity": { "time": "O(1) per move with counters", "space": "O(n)" },
+    "videoQuery": "design tic tac toe leetcode java",
+    "viz": {
+      "input": "n = 3; player 1 plays the bottom row",
+      "panels": {
+        "board": { "kind": "grid", "values": [["X", null, "O"], ["O", "O", null], ["X", null, "X"]] },
+        "counters": { "kind": "vars", "label": "row 2 counter (+1 for X, -1 for O)", "values": { "row 2": 2 } }
+      },
+      "frames": [
+        { "msg": "Row 2 has two X's so far: its counter is +2.", "set": { "board": { "marks": { "2,0": "active", "2,2": "active" } } } },
+        { "msg": "Player 1 plays (2,1): row 2 counter becomes +3 = n.", "set": { "board": { "values": [["X", null, "O"], ["O", "O", null], ["X", "X", "X"]], "marks": { "2,0": "good", "2,1": "good", "2,2": "good" } }, "counters": { "values": { "row 2": 3 }, "marks": { "row 2": "good" } } } },
+        { "msg": "move() returns 1: player 1 wins.", "set": {} }
+      ]
+    }
+  },
+  {
+    "id": "time-map",
+    "title": "Time Based Key-Value Store",
+    "topics": ["Design", "Hashing", "Binary Search"],
+    "statement": "Design a key-value store that keeps every version of a value with its timestamp:\n- `set(key, value, timestamp)` stores the value at that time (timestamps for a key strictly increase)\n- `get(key, timestamp)` returns the value set at the **largest timestamp <= the given one**, or `\"\"` if none\n\nImplement the class `TimeMap`.",
+    "examples": [
+      { "input": "set(\"foo\",\"bar\",1), get(\"foo\",1), get(\"foo\",3), set(\"foo\",\"bar2\",4), get(\"foo\",4), get(\"foo\",5)", "output": "\"bar\", \"bar\", \"bar2\", \"bar2\"" }
+    ],
+    "constraints": ["Up to 2 * 10^5 calls", "Timestamps per key are strictly increasing"],
+    "hints": ["Store each key's history as a list in timestamp order.", "Binary search for the last timestamp <= the query."],
+    "approach": "## Map of sorted lists\n`Map<String, List<(timestamp, value)>>`. Because timestamps arrive in increasing order, appending keeps each list sorted for free.\n\n`get`: binary search the list for the **rightmost** entry with `timestamp <= t`: when `cur.timestamp <= t`, record it and search right; otherwise search left. Return its value, or `\"\"` if none.\n\n(A `TreeMap` per key with `floorEntry(t)` does the same thing.)",
+    "complexity": { "time": "O(1) set, O(log n) get", "space": "O(total sets)" },
+    "videoQuery": "time based key value store leetcode java nikhil lohia",
+    "viz": {
+      "input": "foo: (1, bar), (4, bar2), (7, bar3); get(foo, 5)",
+      "panels": {
+        "history": { "kind": "array", "label": "history of foo", "values": ["1:bar", "4:bar2", "7:bar3"], "pointers": { "left": 0, "right": 2 } },
+        "state": { "kind": "vars", "values": { "match": null } }
+      },
+      "frames": [
+        { "msg": "mid = 1 (time 4 <= 5): candidate bar2, search right.", "set": { "history": { "pointers": { "left": 2, "mid": 1, "right": 2 }, "marks": { "1": "active" } }, "state": { "values": { "match": "bar2" } } } },
+        { "msg": "mid = 2 (time 7 > 5): search left. right = 1 < left: stop.", "set": { "history": { "pointers": { "mid": 2 }, "marks": { "1": "active", "2": "muted" } } } },
+        { "msg": "The latest version at or before time 5 is \"bar2\".", "set": { "history": { "pointers": {}, "marks": { "1": "good", "2": "muted" } }, "state": { "marks": { "match": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "toeplitz-matrix",
+    "title": "Toeplitz Matrix",
+    "difficulty": "Easy",
+    "topics": ["Matrix"],
+    "statement": "A matrix is **Toeplitz** if every top-left-to-bottom-right diagonal holds the same value. Return `true` if `matrix` is Toeplitz.\n\nImplement `boolean isToeplitzMatrix(int[][] matrix)`.",
+    "examples": [
+      { "input": "matrix = [[1,2,3,4],[5,1,2,3],[9,5,1,2]]", "output": "true" },
+      { "input": "matrix = [[1,2],[2,2]]", "output": "false" }
+    ],
+    "constraints": ["1 <= m, n <= 20"],
+    "hints": ["Each cell must equal the cell diagonally up-left of it."],
+    "approach": "## Compare with the up-left neighbour\nEvery diagonal is constant exactly when each cell (not in the first row or column) equals its up-left neighbour:\n\n`matrix[i][j] == matrix[i-1][j-1]` for all `i, j >= 1`.\n\nOne pass, no bookkeeping. The reference walks each diagonal from its start in the first row or first column, which checks the same thing.\n\nFollow-up (matrix too big for memory): you only ever need the previous row.",
+    "complexity": { "time": "O(m * n)", "space": "O(1)" },
+    "videoQuery": "toeplitz matrix leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass ToeplitzMatrixTest {\n\n  private final ToeplitzMatrix toeplitz = new ToeplitzMatrix();\n\n  @Test\n  void testToeplitz() {\n    assertTrue(toeplitz.isToeplitzMatrix(new int[][]{{1, 2, 3, 4}, {5, 1, 2, 3}, {9, 5, 1, 2}}));\n  }\n\n  @Test\n  void testNotToeplitz() {\n    assertFalse(toeplitz.isToeplitzMatrix(new int[][]{{1, 2}, {2, 2}}));\n  }\n\n  @Test\n  void testSingleRowOrColumn() {\n    assertTrue(toeplitz.isToeplitzMatrix(new int[][]{{1, 2, 3}}));\n    assertTrue(toeplitz.isToeplitzMatrix(new int[][]{{1}, {2}, {3}}));\n  }\n}\n",
+    "viz": {
+      "input": "matrix = [[1,2,3,4],[5,1,2,3],[9,5,1,2]]",
+      "panels": {
+        "m": { "kind": "grid", "values": [[1, 2, 3, 4], [5, 1, 2, 3], [9, 5, 1, 2]] }
+      },
+      "frames": [
+        { "msg": "Main diagonal: 1, 1, 1. All equal.", "set": { "m": { "marks": { "0,0": "good", "1,1": "good", "2,2": "good" } } } },
+        { "msg": "Next diagonals: 2, 2, 2 and 3, 3 and 4. All equal.", "set": { "m": { "marks": { "0,1": "good", "1,2": "good", "2,3": "good", "0,2": "active", "1,3": "active", "0,3": "done" } } } },
+        { "msg": "Lower diagonals: 5, 5 and 9. Every diagonal is constant: true.", "set": { "m": { "marks": { "1,0": "good", "2,1": "good", "2,0": "good", "0,0": "good", "1,1": "good", "2,2": "good", "0,1": "good", "1,2": "good", "2,3": "good", "0,2": "good", "1,3": "good", "0,3": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "top-k-frequent-elements",
+    "title": "Top K Frequent Elements",
+    "topics": ["Arrays", "Hashing", "Heaps", "Sorting"],
+    "statement": "Return the `k` most frequent elements of `nums`, in any order. The answer is unique.\n\nImplement `int[] topKFrequent(int[] nums, int k)` faster than O(n log n).",
+    "examples": [
+      { "input": "nums = [1, 1, 1, 2, 2, 3], k = 2", "output": "[1, 2]" },
+      { "input": "nums = [1], k = 1", "output": "[1]" }
+    ],
+    "constraints": ["1 <= n <= 10^5", "k is in range"],
+    "hints": ["Count frequencies with a map.", "A frequency is between 1 and n: use frequencies as bucket indices."],
+    "approach": "## Bucket sort by frequency\n1. Count each value's frequency.\n2. Make buckets `0..n`; put each value into `bucket[frequency]`.\n3. Walk the buckets from high to low frequency, collecting values until you have `k`.\n\nEverything is linear: O(n).\n\n## Heap alternative\nKeep a min-heap of size `k` ordered by frequency: O(n log k).",
+    "complexity": { "time": "O(n)", "space": "O(n)" },
+    "videoQuery": "top k frequent elements bucket sort leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [1, 1, 1, 2, 2, 3], k = 2",
+      "panels": {
+        "freq": { "kind": "map", "label": "value -> frequency", "entries": [[1, 3], [2, 2], [3, 1]] },
+        "buckets": { "kind": "array", "label": "bucket[frequency]", "values": ["", "3", "2", "1", "", "", ""] }
+      },
+      "frames": [
+        { "msg": "Count: 1 appears 3 times, 2 twice, 3 once.", "set": {} },
+        { "msg": "Put each value in the bucket of its frequency.", "set": { "buckets": { "marks": { "1": "active", "2": "active", "3": "active" } } } },
+        { "msg": "Walk from the highest bucket: 3 -> [1], 2 -> [2]. We have k = 2 values: [1, 2].", "set": { "buckets": { "marks": { "3": "good", "2": "good", "1": "muted" } }, "freq": { "marks": { "1": "good", "2": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "top-k-frequent-words",
+    "title": "Top K Frequent Words",
+    "topics": ["Strings", "Hashing", "Heaps"],
+    "statement": "Return the `k` most frequent words, sorted by frequency from highest to lowest; words with the same frequency are sorted alphabetically.\n\nImplement `List<String> topKFrequent(String[] words, int k)`.",
+    "examples": [
+      { "input": "words = [\"i\",\"love\",\"leetcode\",\"i\",\"love\",\"coding\"], k = 2", "output": "[\"i\", \"love\"]", "explanation": "Both appear twice; \"i\" comes first alphabetically." },
+      { "input": "words = [\"the\",\"day\",\"is\",\"sunny\",\"the\",\"the\",\"the\",\"sunny\",\"is\",\"is\"], k = 4", "output": "[\"the\", \"is\", \"sunny\", \"day\"]" }
+    ],
+    "constraints": ["1 <= words.length <= 500"],
+    "hints": ["Count with a map.", "Keep a min-heap of size k whose 'smallest' is the lowest frequency, with ties broken in reverse alphabetical order."],
+    "approach": "## Min-heap of size k\nCount frequencies. Keep a heap where the **worst** candidate is on top: lower frequency is worse; on equal frequency, the alphabetically **later** word is worse.\n\nAdd each entry; if the heap grows beyond `k`, remove the top (the worst). At the end the heap holds the best `k`. Pop them all and reverse to get best-first order.\n\nThe tricky part is the comparator: within the min-heap, ties must be ordered **reverse** alphabetically so the alphabetically later word is evicted first.",
+    "complexity": { "time": "O(n log k)", "space": "O(n)" },
+    "videoQuery": "top k frequent words priority queue leetcode java nikhil lohia",
+    "viz": {
+      "input": "words = [i, love, leetcode, i, love, coding], k = 2",
+      "panels": {
+        "freq": { "kind": "map", "label": "word -> count", "entries": [["i", 2], ["love", 2], ["leetcode", 1], ["coding", 1]] },
+        "heap": { "kind": "array", "label": "heap (worst first)", "values": [] }
+      },
+      "frames": [
+        { "msg": "Count the words.", "set": {} },
+        { "msg": "Add entries; whenever the heap exceeds 2, evict the worst (lowest count, then alphabetically later).", "set": { "heap": { "values": ["coding:1", "leetcode:1"] } } },
+        { "msg": "Adding i:2 and love:2 pushes out both 1-count words.", "set": { "heap": { "values": ["love:2", "i:2"], "marks": { "0": "active", "1": "active" } } } },
+        { "msg": "Pop and reverse: [\"i\", \"love\"] (same count, so alphabetical).", "set": { "heap": { "values": ["i:2", "love:2"], "marks": { "0": "good", "1": "good" } }, "freq": { "marks": { "i": "good", "love": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "trapping-rain-water",
+    "title": "Trapping Rain Water",
+    "topics": ["Arrays", "Two Pointers", "Dynamic Programming", "Stacks"],
+    "statement": "`height[i]` is the height of a bar of width 1. After it rains, how much water is trapped between the bars?\n\nImplement `int trap(int[] height)`.",
+    "examples": [
+      { "input": "height = [0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]", "output": "6" },
+      { "input": "height = [4, 2, 0, 3, 2, 5]", "output": "9" }
+    ],
+    "constraints": ["1 <= n <= 2 * 10^4"],
+    "hints": ["Water above bar i = min(tallest bar to the left, tallest bar to the right) - height[i].", "Precompute leftMax and rightMax arrays."],
+    "approach": "## Water above each bar\nThe water level at position `i` is limited by the shorter of the two tallest walls around it:\n\n`water[i] = min(leftMax[i], rightMax[i]) - height[i]`\n\nwhere `leftMax[i]` is the max of `height[0..i]` and `rightMax[i]` the max of `height[i..n-1]` (including `i`, so the result is never negative).\n\nCompute both arrays in two passes, then sum. O(n) time, O(n) space.\n\n## Two pointers (O(1) space)\nMove pointers inward from both ends, always from the side with the lower max: that side's water level is already decided by its own max.",
+    "complexity": { "time": "O(n)", "space": "O(n), or O(1) with two pointers" },
+    "videoQuery": "trapping rain water leetcode hard java nikhil lohia",
+    "viz": {
+      "input": "height = [4, 2, 0, 3, 2, 5]",
+      "panels": {
+        "height": { "kind": "array", "values": [4, 2, 0, 3, 2, 5] },
+        "leftMax": { "kind": "array", "values": [4, 4, 4, 4, 4, 5] },
+        "rightMax": { "kind": "array", "values": [5, 5, 5, 5, 5, 5] },
+        "water": { "kind": "array", "values": [null, null, null, null, null, null] }
+      },
+      "frames": [
+        { "msg": "leftMax from the left, rightMax from the right.", "set": {} },
+        { "msg": "Bar 1 (2): min(4, 5) - 2 = 2. Bar 2 (0): min(4, 5) - 0 = 4.", "set": { "water": { "values": [0, 2, 4, null, null, null], "marks": { "1": "active", "2": "active" } } } },
+        { "msg": "Bar 3 (3): 4 - 3 = 1. Bar 4 (2): 4 - 2 = 2. Bar 5: 0.", "set": { "water": { "values": [0, 2, 4, 1, 2, 0], "marks": { "1": "active", "2": "active", "3": "active", "4": "active" } } } },
+        { "msg": "Total trapped water: 2 + 4 + 1 + 2 = 9.", "set": { "water": { "marks": { "1": "good", "2": "good", "3": "good", "4": "good" } } } }
+      ]
+    }
+  }
+]

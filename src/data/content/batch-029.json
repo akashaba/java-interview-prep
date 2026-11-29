@@ -1,0 +1,1345 @@
+[
+  {
+    "id": "trapping-rain-water-ii",
+    "title": "Trapping Rain Water II",
+    "topics": [
+      "Matrix",
+      "Heaps",
+      "BFS"
+    ],
+    "statement": "Given an `m x n` height map, return the volume of water it can trap after raining. Water flows off the outer edges, and water in a cell can only be held if it is enclosed by higher cells on all sides (in 4 directions).\n\nImplement `int trapRainWater(int[][] heightMap)`.",
+    "examples": [
+      {
+        "input": "heightMap = [[1,4,3,1,3,2],[3,2,1,3,2,4],[2,3,3,2,3,1]]",
+        "output": "4"
+      },
+      {
+        "input": "heightMap = [[3,3,3,3,3],[3,2,2,2,3],[3,2,1,2,3],[3,2,2,2,3],[3,3,3,3,3]]",
+        "output": "10"
+      }
+    ],
+    "constraints": [
+      "1 <= m, n <= 200"
+    ],
+    "hints": [
+      "The 1D trick (min of left and right max) doesn't work: water can escape around corners.",
+      "Grow inward from the border, always from the lowest boundary cell, using a min-heap."
+    ],
+    "approach": "## Lowest wall first (min-heap BFS)\nThe border cells form the initial \"wall\". Water inside can only be as high as the **lowest** point of the wall around it.\n\n1. Push all border cells into a min-heap by height and mark them visited.\n2. Pop the lowest wall cell. For each unvisited neighbour:\n   - if the neighbour is lower, it fills with water up to the wall height: add `wall - height`\n   - push the neighbour with height `max(height, wall)` (the water surface becomes part of the new wall)\n3. Repeat until the heap is empty.\n\nBecause you always expand from the lowest wall, a cell is filled to the exact level at which water would first spill out.\n\n## The reference\nIt combines row-wise and column-wise 1D estimates and then repeatedly lets water \"spill\" to lower neighbours until stable. The heap approach is the standard, provably correct O(mn log(mn)) solution.",
+    "complexity": {
+      "time": "O(m * n * log(m * n))",
+      "space": "O(m * n)"
+    },
+    "videoQuery": "trapping rain water II priority queue leetcode java",
+    "viz": {
+      "input": "heightMap = [[3,3,3,3,3],[3,2,2,2,3],[3,2,1,2,3],[3,2,2,2,3],[3,3,3,3,3]]",
+      "panels": {
+        "map": {
+          "kind": "grid",
+          "values": [
+            [
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            [
+              3,
+              2,
+              2,
+              2,
+              3
+            ],
+            [
+              3,
+              2,
+              1,
+              2,
+              3
+            ],
+            [
+              3,
+              2,
+              2,
+              2,
+              3
+            ],
+            [
+              3,
+              3,
+              3,
+              3,
+              3
+            ]
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "water": 0
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "The border (all 3s) is the starting wall. Everything is pushed into the min-heap.",
+          "set": {
+            "map": {
+              "marks": {
+                "0,0": "done",
+                "0,1": "done",
+                "0,2": "done",
+                "0,3": "done",
+                "0,4": "done",
+                "4,0": "done",
+                "4,1": "done",
+                "4,2": "done",
+                "4,3": "done",
+                "4,4": "done",
+                "1,0": "done",
+                "2,0": "done",
+                "3,0": "done",
+                "1,4": "done",
+                "2,4": "done",
+                "3,4": "done"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Pop a wall cell of height 3. Its inner neighbours have height 2: each fills by 3 - 2 = 1.",
+          "set": {
+            "map": {
+              "marks": {
+                "1,1": "active",
+                "1,2": "active",
+                "1,3": "active",
+                "2,1": "active",
+                "2,3": "active",
+                "3,1": "active",
+                "3,2": "active",
+                "3,3": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "water": 8
+              }
+            }
+          }
+        },
+        {
+          "msg": "The water surface (level 3) becomes the new wall. The center cell (1) fills by 3 - 1 = 2.",
+          "set": {
+            "map": {
+              "marks": {
+                "1,1": "good",
+                "1,2": "good",
+                "1,3": "good",
+                "2,1": "good",
+                "2,3": "good",
+                "3,1": "good",
+                "3,2": "good",
+                "3,3": "good",
+                "2,2": "good"
+              }
+            },
+            "state": {
+              "values": {
+                "water": 10
+              },
+              "marks": {
+                "water": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "triangle",
+    "title": "Triangle",
+    "topics": [
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "statement": "Given a triangle (a list of rows, row `i` has `i + 1` numbers), find the minimum path sum from top to bottom. From index `i` on one row you may move to index `i` or `i + 1` on the next row.\n\nImplement `int minimumTotal(List<List<Integer>> triangle)`.",
+    "examples": [
+      {
+        "input": "triangle = [[2],[3,4],[6,5,7],[4,1,8,3]]",
+        "output": "11",
+        "explanation": "2 + 3 + 5 + 1."
+      },
+      {
+        "input": "triangle = [[-10]]",
+        "output": "-10"
+      }
+    ],
+    "constraints": [
+      "1 <= rows <= 200"
+    ],
+    "hints": [
+      "Work bottom-up: the best path from a cell = its value + the better of the two cells below.",
+      "Then the top cell holds the answer."
+    ],
+    "approach": "## Bottom-up DP\n`dp[level][i]` = minimum path sum from `(level, i)` down to the bottom.\n\n`dp[level][i] = triangle[level][i] + min(dp[level+1][i], dp[level+1][i+1])`\n\nStart from the row below the last (all zeros) and move up. The answer is `dp[0][0]`.\n\nGoing bottom-up avoids special cases at the triangle's edges, and a single 1D array of length `n + 1` is enough (overwrite it row by row).",
+    "complexity": {
+      "time": "O(n^2)",
+      "space": "O(n^2), or O(n)"
+    },
+    "videoQuery": "triangle minimum path sum dynamic programming leetcode java nikhil lohia",
+    "viz": {
+      "input": "triangle = [[2],[3,4],[6,5,7],[4,1,8,3]]",
+      "panels": {
+        "dp": {
+          "kind": "grid",
+          "label": "best path sum from each cell down",
+          "values": [
+            [
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              4,
+              1,
+              8,
+              3
+            ]
+          ]
+        }
+      },
+      "frames": [
+        {
+          "msg": "The bottom row: each cell's best is itself.",
+          "set": {
+            "dp": {
+              "marks": {
+                "3,0": "done",
+                "3,1": "done",
+                "3,2": "done",
+                "3,3": "done"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Row 2: 6 + min(4, 1) = 7; 5 + min(1, 8) = 6; 7 + min(8, 3) = 10.",
+          "set": {
+            "dp": {
+              "values": [
+                [
+                  null,
+                  null,
+                  null,
+                  null
+                ],
+                [
+                  null,
+                  null,
+                  null,
+                  null
+                ],
+                [
+                  7,
+                  6,
+                  10,
+                  null
+                ],
+                [
+                  4,
+                  1,
+                  8,
+                  3
+                ]
+              ],
+              "marks": {
+                "2,1": "good",
+                "3,1": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Row 1: 3 + min(7, 6) = 9; 4 + min(6, 10) = 10.",
+          "set": {
+            "dp": {
+              "values": [
+                [
+                  null,
+                  null,
+                  null,
+                  null
+                ],
+                [
+                  9,
+                  10,
+                  null,
+                  null
+                ],
+                [
+                  7,
+                  6,
+                  10,
+                  null
+                ],
+                [
+                  4,
+                  1,
+                  8,
+                  3
+                ]
+              ],
+              "marks": {
+                "1,0": "good",
+                "2,1": "good",
+                "3,1": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Top: 2 + min(9, 10) = 11. Path 2 -> 3 -> 5 -> 1.",
+          "set": {
+            "dp": {
+              "values": [
+                [
+                  11,
+                  null,
+                  null,
+                  null
+                ],
+                [
+                  9,
+                  10,
+                  null,
+                  null
+                ],
+                [
+                  7,
+                  6,
+                  10,
+                  null
+                ],
+                [
+                  4,
+                  1,
+                  8,
+                  3
+                ]
+              ],
+              "marks": {
+                "0,0": "good",
+                "1,0": "good",
+                "2,1": "good",
+                "3,1": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "trim-a-binary-search-tree",
+    "title": "Trim a Binary Search Tree",
+    "difficulty": "Medium",
+    "topics": [
+      "Trees",
+      "Binary Search Trees",
+      "Recursion"
+    ],
+    "statement": "Given the `root` of a BST and bounds `L` and `R`, remove every node whose value is outside `[L, R]` while keeping the BST structure of the remaining nodes. Return the new root.\n\nImplement `TreeNode trimBST(TreeNode root, int L, int R)`.",
+    "examples": [
+      {
+        "input": "root = [1, 0, 2], L = 1, R = 2",
+        "output": "[1, null, 2]"
+      },
+      {
+        "input": "root = [3, 0, 4, null, 2, null, null, 1], L = 1, R = 3",
+        "output": "[3, 2, null, 1]"
+      }
+    ],
+    "constraints": [
+      "1 <= nodes <= 10^4"
+    ],
+    "hints": [
+      "If a node is below L, it and its whole left subtree are too small.",
+      "Then the answer for this position comes from its right subtree."
+    ],
+    "approach": "## Recursive trimming\n```\ntrim(node):\n  if node == null: return null\n  if node.val < L: return trim(node.right)   // node and its left side are too small\n  if node.val > R: return trim(node.left)    // node and its right side are too large\n  node.left = trim(node.left)\n  node.right = trim(node.right)\n  return node\n```\nThe BST property lets you discard whole subtrees at once and replace a removed node with the trimmed version of its one useful subtree.",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(h)"
+    },
+    "videoQuery": "trim a binary search tree leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\nimport util.TreeNode;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass TrimABinarySearchTreeTest {\n\n  private final TrimABinarySearchTree trimmer = new TrimABinarySearchTree();\n\n  @Test\n  void testRemoveLeftChild() {\n    TreeNode root = new TreeNode(1);\n    root.left = new TreeNode(0);\n    root.right = new TreeNode(2);\n    TreeNode t = trimmer.trimBST(root, 1, 2);\n    assertEquals(1, t.val);\n    assertNull(t.left);\n    assertEquals(2, t.right.val);\n  }\n\n  @Test\n  void testReplaceWithSubtree() {\n    TreeNode root = new TreeNode(3);\n    root.left = new TreeNode(0);\n    root.right = new TreeNode(4);\n    root.left.right = new TreeNode(2);\n    root.left.right.left = new TreeNode(1);\n    TreeNode t = trimmer.trimBST(root, 1, 3);\n    assertEquals(3, t.val);\n    assertEquals(2, t.left.val);\n    assertEquals(1, t.left.left.val);\n    assertNull(t.right);\n  }\n\n  @Test\n  void testEverythingRemoved() {\n    TreeNode root = new TreeNode(5);\n    assertNull(trimmer.trimBST(root, 1, 3));\n  }\n}\n",
+    "viz": {
+      "input": "root = [3, 0, 4, null, 2, null, null, 1], L = 1, R = 3",
+      "panels": {
+        "tree": {
+          "kind": "tree",
+          "values": [
+            3,
+            0,
+            4,
+            null,
+            2,
+            null,
+            null,
+            1
+          ]
+        }
+      },
+      "frames": [
+        {
+          "msg": "3 is inside [1, 3]: keep it and trim both children.",
+          "set": {
+            "tree": {
+              "marks": {
+                "0": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "0 < 1: drop it (and its empty left side). Its right subtree [2, 1] takes its place.",
+          "set": {
+            "tree": {
+              "values": [
+                3,
+                2,
+                4,
+                1
+              ],
+              "marks": {
+                "0": "good",
+                "1": "active",
+                "3": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "4 > 3: drop it. Its left subtree is empty, so 3's right child becomes null.",
+          "set": {
+            "tree": {
+              "values": [
+                3,
+                2,
+                null,
+                1
+              ],
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "3": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Result: [3, 2, null, 1].",
+          "set": {}
+        }
+      ]
+    }
+  },
+  {
+    "id": "two-characters",
+    "title": "Two Characters",
+    "difficulty": "Medium",
+    "topics": [
+      "Strings"
+    ],
+    "statement": "Delete all occurrences of some characters from `s` so that exactly **two distinct** characters remain and they **alternate** (like `xyxyx`). Return the length of the longest such string, or 0 if none.\n\nImplement `int alternate(String str)`.",
+    "examples": [
+      {
+        "input": "s = \"beabeefeab\"",
+        "output": "5",
+        "explanation": "Keep b and a: \"babab\"."
+      },
+      {
+        "input": "s = \"asdcbsdcagfsdbgdfanfghbsfdab\"",
+        "output": "8"
+      }
+    ],
+    "constraints": [
+      "1 <= s.length <= 1000",
+      "Lowercase letters"
+    ],
+    "hints": [
+      "There are only 26 * 25 / 2 = 325 pairs of letters. Try each.",
+      "For a pair, keep only those two letters and check that they alternate."
+    ],
+    "approach": "## Try every pair\nFor each pair of letters `(x, y)`, filter `s` down to just those letters and check that no letter repeats twice in a row. The longest valid filtered string is the answer. That is 325 pairs * O(n) each.\n\n## One pass for all pairs (the reference)\nKeep, for every ordered pair `(row, col)`, the last letter seen among those two and a running length. When a letter repeats the last one, that pair can't alternate: mark it -1 forever. At the end, the largest surviving count is the answer. This processes all 676 pairs in a single scan of the string.",
+    "complexity": {
+      "time": "O(26 * n)",
+      "space": "O(26 * 26)"
+    },
+    "videoQuery": "two characters hackerrank java",
+    "viz": {
+      "input": "s = \"beabeefeab\"",
+      "panels": {
+        "s": {
+          "kind": "array",
+          "values": [
+            "b",
+            "e",
+            "a",
+            "b",
+            "e",
+            "e",
+            "f",
+            "e",
+            "a",
+            "b"
+          ]
+        },
+        "pairs": {
+          "kind": "map",
+          "label": "pair -> result",
+          "entries": []
+        }
+      },
+      "frames": [
+        {
+          "msg": "Pair (b, e): filtered \"beb ee eb\" -> \"bebeeeb\" has \"ee\": invalid.",
+          "set": {
+            "s": {
+              "marks": {
+                "0": "active",
+                "1": "active",
+                "3": "active",
+                "4": "bad",
+                "5": "bad",
+                "7": "active",
+                "9": "active"
+              }
+            },
+            "pairs": {
+              "entries": [
+                [
+                  "b,e",
+                  "invalid"
+                ]
+              ],
+              "marks": {
+                "b,e": "bad"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Pair (a, b): filtered \"babab\": alternates, length 5.",
+          "set": {
+            "s": {
+              "marks": {
+                "0": "good",
+                "2": "good",
+                "3": "good",
+                "8": "good",
+                "9": "good"
+              }
+            },
+            "pairs": {
+              "entries": [
+                [
+                  "b,e",
+                  "invalid"
+                ],
+                [
+                  "a,b",
+                  5
+                ]
+              ],
+              "marks": {
+                "a,b": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Other pairs are shorter or invalid. Answer: 5.",
+          "set": {}
+        }
+      ]
+    }
+  },
+  {
+    "id": "two-strings",
+    "title": "Two Strings",
+    "difficulty": "Easy",
+    "topics": [
+      "Strings",
+      "Hashing"
+    ],
+    "statement": "Return `\"YES\"` if the two strings share a common **substring** (even a single character counts), otherwise `\"NO\"`.\n\nImplement `twoStrings(String s1, String s2)` (and `twoStringsMethodTwo`).",
+    "examples": [
+      {
+        "input": "s1 = \"hello\", s2 = \"world\"",
+        "output": "\"YES\"",
+        "explanation": "'o' and 'l' are shared."
+      },
+      {
+        "input": "s1 = \"hi\", s2 = \"world\"",
+        "output": "\"NO\""
+      }
+    ],
+    "constraints": [
+      "1 <= lengths <= 10^5"
+    ],
+    "hints": [
+      "Any common substring contains a common character, and a common character is a common substring of length 1.",
+      "So just check for a shared letter."
+    ],
+    "approach": "## Reduce to a shared character\nIf two strings share any substring, they share its first character; and one shared character is itself a common substring. So the question is just: **do they have a letter in common?**\n\nRecord the letters of one string (a `boolean[26]` or a set), then scan the other. O(n + m).",
+    "complexity": {
+      "time": "O(n + m)",
+      "space": "O(1)"
+    },
+    "videoQuery": "two strings common substring hackerrank java",
+    "viz": {
+      "input": "s1 = \"hello\", s2 = \"world\"",
+      "panels": {
+        "seen": {
+          "kind": "map",
+          "label": "letters of s2",
+          "entries": [
+            [
+              "w",
+              ""
+            ],
+            [
+              "o",
+              ""
+            ],
+            [
+              "r",
+              ""
+            ],
+            [
+              "l",
+              ""
+            ],
+            [
+              "d",
+              ""
+            ]
+          ]
+        },
+        "s1": {
+          "kind": "array",
+          "values": [
+            "h",
+            "e",
+            "l",
+            "l",
+            "o"
+          ]
+        }
+      },
+      "frames": [
+        {
+          "msg": "Record the letters of \"world\".",
+          "set": {}
+        },
+        {
+          "msg": "Scan \"hello\": 'h' no, 'e' no, 'l' yes!",
+          "set": {
+            "s1": {
+              "marks": {
+                "0": "muted",
+                "1": "muted",
+                "2": "good"
+              }
+            },
+            "seen": {
+              "marks": {
+                "l": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "A shared letter means a shared substring: \"YES\".",
+          "set": {}
+        }
+      ]
+    }
+  },
+  {
+    "id": "two-sum-ii",
+    "title": "Two Sum II - Input Array Is Sorted",
+    "topics": [
+      "Arrays",
+      "Two Pointers",
+      "Binary Search"
+    ],
+    "statement": "`numbers` is sorted in non-decreasing order. Find two numbers that add up to `target` and return their **1-based** indices `[index1, index2]` with `index1 < index2`. Exactly one solution exists. Use only O(1) extra space.\n\nImplement `int[] twoSum(int[] numbers, int target)`.",
+    "examples": [
+      {
+        "input": "numbers = [2, 7, 11, 15], target = 9",
+        "output": "[1, 2]"
+      },
+      {
+        "input": "numbers = [-1, 0], target = -1",
+        "output": "[1, 2]"
+      }
+    ],
+    "constraints": [
+      "2 <= n <= 3 * 10^4"
+    ],
+    "hints": [
+      "The array is sorted: start with the smallest and largest numbers.",
+      "Too small? Move the left pointer. Too big? Move the right pointer."
+    ],
+    "approach": "## Two pointers from both ends\n`left = 0`, `right = n - 1`. Look at `sum = numbers[left] + numbers[right]`:\n- equal to `target`: return `[left + 1, right + 1]`\n- smaller: increase it by moving `left` right\n- larger: decrease it by moving `right` left\n\nEach step rules out one number for good, so the scan is O(n) with O(1) space (no hash map needed, unlike the unsorted Two Sum).",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "videoQuery": "two sum II sorted array two pointers leetcode java nikhil lohia",
+    "viz": {
+      "input": "numbers = [2, 7, 11, 15], target = 18",
+      "panels": {
+        "nums": {
+          "kind": "array",
+          "values": [
+            2,
+            7,
+            11,
+            15
+          ],
+          "pointers": {
+            "left": 0,
+            "right": 3
+          }
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "sum": 17
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "2 + 15 = 17 < 18: move left.",
+          "set": {
+            "state": {
+              "marks": {
+                "sum": "bad"
+              }
+            }
+          }
+        },
+        {
+          "msg": "7 + 15 = 22 > 18: move right.",
+          "set": {
+            "nums": {
+              "pointers": {
+                "left": 1,
+                "right": 3
+              }
+            },
+            "state": {
+              "values": {
+                "sum": 22
+              }
+            }
+          }
+        },
+        {
+          "msg": "7 + 11 = 18: found. Return [2, 3] (1-based).",
+          "set": {
+            "nums": {
+              "pointers": {
+                "left": 1,
+                "right": 2
+              },
+              "marks": {
+                "1": "good",
+                "2": "good"
+              }
+            },
+            "state": {
+              "values": {
+                "sum": 18
+              },
+              "marks": {
+                "sum": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "two-sum-iv",
+    "title": "Two Sum IV - Input is a BST",
+    "difficulty": "Easy",
+    "topics": [
+      "Trees",
+      "Binary Search Trees",
+      "Two Pointers",
+      "Hashing"
+    ],
+    "statement": "Given the `root` of a binary search tree and an integer `k`, return `true` if two **different** nodes have values that add up to `k`.\n\nImplement `boolean findTarget(TreeNode root, int k)`.",
+    "examples": [
+      {
+        "input": "root = [5, 3, 6, 2, 4, null, 7], k = 9",
+        "output": "true"
+      },
+      {
+        "input": "root = [5, 3, 6, 2, 4, null, 7], k = 28",
+        "output": "false"
+      }
+    ],
+    "constraints": [
+      "1 <= nodes <= 10^4"
+    ],
+    "hints": [
+      "Inorder traversal of a BST gives a sorted list.",
+      "Then use Two Sum II on that list."
+    ],
+    "approach": "## Inorder + two pointers (the reference)\nAn inorder traversal lists the BST values in sorted order. Then run the classic sorted two-pointer search: move `left` up when the sum is too small, `right` down when it's too large.\n\n## HashSet alternative\nTraverse the tree; for each value `v`, check whether `k - v` was already seen, then add `v`. Works on any binary tree.",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "videoQuery": "two sum IV input is a bst leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\nimport util.TreeNode;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass TwoSumIVTest {\n\n  private final TwoSumIV twoSum = new TwoSumIV();\n\n  private TreeNode tree() {\n    TreeNode root = new TreeNode(5);\n    root.left = new TreeNode(3);\n    root.right = new TreeNode(6);\n    root.left.left = new TreeNode(2);\n    root.left.right = new TreeNode(4);\n    root.right.right = new TreeNode(7);\n    return root;\n  }\n\n  @Test\n  void testFound() {\n    assertTrue(twoSum.findTarget(tree(), 9));\n    assertTrue(twoSum.findTarget(tree(), 13));\n  }\n\n  @Test\n  void testNotFound() {\n    assertFalse(twoSum.findTarget(tree(), 28));\n  }\n\n  @Test\n  void testSameNodeTwiceNotAllowed() {\n    assertFalse(twoSum.findTarget(new TreeNode(2), 4));\n  }\n}\n",
+    "viz": {
+      "input": "root = [5, 3, 6, 2, 4, null, 7], k = 9",
+      "panels": {
+        "tree": {
+          "kind": "tree",
+          "values": [
+            5,
+            3,
+            6,
+            2,
+            4,
+            null,
+            7
+          ]
+        },
+        "sorted": {
+          "kind": "array",
+          "label": "inorder (sorted)",
+          "values": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "pointers": {
+            "i": 0,
+            "j": 5
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "Inorder traversal gives [2, 3, 4, 5, 6, 7].",
+          "set": {}
+        },
+        {
+          "msg": "2 + 7 = 9: found! true.",
+          "set": {
+            "sorted": {
+              "marks": {
+                "0": "good",
+                "5": "good"
+              }
+            },
+            "tree": {
+              "marks": {
+                "3": "good",
+                "6": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "ugly-number",
+    "title": "Ugly Number",
+    "topics": [
+      "Math"
+    ],
+    "statement": "An **ugly number** is a positive integer whose only prime factors are 2, 3 and 5. Return `true` if `n` is ugly. (1 counts as ugly.)\n\nImplement `boolean isUgly(int num)`.",
+    "examples": [
+      {
+        "input": "n = 6",
+        "output": "true",
+        "explanation": "6 = 2 * 3."
+      },
+      {
+        "input": "n = 14",
+        "output": "false",
+        "explanation": "14 has the prime factor 7."
+      },
+      {
+        "input": "n = 1",
+        "output": "true"
+      }
+    ],
+    "constraints": [
+      "-2^31 <= n <= 2^31 - 1"
+    ],
+    "hints": [
+      "Divide out every factor 2, then 3, then 5.",
+      "If 1 is left, there were no other prime factors."
+    ],
+    "approach": "## Divide out the allowed primes\nNumbers `<= 0` are not ugly. Otherwise, while `n` is divisible by 2 divide by 2; then the same for 3 and 5. If what remains is 1, every prime factor was 2, 3 or 5.\n\nThe number of divisions is at most about log2(n), so it is O(log n).",
+    "complexity": {
+      "time": "O(log n)",
+      "space": "O(1)"
+    },
+    "videoQuery": "ugly number leetcode java",
+    "viz": {
+      "input": "n = 60",
+      "panels": {
+        "state": {
+          "kind": "vars",
+          "values": {
+            "n": 60
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "Divide by 2 while possible: 60 -> 30 -> 15.",
+          "set": {
+            "state": {
+              "values": {
+                "n": 15
+              }
+            }
+          }
+        },
+        {
+          "msg": "Divide by 3: 15 -> 5.",
+          "set": {
+            "state": {
+              "values": {
+                "n": 5
+              }
+            }
+          }
+        },
+        {
+          "msg": "Divide by 5: 5 -> 1. Only 1 is left: 60 is ugly.",
+          "set": {
+            "state": {
+              "values": {
+                "n": 1
+              },
+              "marks": {
+                "n": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "unique-morse-code-words",
+    "title": "Unique Morse Code Words",
+    "difficulty": "Easy",
+    "topics": [
+      "Strings",
+      "Hashing"
+    ],
+    "statement": "Each letter has a Morse code (`a = \".-\"`, `b = \"-...\"`, ...). A word's transformation is the concatenation of its letters' codes. Return how many **different** transformations the given words produce.\n\nImplement `int uniqueMorseCodeRepresentations(String[] words)`.",
+    "examples": [
+      {
+        "input": "words = [\"gin\", \"zen\", \"gig\", \"msg\"]",
+        "output": "2",
+        "explanation": "\"gin\" and \"zen\" both become \"--...-.\"; \"gig\" and \"msg\" both become \"--...--.\"."
+      },
+      {
+        "input": "words = [\"a\"]",
+        "output": "1"
+      }
+    ],
+    "constraints": [
+      "1 <= words.length <= 100",
+      "1 <= word length <= 12"
+    ],
+    "hints": [
+      "Build each word's Morse string and put it in a HashSet."
+    ],
+    "approach": "## Transform, then count distinct\nFor each word, append the Morse code of each letter (`codes[c - 'a']`) into a `StringBuilder`, and add the result to a `HashSet`. The set's size is the answer.\n\nReusing one `StringBuilder` (reset with `setLength(0)`) avoids creating a new builder per word.",
+    "complexity": {
+      "time": "O(total letters)",
+      "space": "O(total letters)"
+    },
+    "videoQuery": "unique morse code words leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass UniqueMorseCodeWordsTest {\n\n  private final UniqueMorseCodeWords morse = new UniqueMorseCodeWords();\n\n  @Test\n  void testExample() {\n    assertEquals(2, morse.uniqueMorseCodeRepresentations(new String[]{\"gin\", \"zen\", \"gig\", \"msg\"}));\n  }\n\n  @Test\n  void testSingle() {\n    assertEquals(1, morse.uniqueMorseCodeRepresentations(new String[]{\"a\"}));\n  }\n\n  @Test\n  void testAllDifferent() {\n    assertEquals(3, morse.uniqueMorseCodeRepresentations(new String[]{\"a\", \"b\", \"c\"}));\n  }\n}\n",
+    "viz": {
+      "input": "words = [\"gin\", \"zen\", \"gig\", \"msg\"]",
+      "panels": {
+        "codes": {
+          "kind": "map",
+          "label": "word -> Morse",
+          "entries": []
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "distinct": 0
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "gin -> --. + .. + -. = \"--...-.\". zen -> --.. + . + -. = \"--...-.\" (same!).",
+          "set": {
+            "codes": {
+              "entries": [
+                [
+                  "gin",
+                  "--...-."
+                ],
+                [
+                  "zen",
+                  "--...-."
+                ]
+              ],
+              "marks": {
+                "gin": "active",
+                "zen": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "distinct": 1
+              }
+            }
+          }
+        },
+        {
+          "msg": "gig -> \"--...--.\". msg -> \"--...--.\" (same again).",
+          "set": {
+            "codes": {
+              "entries": [
+                [
+                  "gin",
+                  "--...-."
+                ],
+                [
+                  "zen",
+                  "--...-."
+                ],
+                [
+                  "gig",
+                  "--...--."
+                ],
+                [
+                  "msg",
+                  "--...--."
+                ]
+              ],
+              "marks": {
+                "gig": "good",
+                "msg": "good"
+              }
+            },
+            "state": {
+              "values": {
+                "distinct": 2
+              },
+              "marks": {
+                "distinct": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "unique-paths",
+    "title": "Unique Paths",
+    "topics": [
+      "Dynamic Programming",
+      "Math"
+    ],
+    "statement": "A robot starts at the top-left corner of an `m x n` grid and can only move **right** or **down**. How many distinct paths lead to the bottom-right corner?\n\nImplement `int uniquePaths(int m, int n)`.",
+    "examples": [
+      {
+        "input": "m = 3, n = 7",
+        "output": "28"
+      },
+      {
+        "input": "m = 3, n = 2",
+        "output": "3"
+      }
+    ],
+    "constraints": [
+      "1 <= m, n <= 100",
+      "Answer <= 2 * 10^9"
+    ],
+    "hints": [
+      "Paths into a cell = paths into the cell above + paths into the cell on the left.",
+      "The first row and first column have exactly one path each."
+    ],
+    "approach": "## Grid DP\n`grid[i][j]` = number of paths to `(i, j)`. The first row and column are all 1 (only straight moves reach them). Every other cell is reached from above or from the left:\n\n`grid[i][j] = grid[i-1][j] + grid[i][j-1]`\n\nThe answer is `grid[m-1][n-1]`. One row of length `n` is enough.\n\n## Combinatorics\nEvery path is `m - 1` downs and `n - 1` rights in some order: `C(m + n - 2, m - 1)`.",
+    "complexity": {
+      "time": "O(m * n)",
+      "space": "O(m * n), or O(n)"
+    },
+    "videoQuery": "unique paths dynamic programming leetcode java nikhil lohia",
+    "viz": {
+      "input": "m = 3, n = 4",
+      "panels": {
+        "grid": {
+          "kind": "grid",
+          "values": [
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              null,
+              null,
+              null
+            ],
+            [
+              1,
+              null,
+              null,
+              null
+            ]
+          ]
+        }
+      },
+      "frames": [
+        {
+          "msg": "The first row and column have exactly 1 path each.",
+          "set": {
+            "grid": {
+              "marks": {
+                "0,0": "done",
+                "0,1": "done",
+                "0,2": "done",
+                "0,3": "done",
+                "1,0": "done",
+                "2,0": "done"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Row 1: each cell = above + left: 2, 3, 4.",
+          "set": {
+            "grid": {
+              "values": [
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                [
+                  1,
+                  null,
+                  null,
+                  null
+                ]
+              ],
+              "marks": {
+                "1,1": "good",
+                "1,2": "good",
+                "1,3": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Row 2: 3, 6, 10. There are 10 paths to the bottom-right.",
+          "set": {
+            "grid": {
+              "values": [
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                [
+                  1,
+                  3,
+                  6,
+                  10
+                ]
+              ],
+              "marks": {
+                "2,3": "good",
+                "1,3": "active",
+                "2,2": "active"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "update-matrix",
+    "title": "01 Matrix",
+    "topics": [
+      "Matrix",
+      "BFS",
+      "Dynamic Programming"
+    ],
+    "statement": "Given a matrix of 0s and 1s, return a matrix where each cell holds the distance to the **nearest 0** (moving up, down, left or right, each step counts 1).\n\nImplement `int[][] updateMatrix(int[][] mat)`.",
+    "examples": [
+      {
+        "input": "mat = [[0,0,0],[0,1,0],[0,0,0]]",
+        "output": "[[0,0,0],[0,1,0],[0,0,0]]"
+      },
+      {
+        "input": "mat = [[0,0,0],[0,1,0],[1,1,1]]",
+        "output": "[[0,0,0],[0,1,0],[1,2,1]]"
+      }
+    ],
+    "constraints": [
+      "1 <= m, n <= 10^4 cells total",
+      "At least one 0"
+    ],
+    "hints": [
+      "The nearest 0 is either above/left or below/right of a cell's path.",
+      "Two DP passes: top-left to bottom-right, then the reverse."
+    ],
+    "approach": "## Two-pass DP (the reference)\n1. **Top-left to bottom-right**: a 1-cell's distance is `min(up, left) + 1` (0-cells are 0).\n2. **Bottom-right to top-left**: improve with `min(current, down + 1, right + 1)`.\n\nAny shortest path to the nearest 0 can be split so that these two passes together cover it.\n\nInitialise unknown distances with a large value that **can't overflow** when you add 1 (for example `rows + cols`), not `Integer.MAX_VALUE`.\n\n## Multi-source BFS\nPush every 0 into a queue at distance 0 and BFS outwards; the first time a cell is reached is its distance.",
+    "complexity": {
+      "time": "O(m * n)",
+      "space": "O(m * n) for the result"
+    },
+    "videoQuery": "01 matrix bfs dynamic programming leetcode java nikhil lohia",
+    "viz": {
+      "input": "mat = [[0,0,0],[0,1,0],[1,1,1]]",
+      "panels": {
+        "dist": {
+          "kind": "grid",
+          "values": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              null,
+              0
+            ],
+            [
+              null,
+              null,
+              null
+            ]
+          ]
+        }
+      },
+      "frames": [
+        {
+          "msg": "0-cells have distance 0.",
+          "set": {
+            "dist": {
+              "marks": {
+                "0,0": "done",
+                "0,1": "done",
+                "0,2": "done",
+                "1,0": "done",
+                "1,2": "done"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Pass 1 (from up/left): (1,1) = 1, (2,0) = 1, (2,1) = 2, (2,2) = 1.",
+          "set": {
+            "dist": {
+              "values": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  2,
+                  1
+                ]
+              ],
+              "marks": {
+                "1,1": "active",
+                "2,0": "active",
+                "2,1": "active",
+                "2,2": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Pass 2 (from down/right) finds no shorter routes here. Final distances.",
+          "set": {
+            "dist": {
+              "marks": {
+                "1,1": "good",
+                "2,0": "good",
+                "2,1": "good",
+                "2,2": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

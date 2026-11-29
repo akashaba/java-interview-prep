@@ -1,0 +1,288 @@
+[
+  {
+    "id": "leaf-similar",
+    "title": "Leaf-Similar Trees",
+    "difficulty": "Easy",
+    "topics": ["Trees", "DFS"],
+    "statement": "The **leaf value sequence** of a binary tree is the list of its leaf values from left to right. Two trees are **leaf-similar** if their leaf value sequences are the same.\n\nImplement `boolean leafSimilar(TreeNode root1, TreeNode root2)`.",
+    "examples": [
+      { "input": "root1 = [1, 4, 9], root2 = [7, 2, 9, 4]", "output": "true", "explanation": "Both have leaves [4, 9]." },
+      { "input": "root1 = [1, 2, 3], root2 = [1, 3, 2]", "output": "false", "explanation": "Leaves [2, 3] vs [3, 2]." }
+    ],
+    "constraints": ["1 <= nodes in each tree <= 200"],
+    "hints": ["A DFS that visits left before right sees the leaves in left-to-right order.", "A leaf is a node with no children."],
+    "approach": "## Collect leaves with DFS\nWrite `traverse(node, list)`: if the node is a leaf (no children), append its value; otherwise recurse left, then right. Any traversal that visits the left subtree before the right (preorder, inorder, postorder) lists leaves left to right.\n\nCollect both sequences and compare the lists with `equals`.\n\n## Early exit\nYou can stop as soon as the sequences differ by generating leaves lazily from two iterative DFS stacks, comparing one leaf at a time.",
+    "complexity": { "time": "O(n1 + n2)", "space": "O(n1 + n2)" },
+    "videoQuery": "leaf similar trees leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\nimport util.TreeNode;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass LeafSimilarTest {\n\n  private final LeafSimilar leafSimilar = new LeafSimilar();\n\n  @Test\n  void testSameLeavesDifferentShape() {\n    TreeNode a = new TreeNode(1);\n    a.left = new TreeNode(4);\n    a.right = new TreeNode(9);\n    TreeNode b = new TreeNode(7);\n    b.left = new TreeNode(2);\n    b.left.left = new TreeNode(4);\n    b.right = new TreeNode(9);\n    assertTrue(leafSimilar.leafSimilar(a, b));\n  }\n\n  @Test\n  void testDifferentOrder() {\n    TreeNode a = new TreeNode(1);\n    a.left = new TreeNode(2);\n    a.right = new TreeNode(3);\n    TreeNode b = new TreeNode(1);\n    b.left = new TreeNode(3);\n    b.right = new TreeNode(2);\n    assertFalse(leafSimilar.leafSimilar(a, b));\n  }\n\n  @Test\n  void testSingleNodes() {\n    assertTrue(leafSimilar.leafSimilar(new TreeNode(5), new TreeNode(5)));\n  }\n}\n",
+    "viz": {
+      "input": "tree A = [1, 4, 9], tree B = [7, 2, 9, 4]",
+      "panels": {
+        "a": { "kind": "tree", "label": "tree A", "values": [1, 4, 9] },
+        "b": { "kind": "tree", "label": "tree B", "values": [7, 2, 9, 4] },
+        "seq": { "kind": "vars", "label": "leaf sequences", "values": { "A": "[]", "B": "[]" } }
+      },
+      "frames": [
+        { "msg": "Tree A: DFS finds leaves 4 then 9.", "set": { "a": { "marks": { "1": "good", "2": "good" } }, "seq": { "values": { "A": "[4, 9]", "B": "[]" } } } },
+        { "msg": "Tree B: 2 is not a leaf (it has child 4). Leaves are 4 then 9.", "set": { "b": { "marks": { "3": "good", "2": "good", "1": "muted" } }, "seq": { "values": { "A": "[4, 9]", "B": "[4, 9]" } } } },
+        { "msg": "Both sequences are [4, 9]: the trees are leaf-similar.", "set": { "seq": { "marks": { "A": "good", "B": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "left-and-right-sum-differences",
+    "title": "Left and Right Sum Differences",
+    "topics": ["Arrays", "Prefix Sum"],
+    "statement": "For each index `i` of `nums`, let `leftSum` be the sum of elements before `i` and `rightSum` the sum of elements after `i`. Return an array `answer` with `answer[i] = |leftSum - rightSum|`.\n\nImplement `int[] leftRightDifference(int[] nums)`.",
+    "examples": [
+      { "input": "nums = [10, 4, 8, 3]", "output": "[15, 1, 11, 22]", "explanation": "left sums [0, 10, 14, 22], right sums [15, 11, 3, 0]." },
+      { "input": "nums = [1]", "output": "[0]" }
+    ],
+    "constraints": ["1 <= n <= 1000"],
+    "hints": ["Start with rightSum = total and leftSum = 0, then slide."],
+    "approach": "## Running sums\n1. `rightSum = total`, `leftSum = 0`.\n2. For each `i`: remove `nums[i]` from `rightSum` (it is not to the right of itself), record `|leftSum - rightSum|`, then add `nums[i]` to `leftSum`.\n\nThe reference writes the answers into `nums` itself after saving `nums[i]` in a temporary, so no extra array is needed.",
+    "complexity": { "time": "O(n)", "space": "O(1) extra" },
+    "videoQuery": "left and right sum differences leetcode java",
+    "viz": {
+      "input": "nums = [10, 4, 8, 3]",
+      "panels": {
+        "nums": { "kind": "array", "values": [10, 4, 8, 3] },
+        "state": { "kind": "vars", "values": { "leftSum": 0, "rightSum": 25 } },
+        "answer": { "kind": "array", "values": [null, null, null, null] }
+      },
+      "frames": [
+        { "msg": "Total = 25.", "set": {} },
+        { "msg": "i = 0: right = 25 - 10 = 15, left = 0. |0 - 15| = 15.", "set": { "nums": { "pointers": { "i": 0 } }, "state": { "values": { "leftSum": 0, "rightSum": 15 } }, "answer": { "values": [15, null, null, null] } } },
+        { "msg": "i = 1: left = 10, right = 11. |10 - 11| = 1.", "set": { "nums": { "pointers": { "i": 1 } }, "state": { "values": { "leftSum": 10, "rightSum": 11 } }, "answer": { "values": [15, 1, null, null] } } },
+        { "msg": "i = 2: left = 14, right = 3. 11.", "set": { "nums": { "pointers": { "i": 2 } }, "state": { "values": { "leftSum": 14, "rightSum": 3 } }, "answer": { "values": [15, 1, 11, null] } } },
+        { "msg": "i = 3: left = 22, right = 0. 22. Answer [15, 1, 11, 22].", "set": { "nums": { "pointers": { "i": 3 } }, "state": { "values": { "leftSum": 22, "rightSum": 0 } }, "answer": { "values": [15, 1, 11, 22], "marks": { "0": "good", "1": "good", "2": "good", "3": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "left-rotation",
+    "title": "Left Rotation",
+    "difficulty": "Easy",
+    "topics": ["Arrays"],
+    "statement": "Rotate an array to the **left** by `k` positions in place: element at index `i` moves to index `i - k`, and the first `k` elements wrap around to the end.\n\nImplement three versions: `rotateLeftUsingReverse`, `rotateLeftUsingBruteForce` and `rotateLeft` (with a temporary array). Each takes `(int[] arr, int k)`.",
+    "examples": [
+      { "input": "arr = [1, 2, 3, 4, 5], k = 2", "output": "[3, 4, 5, 1, 2]" },
+      { "input": "arr = [1, 2, 3, 4, 5], k = 7", "output": "[3, 4, 5, 1, 2]", "explanation": "7 % 5 = 2." }
+    ],
+    "constraints": ["1 <= n <= 10^5"],
+    "hints": ["Rotating by n changes nothing: use k % n.", "Three reversals rotate in place in O(n)."],
+    "approach": "## Brute force - O(n * k)\nRotate by one position `k` times (save the first element, shift everything left, put it at the end).\n\n## Temporary array - O(n) time, O(k) space\nSave the first `k` elements, shift the rest left by `k`, then copy the saved ones to the end.\n\n## Three reversals - O(n) time, O(1) space\n1. Reverse the whole array.\n2. Reverse the first `n - k` elements.\n3. Reverse the last `k` elements.\n\nFor `[1,2,3,4,5]`, `k = 2`: `[5,4,3,2,1]` -> `[3,4,5,2,1]` -> `[3,4,5,1,2]`.",
+    "complexity": { "time": "O(n)", "space": "O(1) with reversals" },
+    "videoQuery": "left rotation array hackerrank java nikhil lohia",
+    "viz": {
+      "input": "arr = [1, 2, 3, 4, 5], k = 2",
+      "panels": {
+        "arr": { "kind": "array", "values": [1, 2, 3, 4, 5] }
+      },
+      "frames": [
+        { "msg": "Goal: [3, 4, 5, 1, 2]. The first two elements move to the end.", "set": { "arr": { "marks": { "0": "active", "1": "active" } } } },
+        { "msg": "Reverse everything: [5, 4, 3, 2, 1].", "set": { "arr": { "values": [5, 4, 3, 2, 1], "window": [0, 4], "marks": {} } } },
+        { "msg": "Reverse the first n - k = 3: [3, 4, 5, 2, 1].", "set": { "arr": { "values": [3, 4, 5, 2, 1], "window": [0, 2], "marks": { "0": "good", "1": "good", "2": "good" } } } },
+        { "msg": "Reverse the last k = 2: [3, 4, 5, 1, 2]. Done.", "set": { "arr": { "values": [3, 4, 5, 1, 2], "window": [3, 4], "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "length-of-last-word",
+    "title": "Length of Last Word",
+    "topics": ["Strings"],
+    "statement": "Given a string `s` of words and spaces, return the length of the **last word**. A word is a maximal run of non-space characters. The string may have trailing spaces.\n\nImplement `int lengthOfLastWord(String s)`.",
+    "examples": [
+      { "input": "s = \"Hello World\"", "output": "5" },
+      { "input": "s = \"   fly me   to   the moon  \"", "output": "4" }
+    ],
+    "constraints": ["1 <= s.length <= 10^4", "s contains at least one word"],
+    "hints": ["Scan from the end.", "Skip trailing spaces, then count until the next space."],
+    "approach": "## Scan from the right\nWalk backwards from the last character:\n- While you see spaces and haven't started counting, skip them.\n- Then count non-space characters.\n- The first space after you started counting ends the word.\n\nOnly the last word is read, so this is O(length of the trailing part), and no `split` or `trim` copies are needed.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "length of last word leetcode java",
+    "viz": {
+      "input": "s = \"fly to the moon  \"",
+      "panels": {
+        "s": { "kind": "array", "values": ["f", "l", "y", " ", "t", "o", " ", "t", "h", "e", " ", "m", "o", "o", "n", " ", " "], "showIndex": false },
+        "state": { "kind": "vars", "values": { "count": 0 } }
+      },
+      "frames": [
+        { "msg": "Start at the end. Skip the two trailing spaces.", "set": { "s": { "marks": { "15": "muted", "16": "muted" } } } },
+        { "msg": "Count n, o, o, m: count = 4.", "set": { "s": { "marks": { "15": "muted", "16": "muted", "11": "good", "12": "good", "13": "good", "14": "good" } }, "state": { "values": { "count": 4 } } } },
+        { "msg": "Hit a space after counting: the last word \"moon\" has length 4.", "set": { "s": { "marks": { "15": "muted", "16": "muted", "11": "good", "12": "good", "13": "good", "14": "good", "10": "active" } }, "state": { "marks": { "count": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "length-of-longest-fibonacci-subsequence",
+    "title": "Length of Longest Fibonacci Subsequence",
+    "topics": ["Arrays", "Dynamic Programming", "Hashing"],
+    "statement": "A sequence is **Fibonacci-like** if it has at least 3 elements and each element is the sum of the two before it. Given a strictly increasing array `arr`, return the length of the longest Fibonacci-like **subsequence**, or 0 if none exists.\n\nImplement `int lengthOfLongestFibonacciSubsequence(int[] arr)`.",
+    "examples": [
+      { "input": "arr = [1, 2, 3, 4, 5, 6, 7, 8]", "output": "5", "explanation": "[1, 2, 3, 5, 8]." },
+      { "input": "arr = [1, 3, 7, 11, 12, 14, 18]", "output": "3", "explanation": "For example [1, 11, 12]." }
+    ],
+    "constraints": ["3 <= arr.length <= 1000", "arr is strictly increasing"],
+    "hints": ["A Fibonacci-like sequence is fully determined by its last two elements.", "dp[i][j] = longest sequence ending with arr[i], arr[j]."],
+    "approach": "## DP over the last two elements\nOnce you fix two consecutive elements `(arr[i], arr[j])`, the whole sequence is determined. So let `dp[i][j]` be the length of the longest Fibonacci-like sequence ending with `arr[i], arr[j]` (at least 2).\n\nFor every pair `i < j`, the next element would be `arr[i] + arr[j]`. Look it up in a value -> index map; if it exists at index `k`, the pair `(j, k)` extends this sequence: `dp[j][k] = dp[i][j] + 1`.\n\nThe answer is the largest `dp` value, or 0 if it is still 2 (no length-3 sequence).",
+    "complexity": { "time": "O(n^2)", "space": "O(n^2)" },
+    "videoQuery": "length of longest fibonacci subsequence leetcode java nikhil lohia",
+    "viz": {
+      "input": "arr = [1, 2, 3, 4, 5, 6, 7, 8]",
+      "panels": {
+        "arr": { "kind": "array", "values": [1, 2, 3, 4, 5, 6, 7, 8] },
+        "state": { "kind": "vars", "values": { "pair": "", "next": null, "length": 2 } }
+      },
+      "frames": [
+        { "msg": "Pair (1, 2): the next element would be 3, which exists. So the sequence ending in (2, 3) has length 3.", "set": { "arr": { "marks": { "0": "good", "1": "good", "2": "active" } }, "state": { "values": { "pair": "(1, 2)", "next": 3, "length": 3 } } } },
+        { "msg": "Pair (2, 3): next is 5, which exists. Length 4: 1, 2, 3, 5.", "set": { "arr": { "marks": { "0": "good", "1": "good", "2": "good", "4": "active" } }, "state": { "values": { "pair": "(2, 3)", "next": 5, "length": 4 } } } },
+        { "msg": "Pair (3, 5): next is 8, which exists. Length 5: 1, 2, 3, 5, 8.", "set": { "arr": { "marks": { "0": "good", "1": "good", "2": "good", "4": "good", "7": "active" } }, "state": { "values": { "pair": "(3, 5)", "next": 8, "length": 5 } } } },
+        { "msg": "Pair (5, 8): next is 13, not in the array. No pair gives more than 5: answer 5.", "set": { "arr": { "marks": { "0": "good", "1": "good", "2": "good", "4": "good", "7": "good" } }, "state": { "values": { "pair": "(5, 8)", "next": 13, "length": 5 }, "marks": { "length": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "length-of-longest-palindrome",
+    "title": "Longest Palindrome",
+    "difficulty": "Easy",
+    "topics": ["Strings", "Hashing", "Greedy"],
+    "statement": "Given a string of letters (case-sensitive), return the length of the **longest palindrome** that can be built using those letters (each letter used at most as many times as it appears).\n\nImplement `static int longestPalindrome(String s)`.",
+    "examples": [
+      { "input": "s = \"abccccdd\"", "output": "7", "explanation": "\"dccaccd\" for example." },
+      { "input": "s = \"a\"", "output": "1" }
+    ],
+    "constraints": ["1 <= s.length <= 2000"],
+    "hints": ["A palindrome uses letters in pairs, mirrored around the middle.", "At most one letter can sit alone in the middle."],
+    "approach": "## Count pairs\nEvery pair of equal letters can go on both sides of the palindrome. One extra unpaired letter can go in the exact middle.\n\nThe reference uses a set: add a letter when first seen, remove it (and count one pair) when seen again. At the end:\n- `length = 2 * pairs`\n- plus 1 if any unpaired letter is left (the set is not empty).",
+    "complexity": { "time": "O(n)", "space": "O(1) (bounded alphabet)" },
+    "videoQuery": "longest palindrome leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass LengthOfLongestPalindromeTest {\n\n  @Test\n  void testExample() {\n    assertEquals(7, LengthOfLongestPalindrome.longestPalindrome(\"abccccdd\"));\n  }\n\n  @Test\n  void testSingle() {\n    assertEquals(1, LengthOfLongestPalindrome.longestPalindrome(\"a\"));\n  }\n\n  @Test\n  void testCaseSensitive() {\n    assertEquals(1, LengthOfLongestPalindrome.longestPalindrome(\"Aa\"));\n  }\n\n  @Test\n  void testAllPairs() {\n    assertEquals(4, LengthOfLongestPalindrome.longestPalindrome(\"abab\"));\n  }\n}\n",
+    "viz": {
+      "input": "s = \"abccccdd\"",
+      "panels": {
+        "s": { "kind": "array", "values": ["a", "b", "c", "c", "c", "c", "d", "d"] },
+        "unpaired": { "kind": "map", "label": "unpaired letters (set)", "entries": [] },
+        "state": { "kind": "vars", "values": { "pairs": 0 } }
+      },
+      "frames": [
+        { "msg": "'a' and 'b' are new: add them to the set.", "set": { "s": { "marks": { "0": "active", "1": "active" } }, "unpaired": { "entries": [["a", ""], ["b", ""]] } } },
+        { "msg": "'c', 'c': first adds, second removes and makes a pair. Then 'c', 'c' again: another pair. pairs = 2.", "set": { "s": { "marks": { "0": "active", "1": "active", "2": "good", "3": "good", "4": "good", "5": "good" } }, "state": { "values": { "pairs": 2 } } } },
+        { "msg": "'d', 'd': one more pair. pairs = 3.", "set": { "s": { "marks": { "0": "active", "1": "active", "2": "good", "3": "good", "4": "good", "5": "good", "6": "good", "7": "good" } }, "state": { "values": { "pairs": 3 } } } },
+        { "msg": "Unpaired letters remain, so one can go in the middle: 2 * 3 + 1 = 7.", "set": { "unpaired": { "marks": { "a": "good" } }, "state": { "values": { "pairs": 3, "length": 7 }, "marks": { "length": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "letter-combinations",
+    "title": "Letter Combinations of a Phone Number",
+    "difficulty": "Medium",
+    "topics": ["Strings", "Backtracking"],
+    "statement": "On a phone keypad, digits `2`-`9` map to letters (`2: abc`, `3: def`, `4: ghi`, `5: jkl`, `6: mno`, `7: pqrs`, `8: tuv`, `9: wxyz`). Given a string of digits, return all letter combinations it could represent, in any order. Return an empty list for an empty input.\n\nImplement `static List<String> letterCombinations(String digits)`.",
+    "examples": [
+      { "input": "digits = \"23\"", "output": "[\"ad\", \"ae\", \"af\", \"bd\", \"be\", \"bf\", \"cd\", \"ce\", \"cf\"] (any order)" },
+      { "input": "digits = \"\"", "output": "[]" }
+    ],
+    "constraints": ["0 <= digits.length <= 4"],
+    "hints": ["Build the answers digit by digit.", "Each new digit multiplies the number of combinations by its letter count."],
+    "approach": "## Iterative expansion (the reference)\nStart with `[\"\"]`. For each digit, build a new list by appending each of its letters to every string in the current list. After the last digit, the list holds all combinations.\n\n## Backtracking\n```\nbuild(index, current):\n  if index == digits.length: add current; return\n  for letter in letters[digits[index]]:\n    build(index + 1, current + letter)\n```\nBoth produce up to `4^n` strings of length `n`.",
+    "complexity": { "time": "O(4^n * n)", "space": "O(4^n * n) for the output" },
+    "videoQuery": "letter combinations of a phone number leetcode java nikhil lohia",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport java.util.ArrayList;\nimport java.util.Arrays;\nimport java.util.Collections;\nimport java.util.List;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass LetterCombinationsTest {\n\n  private List<String> sorted(List<String> list) {\n    List<String> copy = new ArrayList<>(list);\n    Collections.sort(copy);\n    return copy;\n  }\n\n  @Test\n  void testTwoDigits() {\n    assertEquals(Arrays.asList(\"ad\", \"ae\", \"af\", \"bd\", \"be\", \"bf\", \"cd\", \"ce\", \"cf\"), sorted(LetterCombinations.letterCombinations(\"23\")));\n  }\n\n  @Test\n  void testEmpty() {\n    assertTrue(LetterCombinations.letterCombinations(\"\").isEmpty());\n  }\n\n  @Test\n  void testFourLetterKey() {\n    assertEquals(Arrays.asList(\"p\", \"q\", \"r\", \"s\"), sorted(LetterCombinations.letterCombinations(\"7\")));\n  }\n}\n",
+    "viz": {
+      "input": "digits = \"23\"",
+      "panels": {
+        "keys": { "kind": "map", "label": "keypad", "entries": [[2, "abc"], [3, "def"]] },
+        "result": { "kind": "array", "label": "combinations so far", "values": [""], "showIndex": false }
+      },
+      "frames": [
+        { "msg": "Start with one empty combination.", "set": {} },
+        { "msg": "Digit 2 (abc): append each letter to \"\": [a, b, c].", "set": { "keys": { "marks": { "2": "active" } }, "result": { "values": ["a", "b", "c"] } } },
+        { "msg": "Digit 3 (def): append each of d, e, f to each of a, b, c. 3 x 3 = 9 combinations.", "set": { "keys": { "marks": { "3": "active" } }, "result": { "values": ["ad", "bd", "cd", "ae", "be", "ce", "af", "bf", "cf"], "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good", "5": "good", "6": "good", "7": "good", "8": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "linear-search",
+    "title": "Linear Search",
+    "topics": ["Arrays"],
+    "statement": "Return `true` if `numberToSearch` is in the array, by checking elements one by one.\n\nImplement `static boolean linearSearch(int[] arr, int numberToSearch)` for any array, and `static boolean sortedLinearSearch(int[] arr, int numberToSearch)` that stops early on a sorted array.",
+    "examples": [
+      { "input": "arr = [7, 3, 9, 5, 4, 8, 0, 1], numberToSearch = 9", "output": "true" },
+      { "input": "arr = [7, 3, 9, 5, 4, 8, 0, 1], numberToSearch = 10", "output": "false" }
+    ],
+    "constraints": [],
+    "hints": ["Stop as soon as you find it.", "In a sorted array you can also stop once you pass a bigger number."],
+    "approach": "## Check every element\nWalk the array; return `true` at the first match. If the loop finishes, the number isn't there. O(n) in the worst case, but it works on **unsorted** data, unlike binary search.\n\n## Sorted array early exit\nIf the array is sorted and the current element is already **greater** than the target, the target can't appear later: stop. This helps on average but is still O(n) worst case; for sorted data, binary search (O(log n)) is the better tool.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "linear search algorithm java nikhil lohia",
+    "viz": {
+      "input": "arr = [7, 3, 9, 5, 4, 8, 0, 1], find 9",
+      "panels": {
+        "arr": { "kind": "array", "values": [7, 3, 9, 5, 4, 8, 0, 1] }
+      },
+      "frames": [
+        { "msg": "Check 7: not it.", "set": { "arr": { "pointers": { "i": 0 }, "marks": { "0": "muted" } } } },
+        { "msg": "Check 3: not it.", "set": { "arr": { "pointers": { "i": 1 }, "marks": { "0": "muted", "1": "muted" } } } },
+        { "msg": "Check 9: found it! Stop: true.", "set": { "arr": { "pointers": { "i": 2 }, "marks": { "0": "muted", "1": "muted", "2": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "linked-list-cycle",
+    "title": "Linked List Cycle",
+    "topics": ["Linked Lists", "Two Pointers"],
+    "statement": "Given the `head` of a linked list, return `true` if the list has a cycle: some node can be reached again by continuously following `next`.\n\nImplement `boolean hasCycle(ListNode head)` using O(1) memory.",
+    "examples": [
+      { "input": "3 -> 2 -> 0 -> -4 -> back to 2", "output": "true" },
+      { "input": "1 -> 2 -> null", "output": "false" }
+    ],
+    "constraints": ["0 <= nodes <= 10^4"],
+    "hints": ["Two runners on a circular track: the faster one eventually laps the slower one."],
+    "approach": "## Floyd's tortoise and hare\nMove `slow` one node and `fast` two nodes per step.\n- If there is no cycle, `fast` hits `null` and you return `false`.\n- If there is a cycle, both end up inside it, and the gap between them shrinks by one each step, so they must meet.\n\nNo extra memory is needed, unlike storing visited nodes in a set.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "linked list cycle floyd leetcode java nikhil lohia",
+    "tests": "package leetcode.easy;\n\nimport org.junit.jupiter.api.Test;\nimport util.ListNode;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass LinkedListCycleTest {\n\n  private final LinkedListCycle cycle = new LinkedListCycle();\n\n  @Test\n  void testCycle() {\n    ListNode head = new ListNode(3);\n    ListNode two = new ListNode(2);\n    head.next = two;\n    two.next = new ListNode(0);\n    two.next.next = new ListNode(-4);\n    two.next.next.next = two;\n    assertTrue(cycle.hasCycle(head));\n  }\n\n  @Test\n  void testNoCycle() {\n    ListNode head = new ListNode(1);\n    head.next = new ListNode(2);\n    assertFalse(cycle.hasCycle(head));\n  }\n\n  @Test\n  void testEmptyAndSingle() {\n    assertFalse(cycle.hasCycle(null));\n    assertFalse(cycle.hasCycle(new ListNode(1)));\n  }\n\n  @Test\n  void testSelfLoop() {\n    ListNode head = new ListNode(1);\n    head.next = head;\n    assertTrue(cycle.hasCycle(head));\n  }\n}\n",
+    "viz": {
+      "input": "3 -> 2 -> 0 -> -4 -> back to 2",
+      "panels": {
+        "list": { "kind": "list", "values": [3, 2, 0, -4], "cycleTo": 1, "pointers": { "slow": 0, "fast": 0 } }
+      },
+      "frames": [
+        { "msg": "Both start at the head.", "set": {} },
+        { "msg": "slow -> 2, fast -> 0.", "set": { "list": { "pointers": { "slow": 1, "fast": 2 } } } },
+        { "msg": "slow -> 0, fast -> -4 -> 2.", "set": { "list": { "pointers": { "slow": 2, "fast": 1 } } } },
+        { "msg": "slow -> -4, fast -> 0 -> -4. They meet: there is a cycle.", "set": { "list": { "pointers": { "slow": 3, "fast": 3 }, "marks": { "3": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "linked-list-cycle-ii",
+    "title": "Linked List Cycle II",
+    "topics": ["Linked Lists", "Two Pointers"],
+    "statement": "Given the `head` of a linked list, return the **node where the cycle begins**, or `null` if there is no cycle. Do not modify the list.\n\nImplement `ListNode detectCycle(ListNode head)` using O(1) memory.",
+    "examples": [
+      { "input": "3 -> 2 -> 0 -> -4 -> back to 2", "output": "the node with value 2" },
+      { "input": "1 -> 2 -> back to 1", "output": "the node with value 1" },
+      { "input": "1 -> null", "output": "null" }
+    ],
+    "constraints": ["0 <= nodes <= 10^4"],
+    "hints": ["First detect the cycle with slow and fast pointers.", "Then a pointer from the head and a pointer from the meeting point, both moving one step, meet at the cycle start."],
+    "approach": "## Phase 1: meet inside the cycle\nRun Floyd's slow/fast pointers until they meet (or `fast` reaches null: no cycle).\n\n## Phase 2: find the entrance\nLet `a` = distance from head to the cycle start, `b` = distance from the start to the meeting point, `c` = cycle length. Slow travelled `a + b`, fast travelled `2(a + b)`, and the difference is a whole number of laps: `a + b = k * c`. So `a = k * c - b`: walking `a` steps from the meeting point lands exactly on the cycle start.\n\nTherefore move one pointer from `head` and one from the meeting point, one step at a time; they meet at the entrance.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "linked list cycle II find start leetcode java nikhil lohia",
+    "tests": "package leetcode.medium;\n\nimport org.junit.jupiter.api.Test;\nimport util.ListNode;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass LinkedListCycleIITest {\n\n  private final LinkedListCycleII cycle = new LinkedListCycleII();\n\n  @Test\n  void testCycleInMiddle() {\n    ListNode head = new ListNode(3);\n    ListNode two = new ListNode(2);\n    head.next = two;\n    two.next = new ListNode(0);\n    two.next.next = new ListNode(-4);\n    two.next.next.next = two;\n    assertSame(two, cycle.detectCycle(head));\n  }\n\n  @Test\n  void testCycleAtHead() {\n    ListNode head = new ListNode(1);\n    head.next = new ListNode(2);\n    head.next.next = head;\n    assertSame(head, cycle.detectCycle(head));\n  }\n\n  @Test\n  void testNoCycle() {\n    assertNull(cycle.detectCycle(new ListNode(1)));\n    assertNull(cycle.detectCycle(null));\n  }\n}\n",
+    "viz": {
+      "input": "3 -> 2 -> 0 -> -4 -> back to 2",
+      "panels": {
+        "list": { "kind": "list", "values": [3, 2, 0, -4], "cycleTo": 1, "pointers": { "slow": 0, "fast": 0 } }
+      },
+      "frames": [
+        { "msg": "Phase 1: slow and fast meet at -4 (as in Linked List Cycle).", "set": { "list": { "pointers": { "slow": 3, "fast": 3 }, "marks": { "3": "active" } } } },
+        { "msg": "Phase 2: one pointer goes back to the head; the other stays at the meeting point.", "set": { "list": { "pointers": { "head": 0, "meet": 3 } } } },
+        { "msg": "Step both by one: head -> 2, meet -> 2 (the cycle wraps back to 2).", "set": { "list": { "pointers": { "head": 1, "meet": 1 }, "marks": { "3": "done", "1": "good" } } } },
+        { "msg": "They meet at node 2: that is where the cycle starts.", "set": {} }
+      ]
+    }
+  }
+]

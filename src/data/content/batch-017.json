@@ -1,0 +1,317 @@
+[
+  {
+    "id": "maximum-vowels-in-a-substring",
+    "title": "Maximum Number of Vowels in a Substring of Given Length",
+    "topics": ["Strings", "Sliding Window"],
+    "statement": "Given a string `s` and an integer `k`, return the maximum number of vowels (`a, e, i, o, u`) in any substring of `s` with length exactly `k`.\n\nImplement `int maxVowels(String s, int k)`.",
+    "examples": [
+      { "input": "s = \"abciiidef\", k = 3", "output": "3", "explanation": "\"iii\"." },
+      { "input": "s = \"leetcode\", k = 3", "output": "2" }
+    ],
+    "constraints": ["1 <= k <= s.length <= 10^5"],
+    "hints": ["Count vowels in the first window, then slide it one character at a time."],
+    "approach": "## Fixed-size sliding window\n1. Count the vowels in `s[0..k-1]`.\n2. Slide: when the window moves right by one, subtract 1 if the character leaving was a vowel, add 1 if the character entering is a vowel. Track the maximum.\n\nO(n) instead of re-counting each window (O(n * k)). You can stop early if the count ever equals `k`.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "maximum number of vowels in a substring of given length leetcode java nikhil lohia",
+    "viz": {
+      "input": "s = \"abciiidef\", k = 3",
+      "panels": {
+        "s": { "kind": "array", "values": ["a", "b", "c", "i", "i", "i", "d", "e", "f"] },
+        "state": { "kind": "vars", "values": { "windowVowels": 1, "max": 1 } }
+      },
+      "frames": [
+        { "msg": "First window \"abc\": 1 vowel.", "set": { "s": { "window": [0, 2] } } },
+        { "msg": "Slide: 'a' leaves (-1), 'i' enters (+1): \"bci\" has 1.", "set": { "s": { "window": [1, 3] }, "state": { "values": { "windowVowels": 1, "max": 1 } } } },
+        { "msg": "\"cii\": 2. \"iii\": 3. max = 3.", "set": { "s": { "window": [3, 5], "marks": { "3": "good", "4": "good", "5": "good" } }, "state": { "values": { "windowVowels": 3, "max": 3 }, "marks": { "max": "good" } } } },
+        { "msg": "Remaining windows \"iid\", \"ide\", \"def\" have fewer. Answer: 3.", "set": { "s": { "window": [6, 8] }, "state": { "values": { "windowVowels": 1, "max": 3 } } } }
+      ]
+    }
+  },
+  {
+    "id": "median-of-two-sorted-arrays",
+    "title": "Median of Two Sorted Arrays",
+    "topics": ["Arrays", "Binary Search"],
+    "statement": "Given two sorted arrays `nums1` and `nums2`, return the median of the combined sorted data in O(log(m + n)) time.\n\nImplement `double findMedianSortedArrays(int[] nums1, int[] nums2)`.",
+    "examples": [
+      { "input": "nums1 = [1, 3], nums2 = [2]", "output": "2.0" },
+      { "input": "nums1 = [1, 2], nums2 = [3, 4]", "output": "2.5" }
+    ],
+    "constraints": ["0 <= m, n <= 1000", "1 <= m + n"],
+    "hints": ["You don't need to merge. You need a cut through both arrays that splits the combined data into two equal halves.", "Binary search the cut position in the smaller array; the other cut follows."],
+    "approach": "## Partition instead of merge\nCut the smaller array at `partitionX` and the larger at `partitionY = (total + 1) / 2 - partitionX`. Together the left parts hold half of all elements.\n\nLet `l1, r1` be the elements just left/right of the cut in the smaller array, and `l2, r2` in the larger (use -infinity/+infinity at the edges). The cut is correct when `l1 <= r2` and `l2 <= r1`: every left element is <= every right element.\n- If `l1 > r2`, the cut in the smaller array is too far right: move left.\n- Otherwise (`l2 > r1`), move right.\n\nWhen correct: for an odd total the median is `max(l1, l2)`; for even, the average of `max(l1, l2)` and `min(r1, r2)`.\n\nBinary searching the **smaller** array gives O(log(min(m, n))).",
+    "complexity": { "time": "O(log(min(m, n)))", "space": "O(1)" },
+    "videoQuery": "median of two sorted arrays binary search leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums1 = [1, 3, 8], nums2 = [7, 9, 10, 11]  (total 7, left half 4)",
+      "panels": {
+        "small": { "kind": "array", "label": "smaller array", "values": [1, 3, 8] },
+        "large": { "kind": "array", "label": "larger array", "values": [7, 9, 10, 11] },
+        "state": { "kind": "vars", "values": { "l1": null, "r1": null, "l2": null, "r2": null } }
+      },
+      "frames": [
+        { "msg": "Cut the small array after 1 element; the large one after 3. l1 = 1, r1 = 3, l2 = 10, r2 = 11. l2 > r1: move the cut right.", "set": { "small": { "window": [0, 0] }, "large": { "window": [0, 2] }, "state": { "values": { "l1": 1, "r1": 3, "l2": 10, "r2": 11 }, "marks": { "l2": "bad", "r1": "bad" } } } },
+        { "msg": "Cut after 2 and after 2: l1 = 3, r1 = 8, l2 = 9, r2 = 10. Still l2 > r1: move right.", "set": { "small": { "window": [0, 1] }, "large": { "window": [0, 1] }, "state": { "values": { "l1": 3, "r1": 8, "l2": 9, "r2": 10 }, "marks": { "l2": "bad", "r1": "bad" } } } },
+        { "msg": "Cut after 3 and after 1: l1 = 8, r1 = +inf, l2 = 7, r2 = 9. Both conditions hold.", "set": { "small": { "window": [0, 2] }, "large": { "window": [0, 0] }, "state": { "values": { "l1": 8, "r1": "+inf", "l2": 7, "r2": 9 }, "marks": { "l1": "good", "l2": "good" } } } },
+        { "msg": "Total is odd, so the median is max(l1, l2) = 8. (Merged: 1 3 7 8 9 10 11.)", "set": { "small": { "marks": { "2": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "merge-intervals",
+    "title": "Merge Intervals",
+    "topics": ["Arrays", "Intervals", "Sorting"],
+    "statement": "Given an array of intervals `[start, end]`, merge all overlapping intervals and return the non-overlapping intervals that cover exactly the same ranges.\n\nImplement `int[][] merge(int[][] intervals)`.",
+    "examples": [
+      { "input": "intervals = [[1,3],[2,6],[8,10],[15,18]]", "output": "[[1,6],[8,10],[15,18]]" },
+      { "input": "intervals = [[1,4],[4,5]]", "output": "[[1,5]]", "explanation": "Touching intervals count as overlapping." }
+    ],
+    "constraints": ["1 <= intervals.length <= 10^4"],
+    "hints": ["Sort by start time.", "Then each interval either extends the last merged one or starts a new one."],
+    "approach": "## Sort, then sweep\nAfter sorting by start, any interval that overlaps the current merged block must come right after it.\n\nKeep the last merged interval:\n- If the next interval starts at or before its end, extend the end: `end = max(end, next.end)`.\n- Otherwise, start a new merged interval.\n\nSorting dominates: O(n log n).",
+    "complexity": { "time": "O(n log n)", "space": "O(n)" },
+    "videoQuery": "merge intervals leetcode java nikhil lohia",
+    "viz": {
+      "input": "intervals = [[1,3],[2,6],[8,10],[15,18]]",
+      "panels": {
+        "intervals": { "kind": "array", "values": ["1-3", "2-6", "8-10", "15-18"] },
+        "result": { "kind": "array", "values": ["1-3"], "showIndex": false }
+      },
+      "frames": [
+        { "msg": "Sorted by start already. Begin with [1, 3].", "set": { "intervals": { "marks": { "0": "done" } } } },
+        { "msg": "[2, 6] starts at 2 <= 3: overlap. Extend to [1, 6].", "set": { "intervals": { "marks": { "0": "done", "1": "active" } }, "result": { "values": ["1-6"], "marks": { "0": "good" } } } },
+        { "msg": "[8, 10] starts after 6: new interval.", "set": { "intervals": { "marks": { "0": "done", "1": "done", "2": "active" } }, "result": { "values": ["1-6", "8-10"] } } },
+        { "msg": "[15, 18] starts after 10: new interval. Result [[1,6],[8,10],[15,18]].", "set": { "intervals": { "marks": { "0": "done", "1": "done", "2": "done", "3": "active" } }, "result": { "values": ["1-6", "8-10", "15-18"], "marks": { "0": "good", "1": "good", "2": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "merge-k-sorted-lists",
+    "title": "Merge k Sorted Lists",
+    "topics": ["Linked Lists", "Heaps", "Recursion"],
+    "statement": "You are given an array of `k` sorted linked lists. Merge them into one sorted linked list and return its head.\n\nImplement `ListNode mergeKLists(ListNode[] lists)`.",
+    "examples": [
+      { "input": "lists = [[1,4,5],[1,3,4],[2,6]]", "output": "1 -> 1 -> 2 -> 3 -> 4 -> 4 -> 5 -> 6" },
+      { "input": "lists = []", "output": "null" }
+    ],
+    "constraints": ["0 <= k <= 10^4", "Total nodes N <= 10^4"],
+    "hints": ["You already know how to merge two sorted lists.", "Merging lists one after another is slow; merge them in pairs like merge sort."],
+    "approach": "## Divide and conquer (the reference)\nMerging list 1 with 2, then the result with 3, and so on re-walks the growing list each time: O(k * N).\n\nInstead pair them up like merge sort: merge lists `[start..mid]` and `[mid+1..end]` recursively and then merge the two results. Each node takes part in `log k` merges: O(N log k).\n\n## Min-heap alternative\nPush the head of each list into a min-heap. Repeatedly poll the smallest node, append it, and push its `next`. Also O(N log k).",
+    "complexity": { "time": "O(N log k)", "space": "O(log k) recursion" },
+    "videoQuery": "merge k sorted lists leetcode hard java nikhil lohia",
+    "viz": {
+      "input": "lists = [[1,4,5],[1,3,4],[2,6]]",
+      "panels": {
+        "a": { "kind": "list", "label": "list 0", "values": [1, 4, 5] },
+        "b": { "kind": "list", "label": "list 1", "values": [1, 3, 4] },
+        "c": { "kind": "list", "label": "list 2", "values": [2, 6] },
+        "merged": { "kind": "list", "label": "result", "values": [] }
+      },
+      "frames": [
+        { "msg": "Split the 3 lists into [0..1] and [2].", "set": {} },
+        { "msg": "Merge lists 0 and 1: 1, 1, 3, 4, 4, 5.", "set": { "a": { "marks": { "0": "done", "1": "done", "2": "done" } }, "b": { "marks": { "0": "done", "1": "done", "2": "done" } }, "merged": { "values": [1, 1, 3, 4, 4, 5] } } },
+        { "msg": "List 2 stands alone. Merge it with the result: 2 goes after the 1s, 6 at the end.", "set": { "c": { "marks": { "0": "done", "1": "done" } }, "merged": { "values": [1, 1, 2, 3, 4, 4, 5, 6], "marks": { "2": "active", "7": "active" } } } },
+        { "msg": "Done: 1 -> 1 -> 2 -> 3 -> 4 -> 4 -> 5 -> 6.", "set": { "merged": { "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good", "5": "good", "6": "good", "7": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "merge-sort",
+    "title": "Merge Sort",
+    "topics": ["Arrays", "Sorting", "Recursion"],
+    "statement": "Sort an integer array in place using **merge sort**: split it in half, sort both halves recursively, then merge the two sorted halves.\n\nImplement `static void mergeSort(int[] arr, int numberOfElements)`.",
+    "examples": [
+      { "input": "arr = [7, 3, 9, 5, 4, 8, 0, 1]", "output": "[0, 1, 3, 4, 5, 7, 8, 9]" }
+    ],
+    "constraints": [],
+    "hints": ["An array of 0 or 1 elements is already sorted.", "Merging two sorted arrays takes one pass with two pointers."],
+    "approach": "## Divide and conquer\n1. **Divide**: copy the left half and the right half into new arrays.\n2. **Conquer**: sort each half recursively (stop at size < 2).\n3. **Combine**: merge. Compare the front elements of both halves and copy the smaller into `arr`; when one half runs out, copy the rest of the other.\n\nUsing `<=` when comparing keeps equal elements in their original order (a **stable** sort).\n\nThe recursion is `log n` levels deep and each level does O(n) merging work, so the total is O(n log n) in every case, unlike quicksort's O(n^2) worst case. The price is O(n) extra memory.",
+    "complexity": { "time": "O(n log n)", "space": "O(n)" },
+    "videoQuery": "merge sort algorithm java nikhil lohia",
+    "viz": {
+      "input": "arr = [38, 27, 43, 3]",
+      "panels": {
+        "arr": { "kind": "array", "values": [38, 27, 43, 3] },
+        "left": { "kind": "array", "label": "left half", "values": [] },
+        "right": { "kind": "array", "label": "right half", "values": [] }
+      },
+      "frames": [
+        { "msg": "Split into [38, 27] and [43, 3].", "set": { "left": { "values": [38, 27] }, "right": { "values": [43, 3] } } },
+        { "msg": "Sort each half recursively: [27, 38] and [3, 43].", "set": { "left": { "values": [27, 38], "marks": { "0": "done", "1": "done" } }, "right": { "values": [3, 43], "marks": { "0": "done", "1": "done" } } } },
+        { "msg": "Merge: compare 27 vs 3, take 3. Compare 27 vs 43, take 27.", "set": { "arr": { "values": [3, 27, null, null], "marks": { "0": "good", "1": "good" } }, "left": { "pointers": { "i": 1 } }, "right": { "pointers": { "j": 1 } } } },
+        { "msg": "Compare 38 vs 43, take 38. Left is empty: copy 43. Sorted: [3, 27, 38, 43].", "set": { "arr": { "values": [3, 27, 38, 43], "marks": { "0": "good", "1": "good", "2": "good", "3": "good" } }, "left": { "pointers": {} }, "right": { "pointers": {} } } }
+      ]
+    }
+  },
+  {
+    "id": "merge-sorted-array",
+    "title": "Merge Sorted Array",
+    "topics": ["Arrays", "Two Pointers"],
+    "statement": "`nums1` has length `m + n`: its first `m` elements are sorted and the last `n` are empty slots (0). `nums2` has `n` sorted elements. Merge `nums2` into `nums1` so that `nums1` becomes one sorted array, in place.\n\nImplement `void merge(int[] nums1, int m, int[] nums2, int n)`.",
+    "examples": [
+      { "input": "nums1 = [1, 2, 3, 0, 0, 0], m = 3, nums2 = [2, 5, 6], n = 3", "output": "[1, 2, 2, 3, 5, 6]" },
+      { "input": "nums1 = [0], m = 0, nums2 = [1], n = 1", "output": "[1]" }
+    ],
+    "constraints": ["0 <= m, n <= 200"],
+    "hints": ["Merging from the front would overwrite elements of nums1 you still need.", "Fill from the back: the largest element goes to the last slot."],
+    "approach": "## Fill from the end\nThe empty space is at the **end** of `nums1`, so merge backwards:\n- `p1` at the last real element of `nums1`, `p2` at the last element of `nums2`, `write` at the last slot.\n- Put the larger of `nums1[p1]` and `nums2[p2]` at `write`, move that pointer and `write` left.\n\nWhen `nums2` runs out you are done (the rest of `nums1` is already in place). If `nums1` runs out first, copy the remaining `nums2` elements to the front.\n\nNothing is overwritten before it is read, because `write` is always at or after `p1`.",
+    "complexity": { "time": "O(m + n)", "space": "O(1)" },
+    "videoQuery": "merge sorted array leetcode java nikhil lohia",
+    "tests": "package leetcode.easy;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass MergeSortedArrayTest {\n\n  private final MergeSortedArray merger = new MergeSortedArray();\n\n  @Test\n  void testInterleave() {\n    int[] nums1 = {1, 2, 3, 0, 0, 0};\n    merger.merge(nums1, 3, new int[]{2, 5, 6}, 3);\n    assertArrayEquals(new int[]{1, 2, 2, 3, 5, 6}, nums1);\n  }\n\n  @Test\n  void testEmptyFirst() {\n    int[] nums1 = {0};\n    merger.merge(nums1, 0, new int[]{1}, 1);\n    assertArrayEquals(new int[]{1}, nums1);\n  }\n\n  @Test\n  void testSecondAllSmaller() {\n    int[] nums1 = {4, 5, 6, 0, 0, 0};\n    merger.merge(nums1, 3, new int[]{1, 2, 3}, 3);\n    assertArrayEquals(new int[]{1, 2, 3, 4, 5, 6}, nums1);\n  }\n\n  @Test\n  void testEmptySecond() {\n    int[] nums1 = {1};\n    merger.merge(nums1, 1, new int[]{}, 0);\n    assertArrayEquals(new int[]{1}, nums1);\n  }\n}\n",
+    "viz": {
+      "input": "nums1 = [1, 2, 3, 0, 0, 0], nums2 = [2, 5, 6]",
+      "panels": {
+        "nums1": { "kind": "array", "values": [1, 2, 3, 0, 0, 0], "pointers": { "p1": 2, "write": 5 } },
+        "nums2": { "kind": "array", "values": [2, 5, 6], "pointers": { "p2": 2 } }
+      },
+      "frames": [
+        { "msg": "Compare 3 and 6. 6 is larger: write it at index 5.", "set": { "nums1": { "values": [1, 2, 3, 0, 0, 6], "pointers": { "p1": 2, "write": 4 }, "marks": { "5": "good" } }, "nums2": { "pointers": { "p2": 1 }, "marks": { "2": "done" } } } },
+        { "msg": "Compare 3 and 5: write 5 at index 4.", "set": { "nums1": { "values": [1, 2, 3, 0, 5, 6], "pointers": { "p1": 2, "write": 3 }, "marks": { "4": "good", "5": "good" } }, "nums2": { "pointers": { "p2": 0 }, "marks": { "1": "done", "2": "done" } } } },
+        { "msg": "Compare 3 and 2: write 3 at index 3.", "set": { "nums1": { "values": [1, 2, 3, 3, 5, 6], "pointers": { "p1": 1, "write": 2 }, "marks": { "3": "good", "4": "good", "5": "good" } } } },
+        { "msg": "Compare 2 and 2 (not greater): write nums2's 2 at index 2. nums2 is done.", "set": { "nums1": { "values": [1, 2, 2, 3, 5, 6], "pointers": { "p1": 1, "write": 1 }, "marks": { "2": "good", "3": "good", "4": "good", "5": "good" } }, "nums2": { "pointers": {}, "marks": { "0": "done", "1": "done", "2": "done" } } } },
+        { "msg": "The front [1, 2] is already in place. Result [1, 2, 2, 3, 5, 6].", "set": { "nums1": { "pointers": {}, "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good", "5": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "merge-two-binary-trees",
+    "title": "Merge Two Binary Trees",
+    "topics": ["Trees", "Recursion", "DFS"],
+    "statement": "Overlay two binary trees: where both have a node at the same position, the merged node's value is the **sum** of the two; where only one tree has a node, use that node.\n\nImplement `TreeNode mergeTrees(TreeNode t1, TreeNode t2)`.",
+    "examples": [
+      { "input": "t1 = [1, 3, 2, 5], t2 = [2, 1, 3, null, 4, null, 7]", "output": "[3, 4, 5, 5, 4, null, 7]" },
+      { "input": "t1 = [1], t2 = [1, 2]", "output": "[2, 2]" }
+    ],
+    "constraints": ["0 <= nodes in each tree <= 2000"],
+    "hints": ["If one side is null, the other subtree is the answer as-is.", "Otherwise add the values and merge children pairwise."],
+    "approach": "## Recursive overlay\n```\nmerge(a, b):\n  if a == null: return b\n  if b == null: return a\n  a.val += b.val\n  a.left = merge(a.left, b.left)\n  a.right = merge(a.right, b.right)\n  return a\n```\nThe reference reuses `t1`'s nodes (it modifies `t1`). If the inputs must stay unchanged, create new nodes instead.\n\nOnly positions present in **both** trees are visited deeply; a missing side returns the other subtree in O(1).",
+    "complexity": { "time": "O(min(n1, n2))", "space": "O(h)" },
+    "videoQuery": "merge two binary trees leetcode java",
+    "tests": "package leetcode.easy;\n\nimport org.junit.jupiter.api.Test;\nimport util.TreeNode;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass MergeTwoBinaryTreesTest {\n\n  private final MergeTwoBinaryTrees merger = new MergeTwoBinaryTrees();\n\n  @Test\n  void testExample() {\n    TreeNode t1 = new TreeNode(1);\n    t1.left = new TreeNode(3);\n    t1.right = new TreeNode(2);\n    t1.left.left = new TreeNode(5);\n    TreeNode t2 = new TreeNode(2);\n    t2.left = new TreeNode(1);\n    t2.right = new TreeNode(3);\n    t2.left.right = new TreeNode(4);\n    t2.right.right = new TreeNode(7);\n    TreeNode m = merger.mergeTrees(t1, t2);\n    assertEquals(3, m.val);\n    assertEquals(4, m.left.val);\n    assertEquals(5, m.right.val);\n    assertEquals(5, m.left.left.val);\n    assertEquals(4, m.left.right.val);\n    assertNull(m.right.left);\n    assertEquals(7, m.right.right.val);\n  }\n\n  @Test\n  void testOneEmpty() {\n    TreeNode t2 = new TreeNode(9);\n    assertSame(t2, merger.mergeTrees(null, t2));\n    assertNull(merger.mergeTrees(null, null));\n  }\n}\n",
+    "viz": {
+      "input": "t1 = [1, 3, 2, 5], t2 = [2, 1, 3, null, 4, null, 7]",
+      "panels": {
+        "t1": { "kind": "tree", "label": "t1", "values": [1, 3, 2, 5] },
+        "t2": { "kind": "tree", "label": "t2", "values": [2, 1, 3, null, 4, null, 7] },
+        "merged": { "kind": "tree", "label": "merged", "values": [] }
+      },
+      "frames": [
+        { "msg": "Roots overlap: 1 + 2 = 3.", "set": { "merged": { "values": [3], "marks": { "0": "good" } } } },
+        { "msg": "Left children overlap: 3 + 1 = 4. Right children overlap: 2 + 3 = 5.", "set": { "merged": { "values": [3, 4, 5], "marks": { "1": "good", "2": "good" } } } },
+        { "msg": "Under 4: t1 has 5 on the left, t2 has 4 on the right. Each side exists in only one tree, so it is copied as is.", "set": { "merged": { "values": [3, 4, 5, 5, 4], "marks": { "3": "active", "4": "active" } } } },
+        { "msg": "Under 5: only t2 has a right child 7. Result [3, 4, 5, 5, 4, null, 7].", "set": { "merged": { "values": [3, 4, 5, 5, 4, null, 7], "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good", "6": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "merge-two-sorted-lists",
+    "title": "Merge Two Sorted Lists",
+    "topics": ["Linked Lists", "Two Pointers"],
+    "statement": "Merge two sorted linked lists into one sorted list by splicing their nodes together, and return the head of the merged list.\n\nImplement `ListNode mergeTwoLists(ListNode l1, ListNode l2)`.",
+    "examples": [
+      { "input": "l1 = 1 -> 2 -> 4, l2 = 1 -> 3 -> 4", "output": "1 -> 1 -> 2 -> 3 -> 4 -> 4" },
+      { "input": "l1 = null, l2 = 0", "output": "0" }
+    ],
+    "constraints": ["0 <= nodes <= 50"],
+    "hints": ["A dummy head node avoids special-casing the first node.", "Repeatedly attach the smaller of the two front nodes."],
+    "approach": "## Dummy head + two pointers\nCreate a dummy node and a `tail` pointer at it. While both lists have nodes, attach the smaller front node to `tail.next` and advance that list and `tail`. When one list is empty, attach the rest of the other one (it is already sorted).\n\nReturn `dummy.next`. No new nodes are created (besides the dummy): the existing nodes are relinked.",
+    "complexity": { "time": "O(m + n)", "space": "O(1)" },
+    "videoQuery": "merge two sorted lists leetcode java nikhil lohia",
+    "viz": {
+      "input": "l1 = 1 -> 2 -> 4, l2 = 1 -> 3 -> 4",
+      "panels": {
+        "l1": { "kind": "list", "values": [1, 2, 4], "pointers": { "l1": 0 } },
+        "l2": { "kind": "list", "values": [1, 3, 4], "pointers": { "l2": 0 } },
+        "out": { "kind": "list", "label": "merged", "values": [] }
+      },
+      "frames": [
+        { "msg": "1 <= 1: take l1's 1.", "set": { "l1": { "pointers": { "l1": 1 }, "marks": { "0": "done" } }, "out": { "values": [1] } } },
+        { "msg": "2 vs 1: take l2's 1.", "set": { "l2": { "pointers": { "l2": 1 }, "marks": { "0": "done" } }, "out": { "values": [1, 1] } } },
+        { "msg": "2 vs 3: take 2. 4 vs 3: take 3.", "set": { "l1": { "pointers": { "l1": 2 }, "marks": { "0": "done", "1": "done" } }, "l2": { "pointers": { "l2": 2 }, "marks": { "0": "done", "1": "done" } }, "out": { "values": [1, 1, 2, 3] } } },
+        { "msg": "4 <= 4: take l1's 4. l1 is empty: attach the rest of l2 (4).", "set": { "l1": { "pointers": {}, "marks": { "0": "done", "1": "done", "2": "done" } }, "l2": { "pointers": {}, "marks": { "0": "done", "1": "done", "2": "done" } }, "out": { "values": [1, 1, 2, 3, 4, 4], "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good", "5": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "middle-of-the-linked-list",
+    "title": "Middle of the Linked List",
+    "topics": ["Linked Lists", "Two Pointers"],
+    "statement": "Return the middle node of a singly linked list. If there are two middle nodes, return the **second** one.\n\nImplement `ListNode middleNode(ListNode head)`.",
+    "examples": [
+      { "input": "1 -> 2 -> 3 -> 4 -> 5", "output": "node 3" },
+      { "input": "1 -> 2 -> 3 -> 4 -> 5 -> 6", "output": "node 4" }
+    ],
+    "constraints": ["1 <= nodes <= 100"],
+    "hints": ["Move one pointer twice as fast as the other.", "When the fast one reaches the end, the slow one is in the middle."],
+    "approach": "## Slow and fast pointers\n`slow` moves one node per step, `fast` moves two. When `fast` can't move two more (it is at the last node or past it), `slow` has covered half the distance: it is at the middle.\n\nThe loop condition `fast != null && fast.next != null` gives the **second** middle for even lengths. One pass, no need to count the length first.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "middle of the linked list slow fast pointer leetcode java nikhil lohia",
+    "viz": {
+      "input": "1 -> 2 -> 3 -> 4 -> 5 -> 6",
+      "panels": {
+        "list": { "kind": "list", "values": [1, 2, 3, 4, 5, 6], "pointers": { "slow": 0, "fast": 0 } }
+      },
+      "frames": [
+        { "msg": "Both start at 1.", "set": {} },
+        { "msg": "slow -> 2, fast -> 3.", "set": { "list": { "pointers": { "slow": 1, "fast": 2 } } } },
+        { "msg": "slow -> 3, fast -> 5.", "set": { "list": { "pointers": { "slow": 2, "fast": 4 } } } },
+        { "msg": "slow -> 4, fast -> null (past 6). Stop. The middle is 4 (the second of the two middles).", "set": { "list": { "pointers": { "slow": 3 }, "marks": { "3": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "min-cost-climbing-stairs",
+    "title": "Min Cost Climbing Stairs",
+    "topics": ["Dynamic Programming", "Arrays"],
+    "statement": "`cost[i]` is the price of stepping on stair `i`. After paying, you can climb one or two stairs. You may start on stair 0 or stair 1. Return the minimum cost to reach the top (just past the last stair).\n\nImplement `int minCostClimbingStairs(int[] cost)`.",
+    "examples": [
+      { "input": "cost = [10, 15, 20]", "output": "15", "explanation": "Start on stair 1, pay 15, jump two to the top." },
+      { "input": "cost = [1, 100, 1, 1, 1, 100, 1, 1, 100, 1]", "output": "6" }
+    ],
+    "constraints": ["2 <= n <= 1000"],
+    "hints": ["minCost[i] = cheapest way to stand on position i (before paying for it).", "You arrive at i from i - 1 or i - 2."],
+    "approach": "## DP\n`minCost[i]` = cheapest total to **arrive** at position `i`. You can start on 0 or 1 for free, so `minCost[0] = minCost[1] = 0`.\n\nTo arrive at `i`, you last stood on `i - 1` (and paid `cost[i-1]`) or on `i - 2` (and paid `cost[i-2]`):\n\n`minCost[i] = min(minCost[i-1] + cost[i-1], minCost[i-2] + cost[i-2])`\n\nThe top is position `n`, so return `minCost[n]`. Two variables are enough for O(1) space.",
+    "complexity": { "time": "O(n)", "space": "O(n), or O(1)" },
+    "videoQuery": "min cost climbing stairs leetcode java nikhil lohia",
+    "viz": {
+      "input": "cost = [10, 15, 20]",
+      "panels": {
+        "cost": { "kind": "array", "values": [10, 15, 20] },
+        "minCost": { "kind": "array", "label": "minCost[i] (cost to arrive at i; 3 is the top)", "values": [0, 0, null, null] }
+      },
+      "frames": [
+        { "msg": "Positions 0 and 1 are free starting points.", "set": { "minCost": { "marks": { "0": "good", "1": "good" } } } },
+        { "msg": "minCost[2] = min(0 + 15, 0 + 10) = 10.", "set": { "minCost": { "values": [0, 0, 10, null], "marks": { "2": "good" } } } },
+        { "msg": "Top (3) = min(minCost[2] + 20, minCost[1] + 15) = min(30, 15) = 15.", "set": { "cost": { "marks": { "1": "good" } }, "minCost": { "values": [0, 0, 10, 15], "marks": { "3": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "min-stack",
+    "title": "Min Stack",
+    "topics": ["Stacks", "Design"],
+    "statement": "Design a stack that supports `push`, `pop`, `top` and retrieving the **minimum** element (`getMin`), all in O(1) time.\n\nImplement the class `MinStack` with `push(int val)`, `pop()`, `top()` and `getMin()`.",
+    "examples": [
+      { "input": "push(-2), push(0), push(-3), getMin(), pop(), top(), getMin()", "output": "getMin = -3, top = 0, getMin = -2" }
+    ],
+    "constraints": ["pop, top and getMin are called on non-empty stacks"],
+    "hints": ["Recomputing the min after a pop is O(n).", "Keep a second stack that remembers the minimum at each point in time."],
+    "approach": "## Two stacks\n- `stack` holds all values.\n- `minStack` holds the minimums: push a value onto it when it is **<=** the current minimum.\n\n`pop`: if the popped value equals `minStack`'s top, pop that too (the minimum is leaving). `getMin` is `minStack.peek()`.\n\nUsing `<=` (not `<`) matters for duplicates: two pushes of the same minimum need two entries, otherwise popping one would lose the minimum while the other copy is still on the stack.\n\n**Java pitfall:** comparing two `Integer` objects with `==` compares references. Unbox first (the reference stores the popped value in an `int`).",
+    "complexity": { "time": "O(1) per operation", "space": "O(n)" },
+    "videoQuery": "min stack design leetcode java nikhil lohia",
+    "viz": {
+      "input": "push(-2), push(0), push(-3), getMin, pop, top, getMin",
+      "panels": {
+        "stack": { "kind": "stack", "values": [] },
+        "minStack": { "kind": "stack", "values": [] }
+      },
+      "frames": [
+        { "msg": "push(-2): stack [-2]. -2 is the new min: minStack [-2].", "set": { "stack": { "values": [-2] }, "minStack": { "values": [-2] } } },
+        { "msg": "push(0): 0 > -2, so minStack is unchanged.", "set": { "stack": { "values": [-2, 0] } } },
+        { "msg": "push(-3): new min, push onto minStack.", "set": { "stack": { "values": [-2, 0, -3] }, "minStack": { "values": [-2, -3] } } },
+        { "msg": "getMin() = top of minStack = -3.", "set": { "minStack": { "marks": { "1": "good" } } } },
+        { "msg": "pop(): removes -3, which equals the min, so minStack pops too.", "set": { "stack": { "values": [-2, 0] }, "minStack": { "values": [-2], "marks": {} } } },
+        { "msg": "top() = 0. getMin() = -2.", "set": { "stack": { "marks": { "1": "good" } }, "minStack": { "marks": { "0": "good" } } } }
+      ]
+    }
+  }
+]

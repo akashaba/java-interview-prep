@@ -1,0 +1,283 @@
+[
+  {
+    "id": "number-of-good-pairs",
+    "title": "Number of Good Pairs",
+    "topics": ["Arrays", "Hashing", "Counting", "Math"],
+    "statement": "A pair `(i, j)` is **good** if `nums[i] == nums[j]` and `i < j`. Return the number of good pairs.\n\nImplement `int numIdenticalPairs(int[] nums)`.",
+    "examples": [
+      { "input": "nums = [1, 2, 3, 1, 1, 3]", "output": "4", "explanation": "(0,3), (0,4), (3,4), (2,5)." },
+      { "input": "nums = [1, 1, 1, 1]", "output": "6" }
+    ],
+    "constraints": ["1 <= n <= 100", "1 <= nums[i] <= 100"],
+    "hints": ["A value that appears k times forms k * (k - 1) / 2 pairs."],
+    "approach": "## Count, then choose 2\nCount each value (values are 1..100, so an array works). A value appearing `k` times can form `k * (k - 1) / 2` pairs: choose 2 of its `k` positions. Sum over all values.\n\n## One pass\nWhile scanning, each new occurrence of `v` pairs with all earlier ones: `pairs += count[v]; count[v]++`.",
+    "complexity": { "time": "O(n)", "space": "O(1) (fixed range)" },
+    "videoQuery": "number of good pairs leetcode java",
+    "viz": {
+      "input": "nums = [1, 2, 3, 1, 1, 3]",
+      "panels": {
+        "nums": { "kind": "array", "values": [1, 2, 3, 1, 1, 3] },
+        "count": { "kind": "map", "label": "value -> count", "entries": [[1, 3], [2, 1], [3, 2]] },
+        "state": { "kind": "vars", "values": { "pairs": 0 } }
+      },
+      "frames": [
+        { "msg": "Count: 1 appears 3 times, 2 once, 3 twice.", "set": {} },
+        { "msg": "Value 1: 3 * 2 / 2 = 3 pairs.", "set": { "nums": { "marks": { "0": "good", "3": "good", "4": "good" } }, "count": { "marks": { "1": "good" } }, "state": { "values": { "pairs": 3 } } } },
+        { "msg": "Value 3: 2 * 1 / 2 = 1 pair. Value 2: none. Total 4.", "set": { "nums": { "marks": { "2": "good", "5": "good" } }, "count": { "marks": { "3": "good", "2": "muted" } }, "state": { "values": { "pairs": 4 }, "marks": { "pairs": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "number-of-lines-to-write-string",
+    "title": "Number of Lines To Write String",
+    "difficulty": "Easy",
+    "topics": ["Strings", "Simulation"],
+    "statement": "You write string `S` across lines that are at most **100 units** wide. `widths[0]` is the width of `'a'`, `widths[1]` of `'b'`, and so on. If a letter does not fit on the current line, it moves to the next line.\n\nReturn `[number of lines, width used on the last line]`. Implement `int[] numberOfLines(int[] widths, String S)`.",
+    "examples": [
+      { "input": "widths = all 10, S = \"abcdefghijklmnopqrstuvwxyz\"", "output": "[3, 60]" },
+      { "input": "widths = [4, 10, 10, ...], S = \"bbbcccdddaaa\"", "output": "[2, 4]", "explanation": "Line 1: b,b,b,c,c,c,d,d,d,a,a = 98. The last 'a' starts line 2." }
+    ],
+    "constraints": ["1 <= S.length <= 1000", "2 <= widths[i] <= 10"],
+    "hints": ["Simulate: keep the current line's width; start a new line when the next letter would exceed 100."],
+    "approach": "## Simulation\nStart with `lines = 1`, `lineWidth = 0`. For each letter with width `w`:\n- if `lineWidth + w <= 100`, add it to the current line\n- otherwise start a new line: `lines++`, `lineWidth = w`\n\nReturn `[lines, lineWidth]`.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "number of lines to write string leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport java.util.Arrays;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass NumberOfLinesToWriteStringTest {\n\n  private final NumberOfLinesToWriteString writer = new NumberOfLinesToWriteString();\n\n  @Test\n  void testAlphabet() {\n    int[] widths = new int[26];\n    Arrays.fill(widths, 10);\n    assertArrayEquals(new int[]{3, 60}, writer.numberOfLines(widths, \"abcdefghijklmnopqrstuvwxyz\"));\n  }\n\n  @Test\n  void testWrap() {\n    int[] widths = new int[26];\n    Arrays.fill(widths, 10);\n    widths[0] = 4;\n    assertArrayEquals(new int[]{2, 4}, writer.numberOfLines(widths, \"bbbcccdddaaa\"));\n  }\n\n  @Test\n  void testExactlyFull() {\n    int[] widths = new int[26];\n    Arrays.fill(widths, 10);\n    assertArrayEquals(new int[]{1, 100}, writer.numberOfLines(widths, \"aaaaaaaaaa\"));\n  }\n}\n",
+    "viz": {
+      "input": "widths: a = 4, others 10; S = \"bbbcccdddaaa\"",
+      "panels": {
+        "s": { "kind": "array", "values": ["b", "b", "b", "c", "c", "c", "d", "d", "d", "a", "a", "a"] },
+        "state": { "kind": "vars", "values": { "lines": 1, "lineWidth": 0 } }
+      },
+      "frames": [
+        { "msg": "Nine letters of width 10: line width 90.", "set": { "s": { "window": [0, 8] }, "state": { "values": { "lines": 1, "lineWidth": 90 } } } },
+        { "msg": "Two 'a's of width 4: 94, then 98.", "set": { "s": { "window": [0, 10] }, "state": { "values": { "lines": 1, "lineWidth": 98 } } } },
+        { "msg": "The last 'a' would make 102 > 100. Start line 2 with width 4.", "set": { "s": { "window": [11, 11], "marks": { "11": "active" } }, "state": { "values": { "lines": 2, "lineWidth": 4 }, "marks": { "lines": "good", "lineWidth": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "numbers-smaller-than-the-current-number",
+    "title": "How Many Numbers Are Smaller Than the Current Number",
+    "topics": ["Arrays", "Counting", "Prefix Sum"],
+    "statement": "For each `nums[i]`, count how many numbers in the array are **strictly smaller** than it. Return the counts as an array.\n\nImplement `int[] smallerNumbersThanCurrent(int[] nums)`.",
+    "examples": [
+      { "input": "nums = [8, 1, 2, 2, 3]", "output": "[4, 0, 1, 1, 3]" },
+      { "input": "nums = [7, 7, 7, 7]", "output": "[0, 0, 0, 0]" }
+    ],
+    "constraints": ["2 <= n <= 500", "0 <= nums[i] <= 100"],
+    "hints": ["Values are small (0..100): count them in buckets.", "A prefix sum over the buckets tells how many values are <= v."],
+    "approach": "## Counting + prefix sums\n1. `bucket[v]` = how many times `v` appears.\n2. Prefix sums: `bucket[v] += bucket[v - 1]`, so `bucket[v]` = how many values are `<= v`.\n3. The number of values **strictly smaller** than `x` is `bucket[x - 1]` (or 0 if `x == 0`).\n\nO(n + 101) instead of comparing every pair (O(n^2)).",
+    "complexity": { "time": "O(n + k), k = 101", "space": "O(k)" },
+    "videoQuery": "how many numbers are smaller than the current number leetcode java",
+    "viz": {
+      "input": "nums = [8, 1, 2, 2, 3]",
+      "panels": {
+        "bucket": { "kind": "array", "label": "count of values <= v, for v = 0..8", "values": [0, 1, 2, 1, 0, 0, 0, 0, 1] },
+        "result": { "kind": "array", "values": [null, null, null, null, null] }
+      },
+      "frames": [
+        { "msg": "Count each value: one 1, two 2s, one 3, one 8.", "set": {} },
+        { "msg": "Prefix sums: bucket[v] = how many values are <= v.", "set": { "bucket": { "values": [0, 1, 3, 4, 4, 4, 4, 4, 5] } } },
+        { "msg": "Smaller than 8 = bucket[7] = 4. Smaller than 1 = bucket[0] = 0. Smaller than 2 = bucket[1] = 1.", "set": { "bucket": { "marks": { "7": "active", "0": "active", "1": "active" } }, "result": { "values": [4, 0, 1, 1, null] } } },
+        { "msg": "Smaller than 3 = bucket[2] = 3. Result [4, 0, 1, 1, 3].", "set": { "bucket": { "marks": { "2": "active" } }, "result": { "values": [4, 0, 1, 1, 3], "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "odd-even-linked-list",
+    "title": "Odd Even Linked List",
+    "topics": ["Linked Lists"],
+    "statement": "Reorder a singly linked list so that all nodes at **odd positions** (1st, 3rd, 5th, ...) come first, followed by all nodes at **even positions**, keeping the relative order inside each group. Do it in place.\n\nImplement `ListNode oddEvenList(ListNode head)`.",
+    "examples": [
+      { "input": "1 -> 2 -> 3 -> 4 -> 5", "output": "1 -> 3 -> 5 -> 2 -> 4" },
+      { "input": "2 -> 1 -> 3 -> 5 -> 6 -> 4 -> 7", "output": "2 -> 3 -> 6 -> 7 -> 1 -> 5 -> 4" }
+    ],
+    "constraints": ["0 <= nodes <= 10^4"],
+    "hints": ["Build two chains at once: odd nodes and even nodes.", "Remember where the even chain starts so you can attach it at the end."],
+    "approach": "## Two interleaved chains\nKeep `odd` (starts at the head) and `even` (starts at the second node), and save `evenHead`.\n\nWhile `even` and `even.next` exist:\n- `odd.next = even.next`; move `odd` forward\n- `even.next = odd.next`; move `even` forward\n\nEach step skips one node in each chain, so odds link to odds and evens to evens. Finally attach `odd.next = evenHead`.\n\nNo new nodes, constant extra memory.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "odd even linked list leetcode java nikhil lohia",
+    "viz": {
+      "input": "1 -> 2 -> 3 -> 4 -> 5",
+      "panels": {
+        "odd": { "kind": "list", "label": "odd chain", "values": [1] },
+        "even": { "kind": "list", "label": "even chain", "values": [2] },
+        "rest": { "kind": "list", "label": "not yet processed", "values": [3, 4, 5] }
+      },
+      "frames": [
+        { "msg": "odd starts at 1, even at 2.", "set": {} },
+        { "msg": "Link 1 -> 3 and 2 -> 4.", "set": { "odd": { "values": [1, 3] }, "even": { "values": [2, 4] }, "rest": { "values": [5] } } },
+        { "msg": "Link 3 -> 5. even.next is null, so stop.", "set": { "odd": { "values": [1, 3, 5] }, "rest": { "values": [] } } },
+        { "msg": "Attach the even chain after the last odd node: 1 -> 3 -> 5 -> 2 -> 4.", "set": { "odd": { "values": [1, 3, 5, 2, 4], "marks": { "3": "good", "4": "good" } }, "even": { "values": [] } } }
+      ]
+    }
+  },
+  {
+    "id": "odd-occurences-in-an-array",
+    "title": "Odd Occurrences in Array",
+    "topics": ["Arrays", "Bit Manipulation"],
+    "statement": "An array `A` has an odd number of elements. Every value appears an even number of times, except one value that is **unpaired**. Return that value.\n\nImplement `int solution(int[] A)`.",
+    "examples": [
+      { "input": "A = [9, 3, 9, 3, 9, 7, 9]", "output": "7" },
+      { "input": "A = [42]", "output": "42" }
+    ],
+    "constraints": ["1 <= n <= 1,000,001", "n is odd"],
+    "hints": ["x ^ x = 0 and x ^ 0 = x.", "XOR is order independent, so all pairs cancel."],
+    "approach": "## XOR everything\nXOR is commutative and associative, `x ^ x = 0` and `x ^ 0 = x`. XOR-ing all elements cancels every value that appears an even number of times, leaving only the unpaired value.\n\nOne pass, one variable, no hash set needed.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "odd occurrences in array codility xor java",
+    "tests": "package codility.painless;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass OddOccurencesInAnArrayTest {\n\n  private final OddOccurencesInAnArray odd = new OddOccurencesInAnArray();\n\n  @Test\n  void testExample() {\n    assertEquals(7, odd.solution(new int[]{9, 3, 9, 3, 9, 7, 9}));\n  }\n\n  @Test\n  void testSingle() {\n    assertEquals(42, odd.solution(new int[]{42}));\n  }\n\n  @Test\n  void testLargeValues() {\n    assertEquals(1000000000, odd.solution(new int[]{5, 1000000000, 5}));\n  }\n}\n",
+    "viz": {
+      "input": "A = [9, 3, 9, 3, 9, 7, 9]",
+      "panels": {
+        "a": { "kind": "array", "values": [9, 3, 9, 3, 9, 7, 9] },
+        "state": { "kind": "vars", "values": { "answer": 0 } }
+      },
+      "frames": [
+        { "msg": "XOR 9 and 3 and 9: the two 9s cancel, leaving 3.", "set": { "a": { "marks": { "0": "muted", "2": "muted" } }, "state": { "values": { "answer": 3 } } } },
+        { "msg": "XOR 3: the two 3s cancel, leaving 0.", "set": { "a": { "marks": { "0": "muted", "1": "muted", "2": "muted", "3": "muted" } }, "state": { "values": { "answer": 0 } } } },
+        { "msg": "9, 7, 9: the 9s cancel, 7 remains.", "set": { "a": { "marks": { "0": "muted", "1": "muted", "2": "muted", "3": "muted", "4": "muted", "6": "muted", "5": "good" } }, "state": { "values": { "answer": 7 }, "marks": { "answer": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "online-stock-span",
+    "title": "Online Stock Span",
+    "topics": ["Stacks", "Design"],
+    "statement": "The **span** of today's stock price is the number of consecutive days, ending today and going backwards, on which the price was **less than or equal to** today's price.\n\nImplement `int next(int price)` (one price at a time) and `int[] calculateSpans(int[] prices)` (all at once).",
+    "examples": [
+      { "input": "prices = [100, 80, 60, 70, 60, 75, 85]", "output": "[1, 1, 1, 2, 1, 4, 6]" }
+    ],
+    "constraints": ["1 <= price <= 10^5", "Up to 10^4 calls"],
+    "hints": ["Walking back over every earlier day is O(n) per call.", "Days with a lower price than today can never stop a future span: pop them from a monotonic stack."],
+    "approach": "## Brute force (next)\nWalk backwards from today counting days until a higher price appears. O(n) per call in the worst case.\n\n## Monotonic stack (calculateSpans)\nKeep a stack of indices whose prices are **strictly decreasing**. For day `i`:\n1. Pop every index whose price is `< prices[i]` (they are inside today's span).\n2. If the stack is empty, the span covers all `i + 1` days; otherwise it is `i - top` (the days after the last higher price).\n3. Push `i`.\n\nEach index is pushed and popped once: O(n) overall, O(1) amortized per day. For an online version, store `(price, span)` pairs and add popped spans together.",
+    "complexity": { "time": "O(n) total with the stack", "space": "O(n)" },
+    "videoQuery": "online stock span monotonic stack leetcode java nikhil lohia",
+    "viz": {
+      "input": "prices = [100, 80, 60, 70, 60, 75, 85]",
+      "panels": {
+        "prices": { "kind": "array", "values": [100, 80, 60, 70, 60, 75, 85] },
+        "stack": { "kind": "stack", "label": "stack of indices", "values": [0] },
+        "spans": { "kind": "array", "values": [1, null, null, null, null, null, null] }
+      },
+      "frames": [
+        { "msg": "Day 0 (100): span 1.", "set": {} },
+        { "msg": "Days 1 (80) and 2 (60): each is lower than the top, span 1. Stack [0, 1, 2].", "set": { "stack": { "values": [0, 1, 2] }, "spans": { "values": [1, 1, 1, null, null, null, null] } } },
+        { "msg": "Day 3 (70): pop day 2 (60). Top is day 1 (80). Span = 3 - 1 = 2.", "set": { "prices": { "pointers": { "i": 3 } }, "stack": { "values": [0, 1, 3] }, "spans": { "values": [1, 1, 1, 2, null, null, null], "marks": { "3": "good" } } } },
+        { "msg": "Day 4 (60): span 1. Day 5 (75): pop days 4 and 3. Top is day 1: span 5 - 1 = 4.", "set": { "prices": { "pointers": { "i": 5 } }, "stack": { "values": [0, 1, 5] }, "spans": { "values": [1, 1, 1, 2, 1, 4, null], "marks": { "5": "good" } } } },
+        { "msg": "Day 6 (85): pop days 5 and 1. Top is day 0 (100): span 6 - 0 = 6.", "set": { "prices": { "pointers": { "i": 6 } }, "stack": { "values": [0, 6] }, "spans": { "values": [1, 1, 1, 2, 1, 4, 6], "marks": { "6": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "pairs",
+    "title": "Pairs",
+    "difficulty": "Medium",
+    "topics": ["Arrays", "Binary Search", "Hashing", "Sorting"],
+    "statement": "Given an array of distinct integers `arr` and a target difference `k`, count the pairs of elements whose difference is exactly `k`.\n\nImplement `int pairs(int k, int[] arr)`.",
+    "examples": [
+      { "input": "k = 2, arr = [1, 5, 3, 4, 2]", "output": "3", "explanation": "(5,3), (4,2), (3,1)." }
+    ],
+    "constraints": ["2 <= n <= 10^5", "0 < k < 10^9", "Values are distinct"],
+    "hints": ["For each x, you just need to know whether x - k exists.", "Binary search in a sorted array, or a HashSet."],
+    "approach": "## Look up the partner\nFor each `x`, the only partner with difference `k` below it is `x - k`. Count how many `x` have that partner.\n\n- **Sort + binary search** (the reference): O(n log n).\n- **HashSet**: put all values in a set, then count `x` with `set.contains(x - k)`: O(n).\n- **Two pointers** on the sorted array also works in O(n) after sorting.\n\nBecause values are distinct and we only look **downwards** (`x - k`), each pair is counted once.",
+    "complexity": { "time": "O(n log n), or O(n) with a set", "space": "O(1) / O(n)" },
+    "videoQuery": "pairs hackerrank binary search java",
+    "viz": {
+      "input": "k = 2, arr = [1, 5, 3, 4, 2]",
+      "panels": {
+        "arr": { "kind": "array", "label": "sorted", "values": [1, 2, 3, 4, 5] },
+        "state": { "kind": "vars", "values": { "count": 0 } }
+      },
+      "frames": [
+        { "msg": "1: look for -1. Not there. 2: look for 0. Not there.", "set": { "arr": { "marks": { "0": "muted", "1": "muted" } } } },
+        { "msg": "3: look for 1. Found! count = 1.", "set": { "arr": { "marks": { "0": "good", "2": "good" } }, "state": { "values": { "count": 1 } } } },
+        { "msg": "4: look for 2. Found. count = 2.", "set": { "arr": { "marks": { "0": "good", "2": "good", "1": "good", "3": "good" } }, "state": { "values": { "count": 2 } } } },
+        { "msg": "5: look for 3. Found. count = 3.", "set": { "arr": { "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good" } }, "state": { "values": { "count": 3 }, "marks": { "count": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "palindrome-linked-list",
+    "title": "Palindrome Linked List",
+    "topics": ["Linked Lists", "Two Pointers"],
+    "statement": "Given the `head` of a singly linked list, return `true` if its values read the same forwards and backwards.\n\nImplement `boolean isPalindrome(ListNode head)` in O(n) time and O(1) extra space.",
+    "examples": [
+      { "input": "1 -> 2 -> 2 -> 1", "output": "true" },
+      { "input": "1 -> 2", "output": "false" }
+    ],
+    "constraints": ["1 <= nodes <= 10^5"],
+    "hints": ["Find the middle with slow and fast pointers.", "Reverse the second half, then compare it with the first half."],
+    "approach": "## Middle, reverse, compare\n1. **Find the middle** with `slow`/`fast` pointers. For an odd length, skip the middle node (it matches itself).\n2. **Reverse** the second half in place.\n3. **Compare** the first half and the reversed second half node by node.\n\nO(n) time and O(1) extra space. (Copying values into an array and using two pointers is simpler but O(n) space.) In production code you would reverse the second half back afterwards to restore the list.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "palindrome linked list leetcode java nikhil lohia",
+    "viz": {
+      "input": "1 -> 2 -> 3 -> 2 -> 1",
+      "panels": {
+        "list": { "kind": "list", "values": [1, 2, 3, 2, 1], "pointers": { "slow": 0, "fast": 0 } },
+        "second": { "kind": "list", "label": "reversed second half", "values": [] }
+      },
+      "frames": [
+        { "msg": "Move slow by 1 and fast by 2 until fast reaches the end: slow stops at 3.", "set": { "list": { "pointers": { "slow": 2, "fast": 4 }, "marks": { "2": "active" } } } },
+        { "msg": "Odd length: skip the middle. Reverse the second half 2 -> 1 into 1 -> 2.", "set": { "list": { "pointers": {}, "marks": { "2": "muted" } }, "second": { "values": [1, 2] } } },
+        { "msg": "Compare 1 with 1, 2 with 2. All match: true.", "set": { "list": { "marks": { "0": "good", "1": "good", "2": "muted" } }, "second": { "marks": { "0": "good", "1": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "palindromic-substrings",
+    "title": "Palindromic Substrings",
+    "topics": ["Strings", "Two Pointers", "Dynamic Programming"],
+    "statement": "Return the number of palindromic substrings in `s`. Substrings at different positions count separately even if they are equal.\n\nImplement `int countSubstrings(String s)`.",
+    "examples": [
+      { "input": "s = \"abc\"", "output": "3", "explanation": "\"a\", \"b\", \"c\"." },
+      { "input": "s = \"aaa\"", "output": "6", "explanation": "\"a\" x3, \"aa\" x2, \"aaa\"." }
+    ],
+    "constraints": ["1 <= s.length <= 1000"],
+    "hints": ["Every palindrome has a center.", "Expand from each center; every successful expansion is one more palindrome."],
+    "approach": "## Expand around every center\nThere are `2n - 1` centers: each character (odd lengths) and each gap between neighbours (even lengths). From a center, expand `left` and `right` outwards while the characters match; **every** successful step is a new palindrome, so count it.\n\nTotal work is O(n^2) in the worst case (like `\"aaaa\"`), with O(1) extra space. A DP table `isPal[i][j]` also works but uses O(n^2) memory.",
+    "complexity": { "time": "O(n^2)", "space": "O(1)" },
+    "videoQuery": "palindromic substrings expand around center leetcode java nikhil lohia",
+    "viz": {
+      "input": "s = \"aaa\"",
+      "panels": {
+        "s": { "kind": "array", "values": ["a", "a", "a"] },
+        "state": { "kind": "vars", "values": { "count": 0 } }
+      },
+      "frames": [
+        { "msg": "Center 0 (odd): \"a\". count = 1. Gap 0-1 (even): \"aa\". count = 2.", "set": { "s": { "window": [0, 1] }, "state": { "values": { "count": 2 } } } },
+        { "msg": "Center 1 (odd): \"a\", then expand to \"aaa\". count = 4.", "set": { "s": { "window": [0, 2] }, "state": { "values": { "count": 4 } } } },
+        { "msg": "Gap 1-2: \"aa\". count = 5. Center 2: \"a\". count = 6.", "set": { "s": { "window": [1, 2] }, "state": { "values": { "count": 6 }, "marks": { "count": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "partition-labels",
+    "title": "Partition Labels",
+    "topics": ["Strings", "Greedy", "Hashing"],
+    "statement": "Split string `s` into as many parts as possible so that **each letter appears in at most one part**. Return the sizes of the parts in order.\n\nImplement `List<Integer> partitionLabels(String str)`.",
+    "examples": [
+      { "input": "s = \"ababcbacadefegdehijhklij\"", "output": "[9, 7, 8]", "explanation": "\"ababcbaca\", \"defegde\", \"hijhklij\"." },
+      { "input": "s = \"eccbbbbdec\"", "output": "[10]" }
+    ],
+    "constraints": ["1 <= s.length <= 500"],
+    "hints": ["A part that contains letter c must extend at least to c's last occurrence.", "Walk the string, extending the current part's end; cut when you reach it."],
+    "approach": "## Extend to the last occurrence\n1. Record `last[c]` = the last index of each letter.\n2. Walk the string keeping `end` = the furthest `last[c]` of any letter seen in the current part.\n3. When the index reaches `end`, every letter in the part is complete: cut here, record the size, and start a new part.\n\nCutting as early as possible gives the maximum number of parts.\n\nThe reference uses `lastIndexOf` inside the loop (O(n) each); precomputing `last[26]` makes it O(n) overall.",
+    "complexity": { "time": "O(n)", "space": "O(1) (26 letters)" },
+    "videoQuery": "partition labels greedy leetcode java nikhil lohia",
+    "viz": {
+      "input": "s = \"ababcbacadefegdehijhklij\"",
+      "panels": {
+        "s": { "kind": "array", "values": ["a", "b", "a", "b", "c", "b", "a", "c", "a", "d", "e", "f", "e", "g", "d", "e", "h", "i", "j", "h", "k", "l", "i", "j"], "showIndex": true },
+        "parts": { "kind": "array", "label": "part sizes", "values": [], "showIndex": false }
+      },
+      "frames": [
+        { "msg": "Part starts at 0. 'a' last appears at 8, so the part reaches at least 8.", "set": { "s": { "window": [0, 8], "marks": { "8": "active" } } } },
+        { "msg": "b (last 5) and c (last 7) don't extend it. At index 8 the part closes: size 9.", "set": { "s": { "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good", "5": "good", "6": "good", "7": "good", "8": "good" } }, "parts": { "values": [9] } } },
+        { "msg": "Next part from 9: d (last 14), e (last 15). Closes at 15: size 7.", "set": { "s": { "window": [9, 15] }, "parts": { "values": [9, 7] } } },
+        { "msg": "Last part from 16: h, i, j reach 23. Size 8. Answer [9, 7, 8].", "set": { "s": { "window": [16, 23] }, "parts": { "values": [9, 7, 8], "marks": { "0": "good", "1": "good", "2": "good" } } } }
+      ]
+    }
+  }
+]

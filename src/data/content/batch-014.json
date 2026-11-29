@@ -1,0 +1,1625 @@
+[
+  {
+    "id": "longest-common-prefix",
+    "title": "Longest Common Prefix",
+    "topics": [
+      "Strings",
+      "Sorting"
+    ],
+    "statement": "Return the longest string that is a **prefix of every** string in the array `strs`. If there is none, return `\"\"`.\n\nImplement `String longestCommonPrefix(String[] strs)`.",
+    "examples": [
+      {
+        "input": "strs = [\"flower\", \"flow\", \"flight\"]",
+        "output": "\"fl\""
+      },
+      {
+        "input": "strs = [\"dog\", \"racecar\", \"car\"]",
+        "output": "\"\""
+      }
+    ],
+    "constraints": [
+      "1 <= strs.length <= 200",
+      "0 <= strs[i].length <= 200"
+    ],
+    "hints": [
+      "After sorting, the first and last strings are the most different.",
+      "The common prefix of those two is the common prefix of all."
+    ],
+    "approach": "## Sort, then compare the extremes\nSort the strings alphabetically. Any prefix shared by the **first** and **last** string is shared by everything in between (sorting keeps strings with the same prefix together). So compare just those two, character by character, until they differ.\n\n## Vertical scan (no sorting)\nCompare character `i` of every string; stop at the first index where some string ends or differs. O(total characters).",
+    "complexity": {
+      "time": "O(n log n * m) with sorting, O(n * m) vertical scan",
+      "space": "O(m)"
+    },
+    "videoQuery": "longest common prefix leetcode java nikhil lohia",
+    "viz": {
+      "input": "strs = [\"flower\", \"flow\", \"flight\"]",
+      "panels": {
+        "sorted": {
+          "kind": "array",
+          "label": "sorted",
+          "values": [
+            "flight",
+            "flow",
+            "flower"
+          ]
+        },
+        "first": {
+          "kind": "array",
+          "label": "first",
+          "values": [
+            "f",
+            "l",
+            "i",
+            "g",
+            "h",
+            "t"
+          ]
+        },
+        "last": {
+          "kind": "array",
+          "label": "last",
+          "values": [
+            "f",
+            "l",
+            "o",
+            "w",
+            "e",
+            "r"
+          ]
+        }
+      },
+      "frames": [
+        {
+          "msg": "Sort: \"flight\" comes first and \"flower\" last.",
+          "set": {
+            "sorted": {
+              "marks": {
+                "0": "active",
+                "2": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Compare them: f = f, l = l.",
+          "set": {
+            "first": {
+              "marks": {
+                "0": "good",
+                "1": "good"
+              }
+            },
+            "last": {
+              "marks": {
+                "0": "good",
+                "1": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "i != o: stop. The common prefix is \"fl\".",
+          "set": {
+            "first": {
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "bad"
+              }
+            },
+            "last": {
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "bad"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "longest-common-subsequence",
+    "title": "Longest Common Subsequence",
+    "topics": [
+      "Strings",
+      "Dynamic Programming"
+    ],
+    "statement": "Return the length of the longest **subsequence** common to `text1` and `text2` (characters in the same order, not necessarily adjacent). Return 0 if there is none.\n\nImplement `int longestCommonSubsequence(String text1, String text2)`.",
+    "examples": [
+      {
+        "input": "text1 = \"abcde\", text2 = \"ace\"",
+        "output": "3",
+        "explanation": "\"ace\"."
+      },
+      {
+        "input": "text1 = \"abc\", text2 = \"def\"",
+        "output": "0"
+      }
+    ],
+    "constraints": [
+      "1 <= lengths <= 1000"
+    ],
+    "hints": [
+      "dp[i][j] = LCS of the first i chars of text1 and the first j chars of text2.",
+      "If the last characters match, they extend the diagonal answer."
+    ],
+    "approach": "## DP table\n`dp[i][j]` = LCS length of `text1[0..i)` and `text2[0..j)`. Row 0 and column 0 are 0 (an empty string shares nothing).\n\n- If `text1[i-1] == text2[j-1]`: both last characters can be used together: `dp[i][j] = 1 + dp[i-1][j-1]`.\n- Otherwise one of them is not part of the LCS: `dp[i][j] = max(dp[i-1][j], dp[i][j-1])`.\n\nThe answer is `dp[m][n]`. To recover the subsequence itself, walk back from `dp[m][n]` following where each value came from.",
+    "complexity": {
+      "time": "O(m * n)",
+      "space": "O(m * n), or O(n) with two rows"
+    },
+    "videoQuery": "longest common subsequence dynamic programming leetcode java nikhil lohia",
+    "viz": {
+      "input": "text1 = \"abcde\", text2 = \"ace\"",
+      "panels": {
+        "dp": {
+          "kind": "grid",
+          "values": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              null,
+              null,
+              null
+            ],
+            [
+              0,
+              null,
+              null,
+              null
+            ],
+            [
+              0,
+              null,
+              null,
+              null
+            ],
+            [
+              0,
+              null,
+              null,
+              null
+            ],
+            [
+              0,
+              null,
+              null,
+              null
+            ]
+          ],
+          "rowLabels": [
+            "\"\"",
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "colLabels": [
+            "\"\"",
+            "a",
+            "c",
+            "e"
+          ]
+        }
+      },
+      "frames": [
+        {
+          "msg": "Row 0 and column 0 are 0.",
+          "set": {}
+        },
+        {
+          "msg": "Row a: 'a' matches 'a', so dp = 1 + diagonal 0 = 1. The rest of the row carries the 1.",
+          "set": {
+            "dp": {
+              "values": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  0,
+                  null,
+                  null,
+                  null
+                ],
+                [
+                  0,
+                  null,
+                  null,
+                  null
+                ],
+                [
+                  0,
+                  null,
+                  null,
+                  null
+                ],
+                [
+                  0,
+                  null,
+                  null,
+                  null
+                ]
+              ],
+              "marks": {
+                "1,1": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Row b: no match, copy the best of top or left: [1, 1, 1].",
+          "set": {
+            "dp": {
+              "values": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  0,
+                  null,
+                  null,
+                  null
+                ],
+                [
+                  0,
+                  null,
+                  null,
+                  null
+                ],
+                [
+                  0,
+                  null,
+                  null,
+                  null
+                ]
+              ],
+              "marks": {
+                "1,1": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Row c: 'c' matches 'c': 1 + dp[2][1] = 2. Row: [1, 2, 2].",
+          "set": {
+            "dp": {
+              "values": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  0,
+                  1,
+                  2,
+                  2
+                ],
+                [
+                  0,
+                  null,
+                  null,
+                  null
+                ],
+                [
+                  0,
+                  null,
+                  null,
+                  null
+                ]
+              ],
+              "marks": {
+                "1,1": "good",
+                "3,2": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Row d: no match: [1, 2, 2]. Row e: 'e' matches 'e': 1 + dp[4][2] = 3.",
+          "set": {
+            "dp": {
+              "values": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  0,
+                  1,
+                  2,
+                  2
+                ],
+                [
+                  0,
+                  1,
+                  2,
+                  2
+                ],
+                [
+                  0,
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              "marks": {
+                "1,1": "good",
+                "3,2": "good",
+                "5,3": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "dp[5][3] = 3: the LCS is \"ace\".",
+          "set": {}
+        }
+      ]
+    }
+  },
+  {
+    "id": "longest-common-substring",
+    "title": "Longest Common Substring",
+    "difficulty": "Medium",
+    "topics": [
+      "Strings",
+      "Dynamic Programming"
+    ],
+    "statement": "Return the length of the longest **substring** (contiguous) that appears in both strings `m` and `n`.\n\nImplement `int longestCommonSubstring(String m, String n)`.",
+    "examples": [
+      {
+        "input": "m = \"zfbcdzb\", n = \"zbcdf\"",
+        "output": "3",
+        "explanation": "\"bcd\"."
+      },
+      {
+        "input": "m = \"abc\", n = \"xyz\"",
+        "output": "0"
+      }
+    ],
+    "constraints": [
+      "1 <= lengths <= 1000"
+    ],
+    "hints": [
+      "Unlike subsequence, a mismatch breaks the run completely.",
+      "dp[i][j] = length of the common substring ending exactly at m[i-1] and n[j-1]."
+    ],
+    "approach": "## DP on common suffixes\n`dp[i][j]` = length of the longest common substring that **ends exactly** at `m[i-1]` and `n[j-1]`.\n- If the characters match: `dp[i][j] = dp[i-1][j-1] + 1` (extend the run along the diagonal).\n- Otherwise: `dp[i][j] = 0` (a substring must be contiguous, so the run is broken).\n\nThe answer is the **maximum** value anywhere in the table, not `dp[m][n]`.\n\nCompare with Longest Common Subsequence, where a mismatch takes `max(top, left)` instead of 0.",
+    "complexity": {
+      "time": "O(m * n)",
+      "space": "O(m * n), or O(n) with one row"
+    },
+    "videoQuery": "longest common substring dynamic programming java",
+    "viz": {
+      "input": "m = \"zfbcdzb\", n = \"zbcdf\"",
+      "panels": {
+        "m": {
+          "kind": "array",
+          "values": [
+            "z",
+            "f",
+            "b",
+            "c",
+            "d",
+            "z",
+            "b"
+          ]
+        },
+        "n": {
+          "kind": "array",
+          "values": [
+            "z",
+            "b",
+            "c",
+            "d",
+            "f"
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "current run": 0,
+            "max": 0
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "m[0] = n[0] = 'z': a run of length 1. max = 1.",
+          "set": {
+            "m": {
+              "marks": {
+                "0": "active"
+              }
+            },
+            "n": {
+              "marks": {
+                "0": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "current run": 1,
+                "max": 1
+              }
+            }
+          }
+        },
+        {
+          "msg": "m[2] = n[1] = 'b': run 1. Then m[3] = n[2] = 'c' extends the diagonal: run 2.",
+          "set": {
+            "m": {
+              "marks": {
+                "2": "good",
+                "3": "good"
+              }
+            },
+            "n": {
+              "marks": {
+                "1": "good",
+                "2": "good"
+              }
+            },
+            "state": {
+              "values": {
+                "current run": 2,
+                "max": 2
+              }
+            }
+          }
+        },
+        {
+          "msg": "m[4] = n[3] = 'd': run 3. max = 3.",
+          "set": {
+            "m": {
+              "marks": {
+                "2": "good",
+                "3": "good",
+                "4": "good"
+              }
+            },
+            "n": {
+              "marks": {
+                "1": "good",
+                "2": "good",
+                "3": "good"
+              }
+            },
+            "state": {
+              "values": {
+                "current run": 3,
+                "max": 3
+              }
+            }
+          }
+        },
+        {
+          "msg": "m[5] = 'z' vs n[4] = 'f': mismatch, run resets to 0. The answer is 3 (\"bcd\").",
+          "set": {
+            "state": {
+              "values": {
+                "current run": 0,
+                "max": 3
+              },
+              "marks": {
+                "max": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "longest-consecutive-sequence",
+    "title": "Longest Consecutive Sequence",
+    "topics": [
+      "Arrays",
+      "Hashing"
+    ],
+    "statement": "Given an unsorted array `nums`, return the length of the longest run of **consecutive integers** (like 1, 2, 3, 4) that can be formed from its elements, in O(n) time.\n\nImplement `int longestConsecutive(int[] nums)`.",
+    "examples": [
+      {
+        "input": "nums = [100, 4, 200, 1, 3, 2]",
+        "output": "4",
+        "explanation": "1, 2, 3, 4."
+      },
+      {
+        "input": "nums = [0, 3, 7, 2, 5, 8, 4, 6, 0, 1]",
+        "output": "9"
+      }
+    ],
+    "constraints": [
+      "0 <= n <= 10^5"
+    ],
+    "hints": [
+      "Sorting is O(n log n). A HashSet gives O(1) membership.",
+      "Only start counting at numbers whose predecessor (num - 1) is missing."
+    ],
+    "approach": "## HashSet, count from run starts\nPut all numbers in a set. A number `x` starts a run only if `x - 1` is **not** in the set. From each start, count `x, x+1, x+2, ...` while they exist.\n\nEvery number is visited at most twice (once in the loop, once while counting from its run's start), so the total is O(n).\n\n## The reference's variant\nIt expands both up and down from every number, marking numbers as visited in a map so each one is only counted once. Same O(n) idea.",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "videoQuery": "longest consecutive sequence leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [100, 4, 200, 1, 3, 2]",
+      "panels": {
+        "nums": {
+          "kind": "array",
+          "values": [
+            100,
+            4,
+            200,
+            1,
+            3,
+            2
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "current": 0,
+            "longest": 0
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "100: 99 is not in the set, so 100 starts a run. 101 is missing: length 1.",
+          "set": {
+            "nums": {
+              "marks": {
+                "0": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "current": 1,
+                "longest": 1
+              }
+            }
+          }
+        },
+        {
+          "msg": "4: 3 is in the set, so 4 is not a start. Skip.",
+          "set": {
+            "nums": {
+              "marks": {
+                "0": "done",
+                "1": "muted"
+              }
+            }
+          }
+        },
+        {
+          "msg": "200: starts a run of length 1.",
+          "set": {
+            "nums": {
+              "marks": {
+                "0": "done",
+                "1": "muted",
+                "2": "done"
+              }
+            }
+          }
+        },
+        {
+          "msg": "1: 0 is missing, so 1 is a start. Count 1, 2, 3, 4: length 4.",
+          "set": {
+            "nums": {
+              "marks": {
+                "0": "done",
+                "1": "good",
+                "2": "done",
+                "3": "good",
+                "4": "good",
+                "5": "good"
+              }
+            },
+            "state": {
+              "values": {
+                "current": 4,
+                "longest": 4
+              },
+              "marks": {
+                "longest": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "3 and 2 are not starts. Answer: 4.",
+          "set": {}
+        }
+      ]
+    }
+  },
+  {
+    "id": "longest-increasing-subsequence",
+    "title": "Longest Increasing Subsequence",
+    "topics": [
+      "Arrays",
+      "Dynamic Programming",
+      "Binary Search"
+    ],
+    "statement": "Return the length of the longest **strictly increasing** subsequence of `nums` (elements in order, not necessarily adjacent).\n\nImplement `int lengthOfLIS(int[] nums)`.",
+    "examples": [
+      {
+        "input": "nums = [10, 9, 2, 5, 3, 7, 101, 18]",
+        "output": "4",
+        "explanation": "[2, 3, 7, 101]."
+      },
+      {
+        "input": "nums = [7, 7, 7, 7]",
+        "output": "1"
+      }
+    ],
+    "constraints": [
+      "1 <= n <= 2500"
+    ],
+    "hints": [
+      "dp[i] = length of the longest increasing subsequence ending at index i.",
+      "For O(n log n): keep the smallest possible tail for each length and binary search into it."
+    ],
+    "approach": "## O(n^2) DP\n`dp[i]` = longest increasing subsequence that **ends** at `nums[i]`. It is `1 + max(dp[j])` over all `j < i` with `nums[j] < nums[i]` (or just 1 if there is none). The answer is the max of all `dp[i]`.\n\n(The reference stores `length - 1` in `T` and adds 1 at the end.)\n\n## O(n log n) patience method\nKeep `tails[k]` = the smallest tail value of any increasing subsequence of length `k + 1`. For each number, binary search the first tail `>= x` and replace it (or append if `x` is bigger than all). The length of `tails` is the answer.",
+    "complexity": {
+      "time": "O(n^2), or O(n log n)",
+      "space": "O(n)"
+    },
+    "videoQuery": "longest increasing subsequence dynamic programming leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [10, 9, 2, 5, 3, 7, 101, 18]",
+      "panels": {
+        "nums": {
+          "kind": "array",
+          "values": [
+            10,
+            9,
+            2,
+            5,
+            3,
+            7,
+            101,
+            18
+          ]
+        },
+        "dp": {
+          "kind": "array",
+          "label": "dp[i] = LIS ending at i",
+          "values": [
+            1,
+            1,
+            1,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      },
+      "frames": [
+        {
+          "msg": "10, 9, 2 have no smaller number before them: dp = 1 each.",
+          "set": {}
+        },
+        {
+          "msg": "5: 2 < 5, so dp = dp[2] + 1 = 2. 3: also extends 2: dp = 2.",
+          "set": {
+            "nums": {
+              "marks": {
+                "2": "active",
+                "3": "good",
+                "4": "good"
+              }
+            },
+            "dp": {
+              "values": [
+                1,
+                1,
+                1,
+                2,
+                2,
+                null,
+                null,
+                null
+              ],
+              "marks": {
+                "3": "good",
+                "4": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "7: extends 5 or 3 (dp 2): dp = 3.",
+          "set": {
+            "nums": {
+              "marks": {
+                "3": "active",
+                "4": "active",
+                "5": "good"
+              }
+            },
+            "dp": {
+              "values": [
+                1,
+                1,
+                1,
+                2,
+                2,
+                3,
+                null,
+                null
+              ],
+              "marks": {
+                "5": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "101: extends 7: dp = 4. 18: also extends 7: dp = 4.",
+          "set": {
+            "nums": {
+              "marks": {
+                "5": "active",
+                "6": "good",
+                "7": "good"
+              }
+            },
+            "dp": {
+              "values": [
+                1,
+                1,
+                1,
+                2,
+                2,
+                3,
+                4,
+                4
+              ],
+              "marks": {
+                "6": "good",
+                "7": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "The largest dp is 4, e.g. 2, 3, 7, 101.",
+          "set": {
+            "nums": {
+              "marks": {
+                "2": "good",
+                "4": "good",
+                "5": "good",
+                "6": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "longest-palindromic-substring",
+    "title": "Longest Palindromic Substring",
+    "topics": [
+      "Strings",
+      "Two Pointers",
+      "Dynamic Programming"
+    ],
+    "statement": "Given a string `s`, return its longest substring that is a palindrome (reads the same forwards and backwards). If there are several of the same length, any one is accepted.\n\nImplement `String longestPalindrome(String str)`.",
+    "examples": [
+      {
+        "input": "s = \"babad\"",
+        "output": "\"bab\"",
+        "explanation": "\"aba\" is also valid."
+      },
+      {
+        "input": "s = \"cbbd\"",
+        "output": "\"bb\""
+      }
+    ],
+    "constraints": [
+      "1 <= s.length <= 1000"
+    ],
+    "hints": [
+      "Every palindrome has a center: a character (odd length) or a gap between two characters (even length).",
+      "Expand outwards from each of the 2n - 1 centers."
+    ],
+    "approach": "## Expand around centers\nA palindrome mirrors around its middle. There are `2n - 1` possible middles: each character (odd length) and each gap between neighbours (even length).\n\nFor every center, expand `low` left and `high` right while `s[low] == s[high]`. The palindrome is `s[low+1 .. high-1]`. Keep the longest.\n\nEach expansion is O(n), so the total is O(n^2) with O(1) extra space. (Manacher's algorithm does it in O(n), but is rarely expected.)",
+    "complexity": {
+      "time": "O(n^2)",
+      "space": "O(1)"
+    },
+    "videoQuery": "longest palindromic substring expand around center leetcode java nikhil lohia",
+    "viz": {
+      "input": "s = \"babad\"",
+      "panels": {
+        "s": {
+          "kind": "array",
+          "values": [
+            "b",
+            "a",
+            "b",
+            "a",
+            "d"
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "best": "\"\""
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "Center at index 1 ('a'): s[0] = s[2] = 'b', expand. Then the edge is reached. Palindrome \"bab\".",
+          "set": {
+            "s": {
+              "pointers": {
+                "center": 1
+              },
+              "window": [
+                0,
+                2
+              ],
+              "marks": {
+                "1": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "best": "\"bab\""
+              },
+              "marks": {
+                "best": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Gap between 1 and 2: 'a' != 'b', nothing.",
+          "set": {
+            "s": {
+              "pointers": {
+                "low": 1,
+                "high": 2
+              },
+              "window": null,
+              "marks": {
+                "1": "bad",
+                "2": "bad"
+              }
+            },
+            "state": {
+              "marks": {}
+            }
+          }
+        },
+        {
+          "msg": "Center at index 2 ('b'): s[1] = s[3] = 'a', expand; s[0] = 'b' vs s[4] = 'd' stops. \"aba\", same length.",
+          "set": {
+            "s": {
+              "pointers": {
+                "center": 2
+              },
+              "window": [
+                1,
+                3
+              ],
+              "marks": {
+                "2": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Center at 3 gives only \"a\". The longest is \"bab\" (length 3).",
+          "set": {
+            "s": {
+              "pointers": {},
+              "window": [
+                0,
+                2
+              ],
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "good"
+              }
+            },
+            "state": {
+              "marks": {
+                "best": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "longest-repeating-character-replacement",
+    "title": "Longest Repeating Character Replacement",
+    "topics": [
+      "Strings",
+      "Sliding Window"
+    ],
+    "statement": "Given a string `s` of uppercase letters and an integer `k`, you may change at most `k` characters to any other uppercase letter. Return the length of the longest substring that can be made of one repeated letter.\n\nImplement `int characterReplacement(String s, int k)`.",
+    "examples": [
+      {
+        "input": "s = \"ABAB\", k = 2",
+        "output": "4"
+      },
+      {
+        "input": "s = \"AABABBA\", k = 1",
+        "output": "4",
+        "explanation": "Change the B in \"AABA\" to get \"AAAA\"."
+      }
+    ],
+    "constraints": [
+      "1 <= s.length <= 10^5",
+      "0 <= k <= s.length"
+    ],
+    "hints": [
+      "A window is fixable if (window length - count of its most frequent letter) <= k.",
+      "Slide a window; when it becomes unfixable, move the left edge by one."
+    ],
+    "approach": "## Sliding window\nIn a window, keep the most frequent letter and change the rest. That needs `windowLength - maxFreq` changes, so the window is valid when this is `<= k`.\n\nExpand `right` one step at a time, updating letter counts and `maxFreq`. If the window becomes invalid, move `left` one step (the window never shrinks, it just slides). Track the largest valid window.\n\n**Why it's OK not to decrease maxFreq:** the answer only grows when a window with a larger `maxFreq` appears, so a stale (too large) `maxFreq` never produces a wrong larger answer.",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1) (26 counters)"
+    },
+    "videoQuery": "longest repeating character replacement sliding window leetcode java nikhil lohia",
+    "viz": {
+      "input": "s = \"AABABBA\", k = 1",
+      "panels": {
+        "s": {
+          "kind": "array",
+          "values": [
+            "A",
+            "A",
+            "B",
+            "A",
+            "B",
+            "B",
+            "A"
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "maxFreq": 0,
+            "changes needed": 0,
+            "best": 0
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "Window \"AAB\": maxFreq = 2 (A), changes = 3 - 2 = 1 <= 1. best = 3.",
+          "set": {
+            "s": {
+              "window": [
+                0,
+                2
+              ]
+            },
+            "state": {
+              "values": {
+                "maxFreq": 2,
+                "changes needed": 1,
+                "best": 3
+              }
+            }
+          }
+        },
+        {
+          "msg": "Add 'A': \"AABA\", maxFreq = 3, changes = 1. best = 4.",
+          "set": {
+            "s": {
+              "window": [
+                0,
+                3
+              ]
+            },
+            "state": {
+              "values": {
+                "maxFreq": 3,
+                "changes needed": 1,
+                "best": 4
+              },
+              "marks": {
+                "best": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Add 'B': \"AABAB\" needs 2 changes > 1. Slide left by one: \"ABAB\".",
+          "set": {
+            "s": {
+              "window": [
+                1,
+                4
+              ],
+              "marks": {
+                "0": "muted"
+              }
+            },
+            "state": {
+              "values": {
+                "maxFreq": 3,
+                "changes needed": 2,
+                "best": 4
+              },
+              "marks": {}
+            }
+          }
+        },
+        {
+          "msg": "Add 'B' and 'A': each time the window is too costly, so it slides without growing.",
+          "set": {
+            "s": {
+              "window": [
+                3,
+                6
+              ],
+              "marks": {
+                "0": "muted",
+                "1": "muted",
+                "2": "muted"
+              }
+            }
+          }
+        },
+        {
+          "msg": "The largest fixable window was 4 (\"AABA\" -> \"AAAA\").",
+          "set": {
+            "s": {
+              "window": [
+                0,
+                3
+              ],
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "active",
+                "3": "good"
+              }
+            },
+            "state": {
+              "marks": {
+                "best": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "longest-subarray-sum-equals-k",
+    "title": "Longest Subarray with Sum K",
+    "topics": [
+      "Arrays",
+      "Hashing",
+      "Prefix Sum"
+    ],
+    "statement": "Given an integer array `arr` (it may contain negatives) and an integer `k`, return the length of the longest contiguous subarray whose sum is exactly `k`, or 0 if none exists.\n\nImplement `int longestSubarray(int[] arr, int k)`.",
+    "examples": [
+      {
+        "input": "arr = [1, -1, 5, -2, 3], k = 3",
+        "output": "4",
+        "explanation": "1 + (-1) + 5 + (-2) = 3."
+      },
+      {
+        "input": "arr = [-2, -1, 2, 1], k = 1",
+        "output": "2",
+        "explanation": "[-1, 2]."
+      }
+    ],
+    "constraints": [
+      "1 <= n <= 10^5",
+      "Values can be negative"
+    ],
+    "hints": [
+      "sum(i..j) = prefix[j] - prefix[i-1].",
+      "For the longest subarray, remember the FIRST index where each prefix sum appears. Don't forget prefix sum 0 before the array starts."
+    ],
+    "approach": "## Prefix sums + first occurrence\nLet `prefSum` be the running sum. A subarray ending at `i` sums to `k` when some earlier prefix equals `prefSum - k`. Its length is `i - (index of that prefix)`.\n\nTo maximise the length, store only the **first** index of each prefix sum. And seed the map with `0 -> -1`: the empty prefix before index 0. Without that seed, subarrays that start at index 0 are never found.\n\nSliding window does **not** work here because negative numbers break the \"growing the window increases the sum\" rule.",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "videoQuery": "longest subarray with sum k prefix sum hashmap java",
+    "viz": {
+      "input": "arr = [1, -1, 5, -2, 3], k = 3",
+      "panels": {
+        "arr": {
+          "kind": "array",
+          "values": [
+            1,
+            -1,
+            5,
+            -2,
+            3
+          ]
+        },
+        "first": {
+          "kind": "map",
+          "label": "first index of each prefix sum",
+          "entries": [
+            [
+              0,
+              -1
+            ]
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "prefSum": 0,
+            "best": 0
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "Seed: prefix sum 0 at index -1 (before the array).",
+          "set": {}
+        },
+        {
+          "msg": "i = 0: prefSum = 1. Need 1 - 3 = -2: not seen. Record 1 -> 0.",
+          "set": {
+            "arr": {
+              "pointers": {
+                "i": 0
+              }
+            },
+            "first": {
+              "entries": [
+                [
+                  0,
+                  -1
+                ],
+                [
+                  1,
+                  0
+                ]
+              ]
+            },
+            "state": {
+              "values": {
+                "prefSum": 1,
+                "best": 0
+              }
+            }
+          }
+        },
+        {
+          "msg": "i = 1: prefSum = 0. Need -3: no. 0 is already recorded at -1, keep the earlier index.",
+          "set": {
+            "arr": {
+              "pointers": {
+                "i": 1
+              }
+            },
+            "state": {
+              "values": {
+                "prefSum": 0,
+                "best": 0
+              }
+            }
+          }
+        },
+        {
+          "msg": "i = 2: prefSum = 5. Need 2: no. Record 5 -> 2.",
+          "set": {
+            "arr": {
+              "pointers": {
+                "i": 2
+              }
+            },
+            "first": {
+              "entries": [
+                [
+                  0,
+                  -1
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  5,
+                  2
+                ]
+              ]
+            },
+            "state": {
+              "values": {
+                "prefSum": 5,
+                "best": 0
+              }
+            }
+          }
+        },
+        {
+          "msg": "i = 3: prefSum = 3. Need 0: first seen at -1. Length 3 - (-1) = 4.",
+          "set": {
+            "arr": {
+              "pointers": {
+                "i": 3
+              },
+              "window": [
+                0,
+                3
+              ]
+            },
+            "first": {
+              "entries": [
+                [
+                  0,
+                  -1
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  5,
+                  2
+                ],
+                [
+                  3,
+                  3
+                ]
+              ],
+              "marks": {
+                "0": "good"
+              }
+            },
+            "state": {
+              "values": {
+                "prefSum": 3,
+                "best": 4
+              },
+              "marks": {
+                "best": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "i = 4: prefSum = 6. Need 3: at index 3, length 1. Answer: 4.",
+          "set": {
+            "arr": {
+              "pointers": {},
+              "window": [
+                0,
+                3
+              ]
+            },
+            "first": {
+              "marks": {}
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "longest-substring-without-repeating-characters",
+    "title": "Longest Substring Without Repeating Characters",
+    "topics": [
+      "Strings",
+      "Sliding Window",
+      "Hashing"
+    ],
+    "statement": "Given a string `s`, return the length of the longest substring that contains no repeated characters.\n\nImplement `int lengthOfLongestSubstring(String s)`.",
+    "examples": [
+      {
+        "input": "s = \"abcabcbb\"",
+        "output": "3",
+        "explanation": "\"abc\"."
+      },
+      {
+        "input": "s = \"bbbbb\"",
+        "output": "1"
+      },
+      {
+        "input": "s = \"pwwkew\"",
+        "output": "3",
+        "explanation": "\"wke\". \"pwke\" is a subsequence, not a substring."
+      }
+    ],
+    "constraints": [
+      "0 <= s.length <= 5 * 10^4"
+    ],
+    "hints": [
+      "Keep a window with no duplicates.",
+      "When the next character is already in the window, shrink from the left until it isn't."
+    ],
+    "approach": "## Sliding window with a set\nKeep the window `[left, right]` duplicate-free, with its characters in a `HashSet`.\n\nFor each `right`:\n1. While `s[right]` is already in the set, remove `s[left]` and move `left` forward.\n2. Add `s[right]` and update the best length `right - left + 1`.\n\nEach character is added and removed at most once: O(n).\n\n## Jump instead of creeping\nStore the last index of each character in a map; when a repeat is found, jump `left` straight to `lastIndex + 1` (but never move it backwards).",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(min(n, alphabet))"
+    },
+    "videoQuery": "longest substring without repeating characters leetcode java nikhil lohia",
+    "viz": {
+      "input": "s = \"abcabcbb\"",
+      "panels": {
+        "s": {
+          "kind": "array",
+          "values": [
+            "a",
+            "b",
+            "c",
+            "a",
+            "b",
+            "c",
+            "b",
+            "b"
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "window": "",
+            "best": 0
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "Add a, b, c. No repeats. Window \"abc\", best = 3.",
+          "set": {
+            "s": {
+              "window": [
+                0,
+                2
+              ]
+            },
+            "state": {
+              "values": {
+                "window": "abc",
+                "best": 3
+              }
+            }
+          }
+        },
+        {
+          "msg": "Next 'a' is already in the window. Remove the old 'a' (left -> 1), then add: \"bca\".",
+          "set": {
+            "s": {
+              "window": [
+                1,
+                3
+              ],
+              "marks": {
+                "0": "muted"
+              }
+            },
+            "state": {
+              "values": {
+                "window": "bca",
+                "best": 3
+              }
+            }
+          }
+        },
+        {
+          "msg": "'b' repeats: drop the old 'b'. Window \"cab\". Then 'c' repeats: window \"abc\".",
+          "set": {
+            "s": {
+              "window": [
+                3,
+                5
+              ],
+              "marks": {
+                "0": "muted",
+                "1": "muted",
+                "2": "muted"
+              }
+            },
+            "state": {
+              "values": {
+                "window": "abc",
+                "best": 3
+              }
+            }
+          }
+        },
+        {
+          "msg": "'b' repeats: shrink until the old 'b' is gone: window \"cb\". Then 'b' again: window \"b\".",
+          "set": {
+            "s": {
+              "window": [
+                7,
+                7
+              ],
+              "marks": {
+                "0": "muted",
+                "1": "muted",
+                "2": "muted",
+                "3": "muted",
+                "4": "muted",
+                "5": "muted",
+                "6": "muted"
+              }
+            },
+            "state": {
+              "values": {
+                "window": "b",
+                "best": 3
+              }
+            }
+          }
+        },
+        {
+          "msg": "The longest window without repeats had length 3.",
+          "set": {
+            "s": {
+              "window": [
+                0,
+                2
+              ],
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "good"
+              }
+            },
+            "state": {
+              "marks": {
+                "best": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "longest-uncommon-subsequence1",
+    "title": "Longest Uncommon Subsequence I",
+    "difficulty": "Easy",
+    "topics": [
+      "Strings"
+    ],
+    "statement": "An **uncommon subsequence** of two strings is a subsequence of one string that is **not** a subsequence of the other. Return the length of the longest uncommon subsequence of `a` and `b`, or `-1` if none exists.\n\nImplement `int findLUSlength(String a, String b)`.",
+    "examples": [
+      {
+        "input": "a = \"aba\", b = \"cdc\"",
+        "output": "3"
+      },
+      {
+        "input": "a = \"aaa\", b = \"bbb\"",
+        "output": "3"
+      },
+      {
+        "input": "a = \"aaa\", b = \"aaa\"",
+        "output": "-1"
+      }
+    ],
+    "constraints": [
+      "1 <= lengths <= 100"
+    ],
+    "hints": [
+      "Think about the whole strings, not their parts.",
+      "If the strings differ, the longer one cannot be a subsequence of the shorter or of an equal-length different string."
+    ],
+    "approach": "## It's a brain teaser\n- If `a` equals `b`, every subsequence of one is a subsequence of the other: answer `-1`.\n- Otherwise, take the **longer** string as a whole. It can't be a subsequence of the other string: either the other is shorter, or it has the same length but different content. So the answer is `max(a.length(), b.length())`.\n\nNo searching or DP is required.",
+    "complexity": {
+      "time": "O(n) for the equality check",
+      "space": "O(1)"
+    },
+    "videoQuery": "longest uncommon subsequence I leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass LongestUncommonSubsequence1Test {\n\n  private final LongestUncommonSubsequence1 lus = new LongestUncommonSubsequence1();\n\n  @Test\n  void testDifferent() {\n    assertEquals(3, lus.findLUSlength(\"aba\", \"cdc\"));\n    assertEquals(3, lus.findLUSlength(\"aaa\", \"bbb\"));\n  }\n\n  @Test\n  void testDifferentLengths() {\n    assertEquals(5, lus.findLUSlength(\"abc\", \"abcde\"));\n  }\n\n  @Test\n  void testEqual() {\n    assertEquals(-1, lus.findLUSlength(\"aaa\", \"aaa\"));\n  }\n}\n",
+    "viz": {
+      "input": "a = \"aba\", b = \"cdc\"",
+      "panels": {
+        "state": {
+          "kind": "vars",
+          "values": {
+            "a equals b?": "?",
+            "answer": "?"
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "\"aba\" and \"cdc\" are different strings.",
+          "set": {
+            "state": {
+              "values": {
+                "a equals b?": false,
+                "answer": "?"
+              }
+            }
+          }
+        },
+        {
+          "msg": "\"aba\" as a whole is not a subsequence of \"cdc\" (same length, different letters). Answer: max(3, 3) = 3.",
+          "set": {
+            "state": {
+              "values": {
+                "a equals b?": false,
+                "answer": 3
+              },
+              "marks": {
+                "answer": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

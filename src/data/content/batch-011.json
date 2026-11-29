@@ -1,0 +1,1253 @@
+[
+  {
+    "id": "insert-interval",
+    "title": "Insert Interval",
+    "topics": [
+      "Arrays",
+      "Intervals"
+    ],
+    "statement": "You are given a list of non-overlapping intervals sorted by start, and a `newInterval`. Insert it so the list stays sorted and non-overlapping, merging intervals where necessary.\n\nImplement `int[][] insert(int[][] intervals, int[] newInterval)`.",
+    "examples": [
+      {
+        "input": "intervals = [[1,3],[6,9]], newInterval = [2,5]",
+        "output": "[[1,5],[6,9]]"
+      },
+      {
+        "input": "intervals = [[1,2],[3,5],[6,7],[8,10],[12,16]], newInterval = [4,8]",
+        "output": "[[1,2],[3,10],[12,16]]"
+      }
+    ],
+    "constraints": [
+      "0 <= intervals.length <= 10^4",
+      "intervals are sorted and disjoint"
+    ],
+    "hints": [
+      "Intervals fall into three groups: entirely before, overlapping, entirely after.",
+      "Merge all the overlapping ones into newInterval."
+    ],
+    "approach": "## Three phases in one pass\n1. **Before**: copy every interval that ends before the new one starts (`end < newStart`).\n2. **Overlap**: while an interval starts before the new one ends (`start <= newEnd`), it overlaps: widen `newInterval` to `[min(starts), max(ends)]` and skip it.\n3. Add the merged `newInterval`.\n4. **After**: copy all remaining intervals.\n\nBecause the input is sorted, each group is contiguous and one scan is enough.",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n) for the output"
+    },
+    "videoQuery": "insert interval leetcode java nikhil lohia",
+    "viz": {
+      "input": "intervals = [[1,2],[3,5],[6,7],[8,10],[12,16]], newInterval = [4,8]",
+      "panels": {
+        "intervals": {
+          "kind": "array",
+          "values": [
+            "1-2",
+            "3-5",
+            "6-7",
+            "8-10",
+            "12-16"
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "newInterval": "4-8"
+          }
+        },
+        "result": {
+          "kind": "array",
+          "values": [],
+          "showIndex": false
+        }
+      },
+      "frames": [
+        {
+          "msg": "[1,2] ends before 4: copy it.",
+          "set": {
+            "intervals": {
+              "marks": {
+                "0": "done"
+              }
+            },
+            "result": {
+              "values": [
+                "1-2"
+              ]
+            }
+          }
+        },
+        {
+          "msg": "[3,5] starts before 8: overlap. newInterval becomes [3,8].",
+          "set": {
+            "intervals": {
+              "marks": {
+                "0": "done",
+                "1": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "newInterval": "3-8"
+              }
+            }
+          }
+        },
+        {
+          "msg": "[6,7] overlaps: still [3,8]. [8,10] starts at 8 <= 8: overlap, becomes [3,10].",
+          "set": {
+            "intervals": {
+              "marks": {
+                "0": "done",
+                "1": "active",
+                "2": "active",
+                "3": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "newInterval": "3-10"
+              },
+              "marks": {
+                "newInterval": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "[12,16] starts after 10: stop merging. Add [3,10].",
+          "set": {
+            "result": {
+              "values": [
+                "1-2",
+                "3-10"
+              ],
+              "marks": {
+                "1": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Copy the rest: [[1,2],[3,10],[12,16]].",
+          "set": {
+            "intervals": {
+              "marks": {
+                "0": "done",
+                "1": "done",
+                "2": "done",
+                "3": "done",
+                "4": "done"
+              }
+            },
+            "result": {
+              "values": [
+                "1-2",
+                "3-10",
+                "12-16"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "insertion-sort-part-one",
+    "title": "Insertion Sort - Part 1",
+    "difficulty": "Easy",
+    "topics": [
+      "Arrays",
+      "Sorting"
+    ],
+    "statement": "An array is sorted except for its **last** element. Insert that element into its correct place by shifting larger elements one position to the right. **Print the array after every shift** and once more after the element is placed (numbers separated by spaces, one array per line).\n\nImplement `static void insertIntoSorted(int[] ar)`.",
+    "examples": [
+      {
+        "input": "ar = [2, 4, 6, 8, 3]",
+        "output": "2 4 6 8 8\n2 4 6 6 8\n2 4 4 6 8\n2 3 4 6 8"
+      },
+      {
+        "input": "ar = [2, 4, 6, 8, 1]",
+        "output": "2 4 6 8 8\n2 4 6 6 8\n2 4 4 6 8\n2 2 4 6 8\n1 2 4 6 8"
+      }
+    ],
+    "constraints": [
+      "1 <= n <= 1000"
+    ],
+    "hints": [
+      "Save the last element first, because shifting overwrites it.",
+      "Walk left while the previous element is bigger, copying it one step right."
+    ],
+    "approach": "## One insertion step\nThis is the inner loop of insertion sort.\n1. `value = ar[n - 1]`, `i = n - 2`.\n2. While `i >= 0` and `ar[i] > value`: `ar[i + 1] = ar[i]` (shift right), print, `i--`.\n3. Place it: `ar[i + 1] = value`, print.\n\nThe `i >= 0` check is what handles the case where the value is the smallest and must go to index 0. Running this step for every position from left to right gives full insertion sort, which is O(n^2) in general but O(n) on nearly sorted input.",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "videoQuery": "insertion sort part 1 hackerrank java",
+    "tests": "package hackerrank.algorithms.sorting;\n\nimport org.junit.jupiter.api.Test;\n\nimport java.io.ByteArrayOutputStream;\nimport java.io.PrintStream;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass InsertionSortPartOneTest {\n\n  private String run(int[] ar) {\n    PrintStream original = System.out;\n    ByteArrayOutputStream buffer = new ByteArrayOutputStream();\n    System.setOut(new PrintStream(buffer));\n    try {\n      InsertionSortPartOne.insertIntoSorted(ar);\n    } finally {\n      System.setOut(original);\n    }\n    return buffer.toString().replace(\"\\r\", \"\").replaceAll(\" +\\n\", \"\\n\").trim();\n  }\n\n  @Test\n  void testInsertInMiddle() {\n    int[] ar = {2, 4, 6, 8, 3};\n    assertEquals(\"2 4 6 8 8\\n2 4 6 6 8\\n2 4 4 6 8\\n2 3 4 6 8\", run(ar));\n    assertArrayEquals(new int[]{2, 3, 4, 6, 8}, ar);\n  }\n\n  @Test\n  void testInsertAtFront() {\n    int[] ar = {2, 4, 6, 8, 1};\n    assertEquals(\"2 4 6 8 8\\n2 4 6 6 8\\n2 4 4 6 8\\n2 2 4 6 8\\n1 2 4 6 8\", run(ar));\n  }\n\n  @Test\n  void testAlreadyInPlace() {\n    int[] ar = {1, 2, 4, 5};\n    assertEquals(\"1 2 4 5\", run(ar));\n  }\n}\n",
+    "viz": {
+      "input": "ar = [2, 4, 6, 8, 3]",
+      "panels": {
+        "ar": {
+          "kind": "array",
+          "values": [
+            2,
+            4,
+            6,
+            8,
+            3
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "value": 3
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "Save value = 3 (the unsorted last element).",
+          "set": {
+            "ar": {
+              "marks": {
+                "4": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "8 > 3: shift 8 right. Print 2 4 6 8 8.",
+          "set": {
+            "ar": {
+              "values": [
+                2,
+                4,
+                6,
+                8,
+                8
+              ],
+              "pointers": {
+                "i": 3
+              },
+              "marks": {
+                "4": "done"
+              }
+            }
+          }
+        },
+        {
+          "msg": "6 > 3: shift right. Print 2 4 6 6 8.",
+          "set": {
+            "ar": {
+              "values": [
+                2,
+                4,
+                6,
+                6,
+                8
+              ],
+              "pointers": {
+                "i": 2
+              },
+              "marks": {
+                "3": "done",
+                "4": "done"
+              }
+            }
+          }
+        },
+        {
+          "msg": "4 > 3: shift right. Print 2 4 4 6 8.",
+          "set": {
+            "ar": {
+              "values": [
+                2,
+                4,
+                4,
+                6,
+                8
+              ],
+              "pointers": {
+                "i": 1
+              },
+              "marks": {
+                "2": "done",
+                "3": "done",
+                "4": "done"
+              }
+            }
+          }
+        },
+        {
+          "msg": "2 < 3: stop. Put 3 at index 1. Print 2 3 4 6 8.",
+          "set": {
+            "ar": {
+              "values": [
+                2,
+                3,
+                4,
+                6,
+                8
+              ],
+              "pointers": {
+                "i": 0
+              },
+              "marks": {
+                "1": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "intersection-of-two-arrays",
+    "title": "Intersection of Two Arrays",
+    "difficulty": "Easy",
+    "topics": [
+      "Arrays",
+      "Hashing"
+    ],
+    "statement": "Given two integer arrays, return their intersection: every value that appears in both, **each listed once**. The order does not matter.\n\nImplement `int[] intersection(int[] nums1, int[] nums2)`.",
+    "examples": [
+      {
+        "input": "nums1 = [1, 2, 2, 1], nums2 = [2, 2]",
+        "output": "[2]"
+      },
+      {
+        "input": "nums1 = [4, 9, 5], nums2 = [9, 4, 9, 8, 4]",
+        "output": "[9, 4]"
+      }
+    ],
+    "constraints": [
+      "1 <= lengths <= 1000"
+    ],
+    "hints": [
+      "Put nums1 in a HashSet.",
+      "Collect matches from nums2 in another set to remove duplicates."
+    ],
+    "approach": "## Two sets\n1. Add all of `nums1` to `set1`.\n2. For each value of `nums2` that is in `set1`, add it to `result` (a set, so duplicates disappear).\n3. Copy `result` into an array.\n\n## Sorting alternative\nSort both and walk with two pointers, skipping duplicates. O(n log n) time but no hash sets.",
+    "complexity": {
+      "time": "O(n + m)",
+      "space": "O(n)"
+    },
+    "videoQuery": "intersection of two arrays leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport java.util.Arrays;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass IntersectionOfTwoArraysTest {\n\n  private final IntersectionOfTwoArrays intersection = new IntersectionOfTwoArrays();\n\n  private int[] sorted(int[] a) {\n    Arrays.sort(a);\n    return a;\n  }\n\n  @Test\n  void testDuplicatesCollapse() {\n    assertArrayEquals(new int[]{2}, sorted(intersection.intersection(new int[]{1, 2, 2, 1}, new int[]{2, 2})));\n  }\n\n  @Test\n  void testTwoValues() {\n    assertArrayEquals(new int[]{4, 9}, sorted(intersection.intersection(new int[]{4, 9, 5}, new int[]{9, 4, 9, 8, 4})));\n  }\n\n  @Test\n  void testNothingShared() {\n    assertArrayEquals(new int[]{}, intersection.intersection(new int[]{1, 2}, new int[]{3}));\n  }\n}\n",
+    "viz": {
+      "input": "nums1 = [4, 9, 5], nums2 = [9, 4, 9, 8, 4]",
+      "panels": {
+        "set1": {
+          "kind": "map",
+          "label": "set of nums1",
+          "entries": [
+            [
+              4,
+              "yes"
+            ],
+            [
+              9,
+              "yes"
+            ],
+            [
+              5,
+              "yes"
+            ]
+          ]
+        },
+        "nums2": {
+          "kind": "array",
+          "values": [
+            9,
+            4,
+            9,
+            8,
+            4
+          ]
+        },
+        "result": {
+          "kind": "map",
+          "label": "result set",
+          "entries": []
+        }
+      },
+      "frames": [
+        {
+          "msg": "Put nums1 into a set.",
+          "set": {}
+        },
+        {
+          "msg": "9 is in the set: add 9. 4 is in the set: add 4.",
+          "set": {
+            "nums2": {
+              "marks": {
+                "0": "good",
+                "1": "good"
+              }
+            },
+            "result": {
+              "entries": [
+                [
+                  9,
+                  "yes"
+                ],
+                [
+                  4,
+                  "yes"
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "msg": "9 again: already in the result. 8: not in nums1. 4 again: already there.",
+          "set": {
+            "nums2": {
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "muted",
+                "3": "bad",
+                "4": "muted"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Answer: [9, 4].",
+          "set": {
+            "result": {
+              "marks": {
+                "4": "good",
+                "9": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "intersection-of-two-arrays-ii",
+    "title": "Intersection of Two Arrays II",
+    "topics": [
+      "Arrays",
+      "Hashing",
+      "Counting"
+    ],
+    "statement": "Given two integer arrays, return their intersection where each element appears **as many times as it shows in both** arrays (the minimum of the two counts). Order does not matter.\n\nImplement `int[] intersect(int[] nums1, int[] nums2)`.",
+    "examples": [
+      {
+        "input": "nums1 = [1, 2, 2, 1], nums2 = [2, 2]",
+        "output": "[2, 2]"
+      },
+      {
+        "input": "nums1 = [4, 9, 5], nums2 = [9, 4, 9, 8, 4]",
+        "output": "[4, 9]"
+      }
+    ],
+    "constraints": [
+      "1 <= lengths <= 1000"
+    ],
+    "hints": [
+      "Count nums1 in a map.",
+      "Walk nums2 and 'use up' counts."
+    ],
+    "approach": "## Count and consume\n1. Count the values of `nums1` in a `HashMap<value, count>`.\n2. For each value in `nums2`, if its count is positive, add it to the result and decrement the count.\n\nEach match consumes one copy, so a value appears `min(count1, count2)` times.\n\n## Follow-ups\n- Arrays already sorted: two pointers, O(1) extra space.\n- `nums2` too big for memory: stream it in chunks against the map of the smaller array.",
+    "complexity": {
+      "time": "O(n + m)",
+      "space": "O(min(n, m))"
+    },
+    "videoQuery": "intersection of two arrays II leetcode java",
+    "viz": {
+      "input": "nums1 = [1, 2, 2, 1], nums2 = [2, 2]",
+      "panels": {
+        "counts": {
+          "kind": "map",
+          "label": "counts of nums1",
+          "entries": [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        },
+        "nums2": {
+          "kind": "array",
+          "values": [
+            2,
+            2
+          ]
+        },
+        "result": {
+          "kind": "array",
+          "values": [],
+          "showIndex": false
+        }
+      },
+      "frames": [
+        {
+          "msg": "nums1 has two 1s and two 2s.",
+          "set": {}
+        },
+        {
+          "msg": "First 2 in nums2: count of 2 is 2 > 0. Use one: result [2].",
+          "set": {
+            "nums2": {
+              "marks": {
+                "0": "good"
+              }
+            },
+            "counts": {
+              "entries": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  1
+                ]
+              ],
+              "marks": {
+                "2": "active"
+              }
+            },
+            "result": {
+              "values": [
+                2
+              ]
+            }
+          }
+        },
+        {
+          "msg": "Second 2: count is 1 > 0. Use it: result [2, 2].",
+          "set": {
+            "nums2": {
+              "marks": {
+                "0": "good",
+                "1": "good"
+              }
+            },
+            "counts": {
+              "entries": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  0
+                ]
+              ]
+            },
+            "result": {
+              "values": [
+                2,
+                2
+              ],
+              "marks": {
+                "0": "good",
+                "1": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "intersection-of-two-linked-lists",
+    "title": "Intersection of Two Linked Lists",
+    "topics": [
+      "Linked Lists",
+      "Two Pointers",
+      "Hashing"
+    ],
+    "statement": "Two singly linked lists may merge at some node and share all nodes after it. Return the **node** where they intersect (by reference, not by value), or `null` if they never meet.\n\nImplement `getIntersectionNode(ListNode headA, ListNode headB)` (O(1) memory) and `getIntersectionNodeSet` (with a HashSet).",
+    "examples": [
+      {
+        "input": "A = 4 -> 1 -> [8 -> 4 -> 5], B = 5 -> 6 -> 1 -> [8 -> 4 -> 5]",
+        "output": "the node with value 8"
+      },
+      {
+        "input": "A = 2 -> 6 -> 4, B = 1 -> 5",
+        "output": "null"
+      }
+    ],
+    "constraints": [
+      "The lists have no cycles"
+    ],
+    "hints": [
+      "Compare node references, not values.",
+      "If the lists had the same length, walking them in lockstep would make the pointers meet at the intersection."
+    ],
+    "approach": "## HashSet\nStore every node of A; walk B and return the first node already in the set. O(m) memory.\n\n## Equalise lengths (O(1) memory)\nAfter the intersection both lists share the same tail, so the difference in length comes only from the part before it.\n1. Compute `lenA` and `lenB`.\n2. Advance the longer list's head by the difference.\n3. Walk both one step at a time; the first time `headA == headB` is the intersection (or both reach `null`).\n\n## Pointer switching trick\nWalk `a` through A then B, and `b` through B then A. Both travel `lenA + lenB` steps and meet at the intersection without computing lengths.",
+    "complexity": {
+      "time": "O(m + n)",
+      "space": "O(1)"
+    },
+    "videoQuery": "intersection of two linked lists leetcode java nikhil lohia",
+    "viz": {
+      "input": "A = 4 -> 1 -> 8 -> 4 -> 5, B = 5 -> 6 -> 1 -> 8 -> 4 -> 5 (shared from 8)",
+      "panels": {
+        "A": {
+          "kind": "list",
+          "label": "list A (length 5)",
+          "values": [
+            4,
+            1,
+            8,
+            4,
+            5
+          ],
+          "pointers": {
+            "a": 0
+          }
+        },
+        "B": {
+          "kind": "list",
+          "label": "list B (length 6)",
+          "values": [
+            5,
+            6,
+            1,
+            8,
+            4,
+            5
+          ],
+          "pointers": {
+            "b": 0
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "B is 1 node longer, so move b forward by 1.",
+          "set": {
+            "B": {
+              "pointers": {
+                "b": 1
+              },
+              "marks": {
+                "0": "muted"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Now both have 5 nodes left. Step together: 4 vs 6 are different nodes.",
+          "set": {
+            "A": {
+              "marks": {
+                "0": "active"
+              }
+            },
+            "B": {
+              "marks": {
+                "0": "muted",
+                "1": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Step: 1 (A) vs 1 (B). Same value, but different nodes! Keep going.",
+          "set": {
+            "A": {
+              "pointers": {
+                "a": 1
+              },
+              "marks": {
+                "1": "active"
+              }
+            },
+            "B": {
+              "pointers": {
+                "b": 2
+              },
+              "marks": {
+                "0": "muted",
+                "2": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Step: both pointers now reference the same node 8. That is the intersection.",
+          "set": {
+            "A": {
+              "pointers": {
+                "a": 2
+              },
+              "marks": {
+                "2": "good",
+                "3": "good",
+                "4": "good"
+              }
+            },
+            "B": {
+              "pointers": {
+                "b": 3
+              },
+              "marks": {
+                "0": "muted",
+                "3": "good",
+                "4": "good",
+                "5": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "is-binary-search-tree",
+    "title": "Is This a Binary Search Tree?",
+    "difficulty": "Medium",
+    "topics": [
+      "Trees",
+      "Binary Search Trees",
+      "DFS"
+    ],
+    "statement": "Check whether a binary tree is a valid **binary search tree**: for every node, all values in its left subtree are smaller and all values in its right subtree are larger (no duplicates allowed).\n\nImplement `boolean checkBST(TreeNode root)`.",
+    "examples": [
+      {
+        "input": "root = [4, 2, 6, 1, 3, 5, 7]",
+        "output": "true"
+      },
+      {
+        "input": "root = [3, 2, 3]",
+        "output": "false",
+        "explanation": "Duplicates are not allowed."
+      },
+      {
+        "input": "root = [5, 3, 8, 1, 6]",
+        "output": "false",
+        "explanation": "6 is in the left subtree of 5 but is larger than 5."
+      }
+    ],
+    "constraints": [
+      "0 <= values <= 10^4"
+    ],
+    "hints": [
+      "Checking each node only against its children is not enough.",
+      "Inorder traversal of a BST is strictly increasing."
+    ],
+    "approach": "## Common trap\nChecking only `left.val < node.val < right.val` misses cases like `[5, 3, 8, 1, 6]`: 6 is a valid right child of 3, but it sits in 5's left subtree.\n\n## Inorder must be strictly increasing (the reference)\nCollect the inorder traversal and check that each value is larger than the previous one.\n\n## Bounds (no list)\nPass down the allowed range:\n```\nvalid(node, low, high):\n  if node == null: return true\n  if node.val <= low or node.val >= high: return false\n  return valid(node.left, low, node.val) and valid(node.right, node.val, high)\n```\nStart with `(-infinity, +infinity)` (use `long` or `Integer` nulls to avoid edge cases at `Integer.MIN_VALUE`).",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n) for the list, O(h) with bounds"
+    },
+    "videoQuery": "validate binary search tree java nikhil lohia",
+    "viz": {
+      "input": "root = [5, 3, 8, 1, 6]",
+      "panels": {
+        "tree": {
+          "kind": "tree",
+          "values": [
+            5,
+            3,
+            8,
+            1,
+            6
+          ]
+        },
+        "inorder": {
+          "kind": "array",
+          "label": "inorder values",
+          "values": []
+        }
+      },
+      "frames": [
+        {
+          "msg": "Each parent-child pair looks fine: 1 < 3 < 6 and 3 < 5 < 8.",
+          "set": {
+            "tree": {
+              "marks": {
+                "1": "active",
+                "3": "active",
+                "4": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Inorder traversal: 1, 3, 6, 5, 8.",
+          "set": {
+            "tree": {
+              "marks": {}
+            },
+            "inorder": {
+              "values": [
+                1,
+                3,
+                6,
+                5,
+                8
+              ]
+            }
+          }
+        },
+        {
+          "msg": "6 then 5 is not increasing. 6 is in the left subtree of 5 but larger: not a BST.",
+          "set": {
+            "tree": {
+              "marks": {
+                "0": "bad",
+                "4": "bad"
+              }
+            },
+            "inorder": {
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "bad",
+                "3": "bad"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "is-subsequence",
+    "title": "Is Subsequence",
+    "topics": [
+      "Strings",
+      "Two Pointers"
+    ],
+    "statement": "Given strings `s` and `t`, return `true` if `s` is a **subsequence** of `t`: you can delete some (or no) characters from `t` without changing the order of the rest and get `s`.\n\nImplement `boolean isSubsequence(String str1, String str2)` where `str1 = s` and `str2 = t`.",
+    "examples": [
+      {
+        "input": "s = \"abc\", t = \"ahbgdc\"",
+        "output": "true"
+      },
+      {
+        "input": "s = \"axc\", t = \"ahbgdc\"",
+        "output": "false"
+      }
+    ],
+    "constraints": [
+      "0 <= s.length <= 100",
+      "0 <= t.length <= 10^4"
+    ],
+    "hints": [
+      "Match characters of s greedily, from left to right in t."
+    ],
+    "approach": "## Two pointers, greedy\nPointer `i` walks `s`, pointer `j` walks `t`. Whenever `s[i] == t[j]`, that character of `s` is matched, so advance `i`. Always advance `j`.\n\n`s` is a subsequence exactly when `i` reaches the end of `s`.\n\nTaking the **earliest** possible match is always safe: it leaves the most of `t` available for the remaining characters.\n\n## Follow-up: many queries for the same t\nPrecompute, for each character, the sorted list of its positions in `t`. Then match each character of `s` with a binary search for the next position after the previous match.",
+    "complexity": {
+      "time": "O(|t|)",
+      "space": "O(1)"
+    },
+    "videoQuery": "is subsequence two pointers leetcode java nikhil lohia",
+    "viz": {
+      "input": "s = \"abc\", t = \"ahbgdc\"",
+      "panels": {
+        "s": {
+          "kind": "array",
+          "values": [
+            "a",
+            "b",
+            "c"
+          ],
+          "pointers": {
+            "i": 0
+          }
+        },
+        "t": {
+          "kind": "array",
+          "values": [
+            "a",
+            "h",
+            "b",
+            "g",
+            "d",
+            "c"
+          ],
+          "pointers": {
+            "j": 0
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "'a' == 'a': matched. i = 1.",
+          "set": {
+            "s": {
+              "pointers": {
+                "i": 1
+              },
+              "marks": {
+                "0": "good"
+              }
+            },
+            "t": {
+              "pointers": {
+                "j": 1
+              },
+              "marks": {
+                "0": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "'b' vs 'h': no match, skip 'h'.",
+          "set": {
+            "t": {
+              "pointers": {
+                "j": 2
+              },
+              "marks": {
+                "0": "good",
+                "1": "muted"
+              }
+            }
+          }
+        },
+        {
+          "msg": "'b' == 'b': matched. i = 2.",
+          "set": {
+            "s": {
+              "pointers": {
+                "i": 2
+              },
+              "marks": {
+                "0": "good",
+                "1": "good"
+              }
+            },
+            "t": {
+              "pointers": {
+                "j": 3
+              },
+              "marks": {
+                "0": "good",
+                "1": "muted",
+                "2": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Skip 'g' and 'd'. 'c' == 'c': matched. i = 3 = length of s.",
+          "set": {
+            "s": {
+              "pointers": {
+                "i": 3
+              },
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "good"
+              }
+            },
+            "t": {
+              "pointers": {},
+              "marks": {
+                "0": "good",
+                "1": "muted",
+                "2": "good",
+                "3": "muted",
+                "4": "muted",
+                "5": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "All of s matched in order: true.",
+          "set": {}
+        }
+      ]
+    }
+  },
+  {
+    "id": "island-perimeter",
+    "title": "Island Perimeter",
+    "difficulty": "Easy",
+    "topics": [
+      "Matrix",
+      "Arrays"
+    ],
+    "statement": "A grid has `1` for land and `0` for water. There is exactly one island (connected horizontally/vertically) and no lakes inside it. Each cell is a 1 x 1 square.\n\nReturn the perimeter of the island. Implement `int islandPerimeter(int[][] grid)`.",
+    "examples": [
+      {
+        "input": "grid = [[0,1,0,0],[1,1,1,0],[0,1,0,0],[1,1,0,0]]",
+        "output": "16"
+      },
+      {
+        "input": "grid = [[1]]",
+        "output": "4"
+      }
+    ],
+    "constraints": [
+      "1 <= rows, cols <= 100"
+    ],
+    "hints": [
+      "Each land cell contributes one unit of perimeter per side that touches water or the edge.",
+      "Or: 4 per land cell, minus 2 for every pair of adjacent land cells."
+    ],
+    "approach": "## Count exposed sides\nFor every land cell, check its 4 neighbours. Each neighbour that is water (or outside the grid) adds 1 to the perimeter.\n\nThe reference pads the grid with a border of water first, so it never has to check bounds.\n\n## Counting formula\n`perimeter = 4 * landCells - 2 * sharedEdges`, where a shared edge is a pair of horizontally or vertically adjacent land cells. Count only the right and down neighbours to avoid double counting.",
+    "complexity": {
+      "time": "O(rows * cols)",
+      "space": "O(1) (O(rows * cols) with padding)"
+    },
+    "videoQuery": "island perimeter leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass IslandPerimeterTest {\n\n  private final IslandPerimeter islandPerimeter = new IslandPerimeter();\n\n  @Test\n  void testExample() {\n    int[][] grid = {{0, 1, 0, 0}, {1, 1, 1, 0}, {0, 1, 0, 0}, {1, 1, 0, 0}};\n    assertEquals(16, islandPerimeter.islandPerimeter(grid));\n  }\n\n  @Test\n  void testSingleCell() {\n    assertEquals(4, islandPerimeter.islandPerimeter(new int[][]{{1}}));\n  }\n\n  @Test\n  void testRow() {\n    assertEquals(4, islandPerimeter.islandPerimeter(new int[][]{{1, 0}}));\n    assertEquals(6, islandPerimeter.islandPerimeter(new int[][]{{1, 1}}));\n  }\n}\n",
+    "viz": {
+      "input": "grid = [[0,1,0,0],[1,1,1,0],[0,1,0,0],[1,1,0,0]]",
+      "panels": {
+        "grid": {
+          "kind": "grid",
+          "values": [
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0,
+              0
+            ]
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "perimeter": 0
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "(0,1): only its bottom touches land. 3 sides exposed. perimeter = 3.",
+          "set": {
+            "grid": {
+              "marks": {
+                "0,1": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "perimeter": 3
+              }
+            }
+          }
+        },
+        {
+          "msg": "Row 1: (1,0) has 3 exposed, (1,1) has 0, (1,2) has 3. perimeter = 9.",
+          "set": {
+            "grid": {
+              "marks": {
+                "0,1": "done",
+                "1,0": "active",
+                "1,1": "active",
+                "1,2": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "perimeter": 9
+              }
+            }
+          }
+        },
+        {
+          "msg": "(2,1): left and right are water. perimeter = 11.",
+          "set": {
+            "grid": {
+              "marks": {
+                "0,1": "done",
+                "1,0": "done",
+                "1,1": "done",
+                "1,2": "done",
+                "2,1": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "perimeter": 11
+              }
+            }
+          }
+        },
+        {
+          "msg": "Row 3: (3,0) has 3 exposed, (3,1) has 2. perimeter = 16.",
+          "set": {
+            "grid": {
+              "marks": {
+                "0,1": "good",
+                "1,0": "good",
+                "1,1": "good",
+                "1,2": "good",
+                "2,1": "good",
+                "3,0": "good",
+                "3,1": "good"
+              }
+            },
+            "state": {
+              "values": {
+                "perimeter": 16
+              },
+              "marks": {
+                "perimeter": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "isomorphic-strings",
+    "title": "Isomorphic Strings",
+    "topics": [
+      "Strings",
+      "Hashing"
+    ],
+    "statement": "Two strings `s` and `t` are **isomorphic** if the characters of `s` can be replaced to get `t`, where every occurrence of a character is replaced by the same character, and no two different characters map to the same character (a character may map to itself).\n\nImplement `boolean isIsomorphic(String s, String t)`.",
+    "examples": [
+      {
+        "input": "s = \"egg\", t = \"add\"",
+        "output": "true"
+      },
+      {
+        "input": "s = \"foo\", t = \"bar\"",
+        "output": "false"
+      },
+      {
+        "input": "s = \"badc\", t = \"baba\"",
+        "output": "false",
+        "explanation": "b and d would both map to b."
+      }
+    ],
+    "constraints": [
+      "1 <= s.length <= 5 * 10^4",
+      "s.length == t.length"
+    ],
+    "hints": [
+      "You need a one-to-one mapping in both directions.",
+      "Store s -> t, and make sure no t character is used twice."
+    ],
+    "approach": "## One-to-one mapping\nWalk both strings together. For each pair `(a, b)`:\n- If `a` already maps to something, it must be `b`.\n- If `a` is new, `b` must not already be the image of another character; then record `a -> b`.\n\nThe reference checks the second rule with `containsValue`, which is O(26) on a small alphabet. Using a second map `t -> s` (or two `int[256]` arrays) makes each check O(1).\n\n## Pattern trick\nTwo strings are isomorphic when the index of each character's **first occurrence** gives the same sequence for both.",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1) (bounded alphabet)"
+    },
+    "videoQuery": "isomorphic strings leetcode java nikhil lohia",
+    "viz": {
+      "input": "s = \"badc\", t = \"baba\"",
+      "panels": {
+        "s": {
+          "kind": "array",
+          "values": [
+            "b",
+            "a",
+            "d",
+            "c"
+          ]
+        },
+        "t": {
+          "kind": "array",
+          "values": [
+            "b",
+            "a",
+            "b",
+            "a"
+          ]
+        },
+        "map": {
+          "kind": "map",
+          "label": "s char -> t char",
+          "entries": []
+        }
+      },
+      "frames": [
+        {
+          "msg": "b -> b. New mapping.",
+          "set": {
+            "s": {
+              "pointers": {
+                "i": 0
+              }
+            },
+            "map": {
+              "entries": [
+                [
+                  "b",
+                  "b"
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "msg": "a -> a. New mapping.",
+          "set": {
+            "s": {
+              "pointers": {
+                "i": 1
+              }
+            },
+            "map": {
+              "entries": [
+                [
+                  "b",
+                  "b"
+                ],
+                [
+                  "a",
+                  "a"
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "msg": "d -> b? 'b' is already the image of 'b'. Two characters can't map to the same one: false.",
+          "set": {
+            "s": {
+              "pointers": {
+                "i": 2
+              },
+              "marks": {
+                "0": "bad",
+                "2": "bad"
+              }
+            },
+            "t": {
+              "marks": {
+                "0": "bad",
+                "2": "bad"
+              }
+            },
+            "map": {
+              "marks": {
+                "b": "bad"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,44 @@
+{
+  "basic/BubbleSort": {
+    "title": "Bubble Sort",
+    "topics": ["Sorting", "Arrays"],
+    "statement": "Implement **bubble sort** to sort an integer array in ascending order, in place.\n\nBubble sort repeatedly walks through the array and swaps adjacent elements that are out of order. After each pass, the largest remaining element has \"bubbled up\" to its final position at the end.\n\nThe reference solution also stops early: a boolean `hasChange` records whether a pass made any swap. If a pass makes no swap, the array is already sorted and the outer loop ends.\n\n**Example:**\n\n```\nInput: nums = [1, 2, 7, 9, 5, 8]\nOutput: [1, 2, 5, 7, 8, 9]\n```",
+    "approach": "## Bubble sort with early exit\n\nRun up to $n - 1$ passes. In pass $i$, compare each pair $\\textit{nums}[j], \\textit{nums}[j+1]$ for $j$ from $0$ to $n - i - 2$ and swap them when $\\textit{nums}[j] > \\textit{nums}[j+1]$. The last $i$ elements are already in place, so they are skipped.\n\nSet `hasChange = false` at the start of each pass and `true` whenever a swap happens. If a pass finishes with `hasChange` still `false`, stop: the array is sorted.\n\n- Time: $O(n^2)$ in the worst and average case; $O(n)$ for an already sorted array thanks to the early exit.\n- Space: $O(1)$.\n- Stable: equal elements are never swapped, so their order is kept."
+  },
+  "basic/HeapSort": {
+    "title": "Heap Sort",
+    "topics": ["Sorting", "Heaps"],
+    "statement": "Given a sequence of `n` integers, output the `m` smallest numbers in ascending order, using a **heap**.\n\n**Input format:** the first line has `n` and `m`; the second line has the `n` integers.\n\n**Output format:** one line with the first `m` numbers of the sorted sequence, separated by spaces.\n\n**Example:**\n\n```\nInput:\n5 3\n4 5 1 3 2\nOutput:\n1 2 3\n```\n\n**Constraints:**\n\n- `1 <= m <= n <= 10^5`\n- `1 <= every number <= 10^9`",
+    "approach": "## Array-based min-heap\n\nStore the heap in an array `h` with the top at `h[1]`; the children of `h[x]` are `h[2x]` and `h[2x + 1]`.\n\n- `down(u)`: find the smallest of `h[u]` and its children; if it is a child, swap it with `h[u]` and continue `down` from that child.\n- `up(u)`: while `h[u]` is smaller than its parent `h[u / 2]`, swap them and move up.\n\n**Build the heap in $O(n)$:** call `down(i)` for $i$ from $n / 2$ down to $1$ (leaves are already heaps).\n\n**Extract the minimum $m$ times:** print `h[1]`, move the last element to the top (`h[1] = h[size--]`), and call `down(1)`.\n\n- Time: $O(n + m \\log n)$; a full heap sort ($m = n$) is $O(n \\log n)$.\n- Space: $O(n)$ for the heap array (heap sort itself can run in place).\n- Not stable."
+  },
+  "basic/InsertionSort": {
+    "title": "Insertion Sort",
+    "topics": ["Sorting", "Arrays"],
+    "statement": "Implement **insertion sort** to sort an integer array in ascending order, in place.\n\nInsertion sort grows a sorted prefix one element at a time: each new element is inserted into its correct position among the already sorted elements before it, like sorting a hand of playing cards.\n\n**Example:**\n\n```\nInput: nums = [1, 2, 7, 9, 5, 8]\nOutput: [1, 2, 5, 7, 8, 9]\n```",
+    "approach": "## Shift larger elements right, then insert\n\nFor each $i$ from $1$ to $n - 1$, save $\\textit{num} = \\textit{nums}[i]$. Walk $j$ from $i - 1$ down while $\\textit{nums}[j] > \\textit{num}$, shifting each such element one place right ($\\textit{nums}[j+1] = \\textit{nums}[j]$). Then put $\\textit{num}$ into the gap at $\\textit{nums}[j+1]$.\n\nAfter step $i$, the prefix $\\textit{nums}[0..i]$ is sorted.\n\n- Time: $O(n^2)$ worst and average; $O(n)$ when the input is already (nearly) sorted.\n- Space: $O(1)$.\n- Stable: only strictly larger elements are shifted."
+  },
+  "basic/MergeSort": {
+    "title": "Merge Sort",
+    "topics": ["Sorting", "Divide and Conquer", "Merge Sort"],
+    "statement": "Given a sequence of `n` integers, sort it in ascending order using **merge sort** and print the result.\n\n**Input format:** the first line has `n`; the second line has the `n` integers.\n\n**Output format:** one line with the sorted sequence, separated by spaces.\n\n**Example:**\n\n```\nInput:\n5\n3 1 2 4 5\nOutput:\n1 2 3 4 5\n```\n\n**Constraints:**\n\n- `1 <= n <= 100000`\n- every number is in the int range",
+    "approach": "## Divide, sort both halves, merge\n\n`mergeSort(nums, left, right)`:\n\n1. If `left >= right`, the range has at most one element: return.\n2. Split at `mid = (left + right) >> 1` and sort `[left, mid]` and `[mid + 1, right]` recursively.\n3. Merge: walk pointers `i` over the left half and `j` over the right half, each time copying the smaller of `nums[i]` and `nums[j]` into a temporary array (taking from the left on ties keeps the sort stable). Copy whatever remains of either half, then copy the temporary array back into `nums[left..right]`.\n\n- Time: $O(n \\log n)$ in every case: $\\log n$ levels, each merging $n$ elements.\n- Space: $O(n)$ for the temporary array.\n- Stable."
+  },
+  "basic/QuickSort": {
+    "title": "Quick Sort",
+    "topics": ["Sorting", "Divide and Conquer", "Quick Sort"],
+    "statement": "Given a sequence of `n` integers, sort it in ascending order using **quick sort** and print the result.\n\n**Input format:** the first line has `n`; the second line has the `n` integers.\n\n**Output format:** one line with the sorted sequence, separated by spaces.\n\n**Example:**\n\n```\nInput:\n5\n3 1 2 4 5\nOutput:\n1 2 3 4 5\n```\n\n**Constraints:**\n\n- `1 <= n <= 100000`\n- every number is in the int range",
+    "approach": "## Partition around a pivot, then recurse\n\n`quickSort(nums, left, right)`:\n\n1. If `left >= right`, return.\n2. Choose the middle element as the pivot `x = nums[(left + right) >> 1]`. Using the middle (or a random element) avoids the $O(n^2)$ worst case on already sorted input.\n3. Partition with two pointers `i = left - 1` and `j = right + 1`. Repeatedly move `i` right until `nums[i] >= x` and `j` left until `nums[j] <= x`; if `i < j`, swap them. Stop when the pointers cross.\n4. Now everything in `[left, j]` is `<= x` and everything in `[j + 1, right]` is `>= x`. Recurse on both parts.\n\n- Time: $O(n \\log n)$ on average, $O(n^2)$ in the worst case.\n- Space: $O(\\log n)$ on average for the recursion.\n- Not stable."
+  },
+  "basic/SelectionSort": {
+    "title": "Selection Sort",
+    "topics": ["Sorting", "Arrays"],
+    "statement": "Implement **selection sort** to sort an integer array in ascending order, in place.\n\nSelection sort repeatedly finds the smallest element of the unsorted part and swaps it to the front of that part.\n\n**Example:**\n\n```\nInput: nums = [1, 2, 7, 9, 5, 8]\nOutput: [1, 2, 5, 7, 8, 9]\n```",
+    "approach": "## Select the minimum, swap it into place\n\nFor each $i$ from $0$ to $n - 2$, scan $\\textit{nums}[i..n-1]$ for the index $\\textit{minIndex}$ of the smallest value, then swap $\\textit{nums}[i]$ with $\\textit{nums}[\\textit{minIndex}]$. After step $i$, the first $i + 1$ elements are the smallest ones, in order.\n\n- Time: $O(n^2)$ in every case: the scans always cost $n - 1 + n - 2 + \\cdots + 1$ comparisons.\n- Space: $O(1)$.\n- Makes at most $n - 1$ swaps, which helps when writes are expensive.\n- Not stable: a long-distance swap can jump an element over an equal one."
+  },
+  "basic/ShellSort": {
+    "title": "Shell Sort",
+    "topics": ["Sorting", "Arrays"],
+    "statement": "Implement **Shell sort** to sort an integer array in ascending order, in place.\n\nShell sort is a generalisation of insertion sort. It first sorts elements that are far apart (a large gap), so that elements move long distances quickly, then repeats with smaller gaps, finishing with a gap of 1, which is an ordinary insertion sort on an almost sorted array.\n\n**Example:**\n\n```\nInput: nums = [1, 2, 7, 9, 5, 8]\nOutput: [1, 2, 5, 7, 8, 9]\n```",
+    "approach": "## Gapped insertion sort with a shrinking gap\n\nStart with $\\textit{gap} = n / 2$ and halve it each round until it reaches $0$. For each gap, run insertion sort on the elements that are $\\textit{gap}$ apart: for each $i$ from $\\textit{gap}$ to $n - 1$, save $\\textit{temp} = \\textit{nums}[i]$, shift $\\textit{nums}[j - \\textit{gap}]$ to $\\textit{nums}[j]$ while it is greater than $\\textit{temp}$ (stepping $j$ down by $\\textit{gap}$), then place $\\textit{temp}$ at $\\textit{nums}[j]$.\n\nThe final round with gap $1$ is a plain insertion sort, so the result is sorted; the earlier rounds make that last pass cheap.\n\n- Time: depends on the gap sequence; about $O(n^2)$ worst case for the halving sequence used here, and much faster in practice (around $O(n^{1.3})$).\n- Space: $O(1)$.\n- Not stable."
+  }
+}

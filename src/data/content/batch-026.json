@@ -1,0 +1,339 @@
+[
+  {
+    "id": "single-number-iii",
+    "title": "Single Number III",
+    "topics": ["Arrays", "Bit Manipulation"],
+    "statement": "In `nums`, exactly **two** elements appear once and all others appear twice. Return the two single elements (in any order), in linear time and constant space.\n\nImplement `int[] singleNumberIII(int[] nums)`.",
+    "examples": [
+      { "input": "nums = [1, 2, 1, 3, 2, 5]", "output": "[3, 5]" },
+      { "input": "nums = [-1, 0]", "output": "[-1, 0]" }
+    ],
+    "constraints": ["2 <= n <= 3 * 10^4"],
+    "hints": ["XOR of everything gives a ^ b, where a and b are the two answers.", "a ^ b has at least one 1 bit. Split all numbers into two groups by that bit."],
+    "approach": "## Split by a differing bit\n1. XOR everything: pairs cancel, leaving `x = a ^ b` (non-zero because `a != b`).\n2. Pick any bit that is 1 in `x` (the reference finds the lowest). `a` and `b` differ in that bit.\n3. Split all numbers by that bit and XOR each group separately. Each pair falls entirely into one group and cancels; `a` and `b` land in different groups and remain.\n\nThe lowest set bit can also be found with `x & -x`.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "single number III xor leetcode java",
+    "viz": {
+      "input": "nums = [1, 2, 1, 3, 2, 5]",
+      "panels": {
+        "nums": { "kind": "array", "values": [1, 2, 1, 3, 2, 5] },
+        "state": { "kind": "vars", "values": { "a ^ b": null, "split bit": null, "group bit=1": 0, "group bit=0": 0 } }
+      },
+      "frames": [
+        { "msg": "XOR all: the pairs of 1s and 2s cancel. 3 ^ 5 = 110 (binary) = 6.", "set": { "state": { "values": { "a ^ b": 6, "split bit": null, "group bit=1": 0, "group bit=0": 0 } } } },
+        { "msg": "The lowest set bit of 110 is bit 1 (value 2). 3 and 5 differ there.", "set": { "state": { "values": { "a ^ b": 6, "split bit": "bit 1", "group bit=1": 0, "group bit=0": 0 }, "marks": { "split bit": "active" } } } },
+        { "msg": "Bit 1 set: 2, 3, 2 -> XOR = 3. Bit 1 clear: 1, 1, 5 -> XOR = 5.", "set": { "nums": { "marks": { "1": "active", "3": "good", "4": "active", "0": "done", "2": "done", "5": "good" } }, "state": { "values": { "a ^ b": 6, "split bit": "bit 1", "group bit=1": 3, "group bit=0": 5 }, "marks": { "group bit=1": "good", "group bit=0": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "sliding-window-maximum",
+    "title": "Sliding Window Maximum",
+    "topics": ["Arrays", "Sliding Window", "Queues"],
+    "statement": "A window of size `k` slides from the left of `nums` to the right, one step at a time. Return the maximum of each window position.\n\nImplement `int[] maxSlidingWindow(int[] nums, int k)`.",
+    "examples": [
+      { "input": "nums = [1, 3, -1, -3, 5, 3, 6, 7], k = 3", "output": "[3, 3, 5, 5, 6, 7]" },
+      { "input": "nums = [1], k = 1", "output": "[1]" }
+    ],
+    "constraints": ["1 <= k <= n <= 10^5"],
+    "hints": ["Scanning each window costs O(k): too slow.", "Keep a deque of indices with decreasing values; its front is always the current maximum."],
+    "approach": "## Monotonic deque\nKeep a deque of **indices** whose values are decreasing from front to back.\n\nFor each index `i`:\n1. If the front index has slid out of the window (`<= i - k`), remove it.\n2. Remove indices from the **back** while their values are `<= nums[i]`: they can never be a maximum again (a newer, larger value outlives them).\n3. Add `i` at the back.\n4. Once the first window is complete, `nums[deque.front]` is the window maximum.\n\nEvery index enters and leaves the deque once: O(n) total.",
+    "complexity": { "time": "O(n)", "space": "O(k)" },
+    "videoQuery": "sliding window maximum monotonic deque leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [1, 3, -1, -3, 5, 3, 6, 7], k = 3",
+      "panels": {
+        "nums": { "kind": "array", "values": [1, 3, -1, -3, 5, 3, 6, 7] },
+        "deque": { "kind": "queue", "label": "deque (values; front on the left)", "values": [] },
+        "result": { "kind": "array", "values": [], "showIndex": false }
+      },
+      "frames": [
+        { "msg": "1, then 3 removes 1 (smaller), then -1 stays behind 3. Window [1,3,-1]: max 3.", "set": { "nums": { "window": [0, 2] }, "deque": { "values": [3, -1] }, "result": { "values": [3] } } },
+        { "msg": "-3 joins the back. Window [3,-1,-3]: max 3.", "set": { "nums": { "window": [1, 3] }, "deque": { "values": [3, -1, -3] }, "result": { "values": [3, 3] } } },
+        { "msg": "3 has slid out. 5 clears -1 and -3. Window max 5.", "set": { "nums": { "window": [2, 4] }, "deque": { "values": [5] }, "result": { "values": [3, 3, 5] } } },
+        { "msg": "3 joins behind 5: max 5. Then 6 clears both: max 6. Then 7 clears 6: max 7.", "set": { "nums": { "window": [5, 7] }, "deque": { "values": [7] }, "result": { "values": [3, 3, 5, 5, 6, 7], "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good", "5": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "smallest-letter-greater-than-target",
+    "title": "Find Smallest Letter Greater Than Target",
+    "difficulty": "Easy",
+    "topics": ["Arrays", "Binary Search"],
+    "statement": "`letters` is sorted in non-decreasing order. Return the smallest letter in it that is **strictly greater** than `target`. Letters wrap around: if no letter is greater, return the first letter.\n\nImplement `char nextGreatestLetter(char[] letters, char target)`.",
+    "examples": [
+      { "input": "letters = ['c', 'f', 'j'], target = 'a'", "output": "'c'" },
+      { "input": "letters = ['c', 'f', 'j'], target = 'c'", "output": "'f'" },
+      { "input": "letters = ['c', 'f', 'j'], target = 'j'", "output": "'c'", "explanation": "Wraps around." }
+    ],
+    "constraints": ["2 <= letters.length <= 10^4"],
+    "hints": ["A linear scan works (the reference).", "Binary search for the first letter > target; if none, wrap to index 0."],
+    "approach": "## Linear scan (the reference)\nReturn the first letter greater than `target`; if none is found, return `letters[0]`. O(n).\n\n## Binary search - O(log n)\nFind the leftmost index whose letter is `> target` (an upper-bound search). If that index equals `n`, wrap around to index 0: `letters[lo % n]`.",
+    "complexity": { "time": "O(n) scan, O(log n) binary search", "space": "O(1)" },
+    "videoQuery": "find smallest letter greater than target binary search java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass SmallestLetterGreaterThanTargetTest {\n\n  private final SmallestLetterGreaterThanTarget finder = new SmallestLetterGreaterThanTarget();\n  private final char[] letters = {'c', 'f', 'j'};\n\n  @Test\n  void testBelowAll() {\n    assertEquals('c', finder.nextGreatestLetter(letters, 'a'));\n  }\n\n  @Test\n  void testEqualToOne() {\n    assertEquals('f', finder.nextGreatestLetter(letters, 'c'));\n    assertEquals('j', finder.nextGreatestLetter(letters, 'g'));\n  }\n\n  @Test\n  void testWrapAround() {\n    assertEquals('c', finder.nextGreatestLetter(letters, 'j'));\n    assertEquals('c', finder.nextGreatestLetter(letters, 'z'));\n  }\n}\n",
+    "viz": {
+      "input": "letters = ['c', 'f', 'j'], target = 'g'",
+      "panels": {
+        "letters": { "kind": "array", "values": ["c", "f", "j"], "pointers": { "lo": 0, "hi": 3 } }
+      },
+      "frames": [
+        { "msg": "Binary search for the first letter > 'g'. mid = 1: 'f' <= 'g', go right: lo = 2.", "set": { "letters": { "pointers": { "lo": 0, "mid": 1, "hi": 3 }, "marks": { "0": "muted", "1": "muted" } } } },
+        { "msg": "mid = 2: 'j' > 'g', so hi = 2. lo == hi == 2.", "set": { "letters": { "pointers": { "lo": 2, "hi": 2 }, "marks": { "0": "muted", "1": "muted", "2": "good" } } } },
+        { "msg": "Answer letters[2 % 3] = 'j'. (If lo had reached 3, it would wrap to 'c'.)", "set": {} }
+      ]
+    }
+  },
+  {
+    "id": "sort-colors",
+    "title": "Sort Colors",
+    "topics": ["Arrays", "Two Pointers", "Sorting"],
+    "statement": "An array contains only `0`, `1` and `2` (red, white, blue). Sort it **in place** in one pass so that all 0s come first, then 1s, then 2s, without using a library sort.\n\nImplement `void sortColors(int[] nums)`.",
+    "examples": [
+      { "input": "nums = [2, 0, 2, 1, 1, 0]", "output": "[0, 0, 1, 1, 2, 2]" },
+      { "input": "nums = [2, 0, 1]", "output": "[0, 1, 2]" }
+    ],
+    "constraints": ["1 <= n <= 300"],
+    "hints": ["Dutch National Flag: three regions with three pointers.", "0s go to the front, 2s to the back, 1s stay in the middle."],
+    "approach": "## Dutch National Flag (three pointers)\nMaintain:\n- `[0, start)` all 0s\n- `[start, mid)` all 1s\n- `[mid, end]` unknown\n- `(end, n)` all 2s\n\nLook at `nums[mid]`:\n- **0**: swap with `start`, advance both `start` and `mid`.\n- **1**: just advance `mid`.\n- **2**: swap with `end`, move `end` left. Do **not** advance `mid`: the value swapped in hasn't been examined yet.\n\nStop when `mid > end`. One pass, O(1) space. (Counting 0s/1s/2s and rewriting also works in two passes.)",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "sort colors dutch national flag leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [2, 0, 2, 1, 1, 0]",
+      "panels": {
+        "nums": { "kind": "array", "values": [2, 0, 2, 1, 1, 0], "pointers": { "start": 0, "mid": 0, "end": 5 } }
+      },
+      "frames": [
+        { "msg": "mid sees 2: swap with end (0). end = 4.", "set": { "nums": { "values": [0, 0, 2, 1, 1, 2], "pointers": { "start": 0, "mid": 0, "end": 4 }, "marks": { "5": "done" } } } },
+        { "msg": "mid sees 0: swap with start (itself). start = 1, mid = 1. Again 0: start = 2, mid = 2.", "set": { "nums": { "pointers": { "start": 2, "mid": 2, "end": 4 }, "marks": { "0": "good", "1": "good", "5": "done" } } } },
+        { "msg": "mid sees 2: swap with end (1). end = 3.", "set": { "nums": { "values": [0, 0, 1, 1, 2, 2], "pointers": { "start": 2, "mid": 2, "end": 3 }, "marks": { "0": "good", "1": "good", "4": "done", "5": "done" } } } },
+        { "msg": "mid sees 1, 1: advance. mid > end: done. [0, 0, 1, 1, 2, 2].", "set": { "nums": { "pointers": {}, "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good", "5": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "sorting-the-sentence",
+    "title": "Sorting the Sentence",
+    "topics": ["Strings", "Sorting"],
+    "statement": "A sentence was shuffled, and each word was tagged with its original 1-based position as its **last character** (positions 1-9), e.g. `\"sentence4 a3 is2 This1\"`. Restore the original sentence.\n\nImplement `String sortSentence(String s)`.",
+    "examples": [
+      { "input": "s = \"sentence4 a3 is2 This1\"", "output": "\"This is a sentence\"" },
+      { "input": "s = \"Myself2 Me1 I4 and3\"", "output": "\"Me Myself and I\"" }
+    ],
+    "constraints": ["2 <= s.length <= 200", "At most 9 words"],
+    "hints": ["The last character of each word is its position.", "Place each word directly into an array at that position."],
+    "approach": "## Place by tag\nSplit on spaces. For each word, its position is `word.charAt(len - 1) - '0'` and the actual word is `word.substring(0, len - 1)`. Put it into `result[position - 1]`, then join with spaces.\n\nThe reference uses a `HashMap<Integer, String>` and relies on small integer keys iterating in order; a plain array makes the ordering explicit.",
+    "complexity": { "time": "O(n)", "space": "O(n)" },
+    "videoQuery": "sorting the sentence leetcode java",
+    "viz": {
+      "input": "s = \"sentence4 a3 is2 This1\"",
+      "panels": {
+        "slots": { "kind": "array", "label": "position 1..4", "values": [null, null, null, null] }
+      },
+      "frames": [
+        { "msg": "\"sentence4\" -> slot 4.", "set": { "slots": { "values": [null, null, null, "sentence"], "marks": { "3": "active" } } } },
+        { "msg": "\"a3\" -> slot 3, \"is2\" -> slot 2.", "set": { "slots": { "values": [null, "is", "a", "sentence"], "marks": { "1": "active", "2": "active" } } } },
+        { "msg": "\"This1\" -> slot 1. Join: \"This is a sentence\".", "set": { "slots": { "values": ["This", "is", "a", "sentence"], "marks": { "0": "good", "1": "good", "2": "good", "3": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "spiral-matrix",
+    "title": "Spiral Matrix",
+    "topics": ["Matrix", "Simulation"],
+    "statement": "Return all elements of an `m x n` matrix in **spiral order**: across the top row, down the right column, back along the bottom row, up the left column, then repeat inward.\n\nImplement `List<Integer> spiralOrder(int[][] matrix)`.",
+    "examples": [
+      { "input": "matrix = [[1,2,3],[4,5,6],[7,8,9]]", "output": "[1, 2, 3, 6, 9, 8, 7, 4, 5]" },
+      { "input": "matrix = [[1,2,3,4],[5,6,7,8],[9,10,11,12]]", "output": "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]" }
+    ],
+    "constraints": ["1 <= m, n <= 10"],
+    "hints": ["Keep four boundaries: top, bottom, left, right.", "After each side, shrink the matching boundary. Check the bounds again before the bottom and left sides."],
+    "approach": "## Shrinking boundaries\nKeep `rowBegin`, `rowEnd`, `colBegin`, `colEnd`. While they haven't crossed:\n1. Left -> right along `rowBegin`, then `rowBegin++`.\n2. Top -> bottom along `colEnd`, then `colEnd--`.\n3. If rows remain: right -> left along `rowEnd`, then `rowEnd--`.\n4. If columns remain: bottom -> top along `colBegin`, then `colBegin++`.\n\nThe checks in steps 3 and 4 prevent visiting a single remaining row or column twice in non-square matrices.",
+    "complexity": { "time": "O(m * n)", "space": "O(1) besides the output" },
+    "videoQuery": "spiral matrix leetcode java nikhil lohia",
+    "viz": {
+      "input": "matrix = [[1,2,3],[4,5,6],[7,8,9]]",
+      "panels": {
+        "m": { "kind": "grid", "values": [[1, 2, 3], [4, 5, 6], [7, 8, 9]] },
+        "out": { "kind": "array", "values": [], "showIndex": false }
+      },
+      "frames": [
+        { "msg": "Top row left to right: 1, 2, 3.", "set": { "m": { "marks": { "0,0": "good", "0,1": "good", "0,2": "good" } }, "out": { "values": [1, 2, 3] } } },
+        { "msg": "Right column down: 6, 9.", "set": { "m": { "marks": { "0,0": "done", "0,1": "done", "0,2": "done", "1,2": "good", "2,2": "good" } }, "out": { "values": [1, 2, 3, 6, 9] } } },
+        { "msg": "Bottom row right to left: 8, 7. Left column up: 4.", "set": { "m": { "marks": { "0,0": "done", "0,1": "done", "0,2": "done", "1,2": "done", "2,2": "done", "2,1": "good", "2,0": "good", "1,0": "good" } }, "out": { "values": [1, 2, 3, 6, 9, 8, 7, 4] } } },
+        { "msg": "Inner layer: 5. Done.", "set": { "m": { "marks": { "0,0": "done", "0,1": "done", "0,2": "done", "1,2": "done", "2,2": "done", "2,1": "done", "2,0": "done", "1,0": "done", "1,1": "good" } }, "out": { "values": [1, 2, 3, 6, 9, 8, 7, 4, 5] } } }
+      ]
+    }
+  },
+  {
+    "id": "squares-of-sorted-array",
+    "title": "Squares of a Sorted Array",
+    "topics": ["Arrays", "Two Pointers", "Sorting"],
+    "statement": "Given an integer array sorted in non-decreasing order (it may include negatives), return the squares of each number, also sorted in non-decreasing order.\n\nImplement `int[] sortedSquares(int[] nums)` in O(n).",
+    "examples": [
+      { "input": "nums = [-4, -1, 0, 3, 10]", "output": "[0, 1, 9, 16, 100]" },
+      { "input": "nums = [-7, -3, 2, 3, 11]", "output": "[4, 9, 9, 49, 121]" }
+    ],
+    "constraints": ["1 <= n <= 10^4"],
+    "hints": ["The largest square is at one of the two ends.", "Fill the result from the back with two pointers."],
+    "approach": "## Two pointers from the ends\nThe largest absolute values are at the two ends of the sorted array (big negatives on the left, big positives on the right). So the **largest square** is always at `head` or `tail`.\n\nFill the result from the last position backwards: compare the squares at `head` and `tail`, write the larger one, and move that pointer inward.\n\nSquaring and sorting would be O(n log n); this is O(n).",
+    "complexity": { "time": "O(n)", "space": "O(n) for the output" },
+    "videoQuery": "squares of a sorted array two pointers leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [-4, -1, 0, 3, 10]",
+      "panels": {
+        "sq": { "kind": "array", "label": "squares", "values": [16, 1, 0, 9, 100], "pointers": { "head": 0, "tail": 4 } },
+        "result": { "kind": "array", "values": [null, null, null, null, null] }
+      },
+      "frames": [
+        { "msg": "100 > 16: write 100 at the last slot, tail moves left.", "set": { "sq": { "pointers": { "head": 0, "tail": 3 }, "marks": { "4": "done" } }, "result": { "values": [null, null, null, null, 100] } } },
+        { "msg": "16 > 9: write 16, head moves right.", "set": { "sq": { "pointers": { "head": 1, "tail": 3 }, "marks": { "4": "done", "0": "done" } }, "result": { "values": [null, null, null, 16, 100] } } },
+        { "msg": "9 > 1: write 9. Then 1 > 0: write 1. Then 0.", "set": { "sq": { "pointers": {}, "marks": { "0": "done", "1": "done", "2": "done", "3": "done", "4": "done" } }, "result": { "values": [0, 1, 9, 16, 100], "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "stack-using-linked-list",
+    "title": "Stack Using a Linked List",
+    "topics": ["Stacks", "Linked Lists", "Design"],
+    "statement": "Implement a stack backed by a singly linked list with `push(x)`, `pop()`, `peek()` and `isEmpty()`, all in O(1).\n\nImplement the class `StackUsingLinkedList` (it uses `util.ListNode`).",
+    "examples": [
+      { "input": "push(4), push(8), peek(), push(15), pop(), pop(), pop()", "output": "peek = 8, pops = 15, 8, 4" }
+    ],
+    "constraints": ["pop and peek are only called on a non-empty stack"],
+    "hints": ["The head of the list is the top of the stack.", "Push = insert at the head, pop = remove the head."],
+    "approach": "## Head is the top\n- `push(x)`: create a node, point it at the current head, make it the new head.\n- `pop()`: save `head.val`, move `head` to `head.next`, return the saved value.\n- `peek()`: `head.val`.\n- `isEmpty()`: `head == null`.\n\nAll O(1), and unlike an array-based stack there is no resizing. The cost is an extra pointer per element.",
+    "complexity": { "time": "O(1) per operation", "space": "O(n)" },
+    "videoQuery": "stack using linked list java nikhil lohia",
+    "tests": "package util;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass StackUsingLinkedListTest {\n\n  @Test\n  void testLifoOrder() {\n    StackUsingLinkedList stack = new StackUsingLinkedList();\n    assertTrue(stack.isEmpty());\n    stack.push(4);\n    stack.push(8);\n    assertEquals(8, stack.peek());\n    stack.push(15);\n    assertEquals(15, stack.pop());\n    assertEquals(8, stack.pop());\n    assertEquals(4, stack.pop());\n    assertTrue(stack.isEmpty());\n  }\n\n  @Test\n  void testPeekDoesNotRemove() {\n    StackUsingLinkedList stack = new StackUsingLinkedList();\n    stack.push(1);\n    assertEquals(1, stack.peek());\n    assertEquals(1, stack.peek());\n    assertFalse(stack.isEmpty());\n  }\n}\n",
+    "viz": {
+      "input": "push 4, push 8, push 15, pop",
+      "panels": {
+        "list": { "kind": "list", "label": "head = top", "values": [], "pointers": {} }
+      },
+      "frames": [
+        { "msg": "push(4): the list is 4.", "set": { "list": { "values": [4], "pointers": { "head": 0 } } } },
+        { "msg": "push(8): new node in front: 8 -> 4.", "set": { "list": { "values": [8, 4], "marks": { "0": "active" } } } },
+        { "msg": "push(15): 15 -> 8 -> 4.", "set": { "list": { "values": [15, 8, 4], "marks": { "0": "active" } } } },
+        { "msg": "pop(): return 15 and move head to 8.", "set": { "list": { "values": [8, 4], "marks": { "0": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "string-compression",
+    "title": "String Compression",
+    "difficulty": "Medium",
+    "topics": ["Strings", "Two Pointers"],
+    "statement": "Compress a `char[]` **in place**: replace each run of repeated characters with the character followed by the run length (only if the length is more than 1; multi-digit lengths use several characters). Return the new length.\n\nImplement `int compress(char[] chars)`.",
+    "examples": [
+      { "input": "chars = [\"a\",\"a\",\"b\",\"b\",\"c\",\"c\",\"c\"]", "output": "6", "explanation": "The first 6 characters become \"a2b2c3\"." },
+      { "input": "chars = [\"a\"]", "output": "1" },
+      { "input": "chars = [\"a\",\"b\",\"b\",\"b\",\"b\",\"b\",\"b\",\"b\",\"b\",\"b\",\"b\",\"b\",\"b\"]", "output": "4", "explanation": "\"ab12\"." }
+    ],
+    "constraints": ["1 <= chars.length <= 2000"],
+    "hints": ["Use a read pointer and a write pointer.", "The compressed output is never longer than what has been read, so writing in place is safe."],
+    "approach": "## Read, anchor and write pointers\n- `read` scans the array.\n- `anchor` marks the start of the current run.\n- `write` is where the next output character goes.\n\nWhen `read` is at the last character of a run (the next character differs or the array ends):\n1. write the character at `write`,\n2. if the run is longer than 1, write the digits of its length,\n3. start the next run: `anchor = read + 1`.\n\nThe output never overtakes the input because a run of length `L` is written with at most `1 + digits(L) <= L` characters (for `L >= 2`).",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "string compression in place leetcode java",
+    "tests": "package leetcode.easy;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass StringCompressionTest {\n\n  private final StringCompression compression = new StringCompression();\n\n  @Test\n  void testRuns() {\n    char[] chars = {'a', 'a', 'b', 'b', 'c', 'c', 'c'};\n    int len = compression.compress(chars);\n    assertEquals(6, len);\n    assertEquals(\"a2b2c3\", new String(chars, 0, len));\n  }\n\n  @Test\n  void testSingle() {\n    char[] chars = {'a'};\n    assertEquals(1, compression.compress(chars));\n  }\n\n  @Test\n  void testTwoDigitCount() {\n    char[] chars = {'a', 'b', 'b', 'b', 'b', 'b', 'b', 'b', 'b', 'b', 'b', 'b', 'b'};\n    int len = compression.compress(chars);\n    assertEquals(4, len);\n    assertEquals(\"ab12\", new String(chars, 0, len));\n  }\n}\n",
+    "viz": {
+      "input": "chars = [a, a, b, b, c, c, c]",
+      "panels": {
+        "chars": { "kind": "array", "values": ["a", "a", "b", "b", "c", "c", "c"], "pointers": { "write": 0, "read": 0 } }
+      },
+      "frames": [
+        { "msg": "Run \"aa\" ends at read = 1. Write 'a' and '2'.", "set": { "chars": { "values": ["a", "2", "b", "b", "c", "c", "c"], "pointers": { "write": 2, "read": 1 }, "marks": { "0": "good", "1": "good" } } } },
+        { "msg": "Run \"bb\" ends at read = 3. Write 'b' and '2' at 2, 3.", "set": { "chars": { "values": ["a", "2", "b", "2", "c", "c", "c"], "pointers": { "write": 4, "read": 3 }, "marks": { "0": "good", "1": "good", "2": "good", "3": "good" } } } },
+        { "msg": "Run \"ccc\" ends at read = 6. Write 'c' and '3'. New length 6: \"a2b2c3\".", "set": { "chars": { "values": ["a", "2", "b", "2", "c", "3", "c"], "pointers": { "write": 6, "read": 6 }, "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good", "5": "good", "6": "muted" } } } }
+      ]
+    }
+  },
+  {
+    "id": "string-to-integer",
+    "title": "String to Integer (atoi)",
+    "difficulty": "Medium",
+    "topics": ["Strings", "Math"],
+    "statement": "Convert a string to a 32-bit signed integer like C's `atoi`:\n1. Skip leading whitespace.\n2. Read an optional `+` or `-`.\n3. Read digits until a non-digit or the end.\n4. Clamp the result to `[-2^31, 2^31 - 1]`. If no digits were read, return 0.\n\nImplement `int myAtoi(String str)`.",
+    "examples": [
+      { "input": "\"42\"", "output": "42" },
+      { "input": "\"   -42\"", "output": "-42" },
+      { "input": "\"4193 with words\"", "output": "4193" },
+      { "input": "\"words and 987\"", "output": "0" },
+      { "input": "\"-91283472332\"", "output": "-2147483648" }
+    ],
+    "constraints": ["0 <= length <= 200"],
+    "hints": ["Accumulate in a long, or check for overflow before multiplying by 10.", "Stop at the first non-digit after the sign."],
+    "approach": "## Parse step by step\n1. Trim leading spaces; return 0 if nothing is left.\n2. Read the sign.\n3. For each digit: `sum = sum * 10 + digit`. Stop at the first non-digit.\n4. Clamp as soon as `sum` passes the int range, otherwise a long input would overflow even a `long`.\n\nWithout a `long`, check before multiplying: if `sum > (MAX - digit) / 10`, the next step overflows, so return the clamp immediately.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "string to integer atoi leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass StringToIntegerTest {\n\n  private final StringToInteger atoi = new StringToInteger();\n\n  @Test\n  void testPlain() {\n    assertEquals(42, atoi.myAtoi(\"42\"));\n    assertEquals(-42, atoi.myAtoi(\"   -42\"));\n    assertEquals(1, atoi.myAtoi(\"+1\"));\n  }\n\n  @Test\n  void testStopsAtNonDigit() {\n    assertEquals(4193, atoi.myAtoi(\"4193 with words\"));\n    assertEquals(0, atoi.myAtoi(\"words and 987\"));\n    assertEquals(0, atoi.myAtoi(\"\"));\n  }\n\n  @Test\n  void testClamps() {\n    assertEquals(Integer.MIN_VALUE, atoi.myAtoi(\"-91283472332\"));\n    assertEquals(Integer.MAX_VALUE, atoi.myAtoi(\"91283472332\"));\n  }\n}\n",
+    "viz": {
+      "input": "\"   -4193 with words\"",
+      "panels": {
+        "state": { "kind": "vars", "values": { "sign": "?", "sum": 0, "result": null } }
+      },
+      "frames": [
+        { "msg": "Skip the 3 spaces. The sign is '-'.", "set": { "state": { "values": { "sign": -1, "sum": 0, "result": null } } } },
+        { "msg": "Digits: 4 -> 4, 1 -> 41, 9 -> 419, 3 -> 4193.", "set": { "state": { "values": { "sign": -1, "sum": 4193, "result": null } } } },
+        { "msg": "' ' is not a digit: stop. Result -4193.", "set": { "state": { "values": { "sign": -1, "sum": 4193, "result": -4193 }, "marks": { "result": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "sub-array-sum-divisible-by-k",
+    "title": "Subarray Sums Divisible by K",
+    "topics": ["Arrays", "Hashing", "Prefix Sum"],
+    "statement": "Return the number of non-empty contiguous subarrays of `A` whose sum is divisible by `K`.\n\nImplement `int subarraysDivByK(int[] A, int K)`.",
+    "examples": [
+      { "input": "A = [4, 5, 0, -2, -3, 1], K = 5", "output": "7" },
+      { "input": "A = [5], K = 9", "output": "0" }
+    ],
+    "constraints": ["1 <= n <= 3 * 10^4", "2 <= K <= 10^4"],
+    "hints": ["sum(i..j) is divisible by K exactly when prefix[j] and prefix[i-1] have the same remainder mod K.", "Java's % can be negative: normalise with (x % K + K) % K."],
+    "approach": "## Equal remainders\n`sum(i..j) = prefix[j] - prefix[i - 1]`. That difference is divisible by `K` exactly when both prefix sums leave the **same remainder** mod `K`.\n\nSo count prefix sums by remainder (including the empty prefix 0, remainder 0). A remainder group with `c` members gives `c * (c - 1) / 2` valid subarrays.\n\nIn Java `-1 % 5 == -1`, so add `K` to negative remainders.\n\nThe reference counts the prefixes without the empty one, then adds `groups[0]` separately, which accounts for subarrays starting at index 0.",
+    "complexity": { "time": "O(n + K)", "space": "O(K)" },
+    "videoQuery": "subarray sums divisible by k prefix sum leetcode java",
+    "tests": "package leetcode.medium;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass SubArraySumDivisibleByKTest {\n\n  private final SubArraySumDivisibleByK divisible = new SubArraySumDivisibleByK();\n\n  @Test\n  void testExample() {\n    assertEquals(7, divisible.subarraysDivByK(new int[]{4, 5, 0, -2, -3, 1}, 5));\n  }\n\n  @Test\n  void testNone() {\n    assertEquals(0, divisible.subarraysDivByK(new int[]{5}, 9));\n  }\n\n  @Test\n  void testNegatives() {\n    assertEquals(1, divisible.subarraysDivByK(new int[]{-1, 2, 9}, 3));\n  }\n}\n",
+    "viz": {
+      "input": "A = [4, 5, 0, -2, -3, 1], K = 5",
+      "panels": {
+        "a": { "kind": "array", "values": [4, 5, 0, -2, -3, 1] },
+        "rem": { "kind": "array", "label": "prefix sum mod 5 (with empty prefix first)", "values": [0, 4, 4, 4, 2, 4, 0], "showIndex": false },
+        "groups": { "kind": "map", "label": "remainder -> count", "entries": [] }
+      },
+      "frames": [
+        { "msg": "Prefix sums 0, 4, 9, 9, 7, 4, 5 have remainders 0, 4, 4, 4, 2, 4, 0.", "set": {} },
+        { "msg": "Group them: remainder 0 x2, remainder 4 x4, remainder 2 x1.", "set": { "groups": { "entries": [[0, 2], [4, 4], [2, 1]] }, "rem": { "marks": { "0": "active", "6": "active", "1": "good", "2": "good", "3": "good", "5": "good" } } } },
+        { "msg": "Pairs: C(2,2) + C(4,2) + C(1,2) = 1 + 6 + 0 = 7 subarrays.", "set": { "groups": { "marks": { "0": "good", "4": "good", "2": "muted" } } } }
+      ]
+    }
+  },
+  {
+    "id": "sub-array-sum-equals-k",
+    "title": "Subarray Sum Equals K",
+    "topics": ["Arrays", "Hashing", "Prefix Sum"],
+    "statement": "Return the total number of contiguous subarrays of `nums` whose sum equals `k`. Values can be negative.\n\nImplement `int subarraySum(int[] nums, int k)`.",
+    "examples": [
+      { "input": "nums = [1, 1, 1], k = 2", "output": "2" },
+      { "input": "nums = [1, 2, 3], k = 3", "output": "2", "explanation": "[1, 2] and [3]." }
+    ],
+    "constraints": ["1 <= n <= 2 * 10^4", "-1000 <= nums[i] <= 1000"],
+    "hints": ["A subarray ending at i sums to k when some earlier prefix equals prefix[i] - k.", "Count how many times each prefix sum has occurred."],
+    "approach": "## Prefix sums + count map\nKeep a running `prefixSum` and a map `prefix value -> how many times seen`, seeded with `{0: 1}` (the empty prefix).\n\nAt each element:\n1. Every earlier prefix equal to `prefixSum - k` starts a subarray that ends here and sums to `k`: add its count to the result.\n2. Record the current `prefixSum`.\n\nSliding windows don't work here because negative numbers break monotonicity.",
+    "complexity": { "time": "O(n)", "space": "O(n)" },
+    "videoQuery": "subarray sum equals k prefix sum hashmap leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [1, 2, 3], k = 3",
+      "panels": {
+        "nums": { "kind": "array", "values": [1, 2, 3] },
+        "seen": { "kind": "map", "label": "prefix sum -> count", "entries": [[0, 1]] },
+        "state": { "kind": "vars", "values": { "prefixSum": 0, "result": 0 } }
+      },
+      "frames": [
+        { "msg": "i = 0: prefix 1. Need 1 - 3 = -2: not seen. Record 1.", "set": { "nums": { "pointers": { "i": 0 } }, "seen": { "entries": [[0, 1], [1, 1]] }, "state": { "values": { "prefixSum": 1, "result": 0 } } } },
+        { "msg": "i = 1: prefix 3. Need 0: seen once -> [1, 2] works. result = 1.", "set": { "nums": { "pointers": { "i": 1 }, "window": [0, 1] }, "seen": { "entries": [[0, 1], [1, 1], [3, 1]], "marks": { "0": "good" } }, "state": { "values": { "prefixSum": 3, "result": 1 } } } },
+        { "msg": "i = 2: prefix 6. Need 3: seen once -> [3] works. result = 2.", "set": { "nums": { "pointers": { "i": 2 }, "window": [2, 2] }, "seen": { "entries": [[0, 1], [1, 1], [3, 1], [6, 1]], "marks": { "3": "good" } }, "state": { "values": { "prefixSum": 6, "result": 2 }, "marks": { "result": "good" } } } }
+      ]
+    }
+  }
+]

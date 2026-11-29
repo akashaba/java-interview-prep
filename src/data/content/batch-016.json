@@ -1,0 +1,1541 @@
+[
+  {
+    "id": "maximal-square",
+    "title": "Maximal Square",
+    "topics": [
+      "Matrix",
+      "Dynamic Programming"
+    ],
+    "statement": "Given a binary matrix of `'0'` and `'1'` characters, find the largest square containing only `'1'`s and return its **area**.\n\nImplement `int maximalSquare(char[][] matrix)`.",
+    "examples": [
+      {
+        "input": "matrix = [[1,0,1,0,0],[1,0,1,1,1],[1,1,1,1,1],[1,0,0,1,0]]",
+        "output": "4"
+      },
+      {
+        "input": "matrix = [[0,1],[1,0]]",
+        "output": "1"
+      }
+    ],
+    "constraints": [
+      "1 <= rows, cols <= 300"
+    ],
+    "hints": [
+      "Let dp[i][j] be the side of the largest all-1 square whose bottom-right corner is (i, j).",
+      "It is limited by the squares ending just above, to the left, and diagonally up-left."
+    ],
+    "approach": "## DP on the bottom-right corner\n`dp[i][j]` = side length of the largest square of 1s with its **bottom-right corner** at `(i, j)`.\n- If `matrix[i][j] == '0'`: `dp[i][j] = 0`.\n- On the first row or column: `dp[i][j] = 1`.\n- Otherwise: `dp[i][j] = 1 + min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1])`.\n\nWhy the min? To extend to a square of side `s`, the squares ending above, to the left and diagonally must each have side at least `s - 1`. The smallest of them is the bottleneck.\n\nTrack the largest side and return its square.",
+    "complexity": {
+      "time": "O(rows * cols)",
+      "space": "O(rows * cols), or O(cols)"
+    },
+    "videoQuery": "maximal square dynamic programming leetcode java nikhil lohia",
+    "viz": {
+      "input": "matrix = [[1,0,1,0,0],[1,0,1,1,1],[1,1,1,1,1],[1,0,0,1,0]]",
+      "panels": {
+        "dp": {
+          "kind": "grid",
+          "label": "dp (side of square ending here)",
+          "values": [
+            [
+              1,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              1,
+              1
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ]
+        }
+      },
+      "frames": [
+        {
+          "msg": "Rows 0 and 1: no cell has all three neighbours as 1-squares, so each 1 gives side 1.",
+          "set": {}
+        },
+        {
+          "msg": "(2,3): neighbours above 1, left 1, diagonal 1 -> 1 + 1 = 2.",
+          "set": {
+            "dp": {
+              "values": [
+                [
+                  1,
+                  0,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  2,
+                  null
+                ],
+                [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              ],
+              "marks": {
+                "1,2": "active",
+                "1,3": "active",
+                "2,2": "active",
+                "2,3": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "(2,4): above 1, left 2, diagonal 1 -> 1 + 1 = 2.",
+          "set": {
+            "dp": {
+              "values": [
+                [
+                  1,
+                  0,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  2,
+                  2
+                ],
+                [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              ],
+              "marks": {
+                "1,3": "active",
+                "1,4": "active",
+                "2,3": "active",
+                "2,4": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Row 3 has no larger squares. Max side 2: area 4.",
+          "set": {
+            "dp": {
+              "values": [
+                [
+                  1,
+                  0,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  2,
+                  2
+                ],
+                [
+                  1,
+                  0,
+                  0,
+                  1,
+                  0
+                ]
+              ],
+              "marks": {
+                "1,2": "good",
+                "1,3": "good",
+                "2,2": "good",
+                "2,3": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "maximum-average-subarray-i",
+    "title": "Maximum Average Subarray I",
+    "topics": [
+      "Arrays",
+      "Sliding Window"
+    ],
+    "statement": "Given an integer array `nums` and an integer `k`, find the contiguous subarray of length exactly `k` with the **maximum average** and return that average.\n\nImplement `double findMaxAverage(int[] nums, int k)`.",
+    "examples": [
+      {
+        "input": "nums = [1, 12, -5, -6, 50, 3], k = 4",
+        "output": "12.75",
+        "explanation": "(12 - 5 - 6 + 50) / 4."
+      },
+      {
+        "input": "nums = [5], k = 1",
+        "output": "5.0"
+      }
+    ],
+    "constraints": [
+      "1 <= k <= n <= 10^5"
+    ],
+    "hints": [
+      "All windows have the same length, so maximise the sum.",
+      "Slide the window: add the new element, subtract the one leaving."
+    ],
+    "approach": "## Fixed-size sliding window\nSince every window has length `k`, the best average comes from the best **sum**.\n\n1. Sum the first `k` elements.\n2. Slide one step at a time: `sum += nums[end] - nums[start]`. Track the max.\n3. Return `maxSum / (double) k`.\n\nRecomputing every window from scratch would be O(n * k).",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "videoQuery": "maximum average subarray I sliding window leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [1, 12, -5, -6, 50, 3], k = 4",
+      "panels": {
+        "nums": {
+          "kind": "array",
+          "values": [
+            1,
+            12,
+            -5,
+            -6,
+            50,
+            3
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "sum": 2,
+            "maxSum": 2
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "First window [0, 3]: 1 + 12 - 5 - 6 = 2.",
+          "set": {
+            "nums": {
+              "window": [
+                0,
+                3
+              ]
+            }
+          }
+        },
+        {
+          "msg": "Slide: drop 1, add 50. sum = 51. maxSum = 51.",
+          "set": {
+            "nums": {
+              "window": [
+                1,
+                4
+              ],
+              "marks": {
+                "0": "muted",
+                "4": "good"
+              }
+            },
+            "state": {
+              "values": {
+                "sum": 51,
+                "maxSum": 51
+              },
+              "marks": {
+                "maxSum": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Slide: drop 12, add 3. sum = 42.",
+          "set": {
+            "nums": {
+              "window": [
+                2,
+                5
+              ],
+              "marks": {
+                "0": "muted",
+                "1": "muted",
+                "5": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "sum": 42,
+                "maxSum": 51
+              },
+              "marks": {}
+            }
+          }
+        },
+        {
+          "msg": "Best average = 51 / 4 = 12.75.",
+          "set": {
+            "nums": {
+              "window": [
+                1,
+                4
+              ],
+              "marks": {}
+            },
+            "state": {
+              "marks": {
+                "maxSum": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "maximum-binary-tree",
+    "title": "Maximum Binary Tree",
+    "topics": [
+      "Trees",
+      "Recursion",
+      "Stacks"
+    ],
+    "statement": "Build a **maximum binary tree** from an array of distinct integers:\n- the root is the maximum element,\n- the left subtree is built (recursively) from the elements to the left of the maximum,\n- the right subtree from the elements to the right.\n\nImplement `TreeNode constructMaximumBinaryTree(int[] nums)`.",
+    "examples": [
+      {
+        "input": "nums = [3, 2, 1, 6, 0, 5]",
+        "output": "[6, 3, 5, null, 2, 0, null, null, 1]"
+      },
+      {
+        "input": "nums = [3, 2, 1]",
+        "output": "[3, null, 2, null, 1]"
+      }
+    ],
+    "constraints": [
+      "1 <= n <= 1000",
+      "All values are unique"
+    ],
+    "hints": [
+      "Follow the definition recursively on index ranges.",
+      "For O(n), a monotonic decreasing stack can build it in one pass."
+    ],
+    "approach": "## Recursive definition\n`build(start, end)`: find the index of the max in `nums[start..end]`, make it the root, then `root.left = build(start, max - 1)` and `root.right = build(max + 1, end)`.\n\nThis is O(n^2) in the worst case (sorted input), O(n log n) on average.\n\n## O(n) with a monotonic stack\nKeep a stack of nodes with decreasing values. For each new value, pop all smaller nodes; the last popped becomes the new node's left child, and the new node becomes the right child of the node left on top of the stack.",
+    "complexity": {
+      "time": "O(n^2) worst, O(n) with a stack",
+      "space": "O(n)"
+    },
+    "videoQuery": "maximum binary tree leetcode java",
+    "viz": {
+      "input": "nums = [3, 2, 1, 6, 0, 5]",
+      "panels": {
+        "nums": {
+          "kind": "array",
+          "values": [
+            3,
+            2,
+            1,
+            6,
+            0,
+            5
+          ]
+        },
+        "tree": {
+          "kind": "tree",
+          "values": []
+        }
+      },
+      "frames": [
+        {
+          "msg": "Max of the whole array is 6: the root. Left part [3, 2, 1], right part [0, 5].",
+          "set": {
+            "nums": {
+              "marks": {
+                "3": "good"
+              }
+            },
+            "tree": {
+              "values": [
+                6
+              ],
+              "marks": {
+                "0": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Left part: max 3 becomes the left child. Right part: max 5 becomes the right child.",
+          "set": {
+            "nums": {
+              "marks": {
+                "0": "good",
+                "3": "done",
+                "5": "good"
+              }
+            },
+            "tree": {
+              "values": [
+                6,
+                3,
+                5
+              ],
+              "marks": {
+                "1": "good",
+                "2": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Right of 3 is [2, 1]: 2 is 3's right child. Left of 5 is [0]: 0 is 5's left child.",
+          "set": {
+            "nums": {
+              "marks": {
+                "0": "done",
+                "1": "good",
+                "3": "done",
+                "4": "good",
+                "5": "done"
+              }
+            },
+            "tree": {
+              "values": [
+                6,
+                3,
+                5,
+                null,
+                2,
+                0
+              ],
+              "marks": {
+                "4": "good",
+                "5": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Right of 2 is [1]: 1 is 2's right child. Done.",
+          "set": {
+            "nums": {
+              "marks": {
+                "0": "done",
+                "1": "done",
+                "2": "good",
+                "3": "done",
+                "4": "done",
+                "5": "done"
+              }
+            },
+            "tree": {
+              "values": [
+                6,
+                3,
+                5,
+                null,
+                2,
+                0,
+                null,
+                null,
+                1
+              ],
+              "marks": {
+                "8": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "maximum-depth-of-a-binary-tree",
+    "title": "Maximum Depth of Binary Tree",
+    "topics": [
+      "Trees",
+      "BFS",
+      "DFS"
+    ],
+    "statement": "Return the **maximum depth** of a binary tree: the number of **nodes** on the longest path from the root down to a leaf. An empty tree has depth 0.\n\nImplement `int maxDepth(TreeNode root)`.",
+    "examples": [
+      {
+        "input": "root = [3, 9, 20, null, null, 15, 7]",
+        "output": "3"
+      },
+      {
+        "input": "root = [1, null, 2]",
+        "output": "2"
+      }
+    ],
+    "constraints": [
+      "0 <= nodes <= 10^4"
+    ],
+    "hints": [
+      "Recursive: 1 + max(depth(left), depth(right)).",
+      "Iterative: count levels with BFS."
+    ],
+    "approach": "## Recursion\n`maxDepth(null) = 0`, `maxDepth(node) = 1 + max(maxDepth(left), maxDepth(right))`.\n\n## BFS (the reference)\nProcess the tree level by level with a queue, counting levels. Each loop iteration polls exactly `queue.size()` nodes (one full level) and enqueues their children.\n\nBoth visit each node once. BFS avoids deep recursion on a very unbalanced tree.",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(h) recursion, O(w) BFS"
+    },
+    "videoQuery": "maximum depth of binary tree leetcode java nikhil lohia",
+    "viz": {
+      "input": "root = [3, 9, 20, null, null, 15, 7]",
+      "panels": {
+        "tree": {
+          "kind": "tree",
+          "values": [
+            3,
+            9,
+            20,
+            null,
+            null,
+            15,
+            7
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "levels": 0
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "Level 1: [3].",
+          "set": {
+            "tree": {
+              "marks": {
+                "0": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "levels": 1
+              }
+            }
+          }
+        },
+        {
+          "msg": "Level 2: [9, 20].",
+          "set": {
+            "tree": {
+              "marks": {
+                "0": "done",
+                "1": "active",
+                "2": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "levels": 2
+              }
+            }
+          }
+        },
+        {
+          "msg": "Level 3: [15, 7]. The queue is then empty. Depth = 3.",
+          "set": {
+            "tree": {
+              "marks": {
+                "0": "done",
+                "1": "done",
+                "2": "done",
+                "5": "good",
+                "6": "good"
+              }
+            },
+            "state": {
+              "values": {
+                "levels": 3
+              },
+              "marks": {
+                "levels": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "maximum-length-of-repeated-subarray",
+    "title": "Maximum Length of Repeated Subarray",
+    "topics": [
+      "Arrays",
+      "Dynamic Programming"
+    ],
+    "statement": "Given two integer arrays `nums1` and `nums2`, return the maximum length of a subarray (contiguous) that appears in **both** arrays.\n\nImplement `int findLength(int[] nums1, int[] nums2)`.",
+    "examples": [
+      {
+        "input": "nums1 = [1, 2, 3, 2, 1], nums2 = [3, 2, 1, 4, 7]",
+        "output": "3",
+        "explanation": "[3, 2, 1]."
+      },
+      {
+        "input": "nums1 = [0, 0, 0, 0, 0], nums2 = [0, 0, 0, 0, 0]",
+        "output": "5"
+      }
+    ],
+    "constraints": [
+      "1 <= lengths <= 1000"
+    ],
+    "hints": [
+      "This is Longest Common Substring on arrays.",
+      "dp[i][j] = length of the common run ending at nums1[i-1] and nums2[j-1]."
+    ],
+    "approach": "## DP on common endings\n`dp[i][j]` = length of the longest common subarray that **ends** at `nums1[i-1]` and `nums2[j-1]`.\n- equal values: `dp[i][j] = dp[i-1][j-1] + 1`\n- different: `dp[i][j] = 0` (the run is broken)\n\nThe answer is the largest value in the table.\n\nOnly the previous row is needed, so space can be reduced to O(n) (iterate `j` backwards when using a single row).",
+    "complexity": {
+      "time": "O(m * n)",
+      "space": "O(m * n), or O(n)"
+    },
+    "videoQuery": "maximum length of repeated subarray dynamic programming leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums1 = [1, 2, 3, 2, 1], nums2 = [3, 2, 1, 4, 7]",
+      "panels": {
+        "a": {
+          "kind": "array",
+          "label": "nums1",
+          "values": [
+            1,
+            2,
+            3,
+            2,
+            1
+          ]
+        },
+        "b": {
+          "kind": "array",
+          "label": "nums2",
+          "values": [
+            3,
+            2,
+            1,
+            4,
+            7
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "run": 0,
+            "max": 0
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "nums1[2] = nums2[0] = 3: a run of length 1 starts.",
+          "set": {
+            "a": {
+              "marks": {
+                "2": "active"
+              }
+            },
+            "b": {
+              "marks": {
+                "0": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "run": 1,
+                "max": 1
+              }
+            }
+          }
+        },
+        {
+          "msg": "nums1[3] = nums2[1] = 2: dp on the diagonal grows to 2.",
+          "set": {
+            "a": {
+              "marks": {
+                "2": "active",
+                "3": "active"
+              }
+            },
+            "b": {
+              "marks": {
+                "0": "active",
+                "1": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "run": 2,
+                "max": 2
+              }
+            }
+          }
+        },
+        {
+          "msg": "nums1[4] = nums2[2] = 1: run 3. max = 3.",
+          "set": {
+            "a": {
+              "marks": {
+                "2": "good",
+                "3": "good",
+                "4": "good"
+              }
+            },
+            "b": {
+              "marks": {
+                "0": "good",
+                "1": "good",
+                "2": "good"
+              }
+            },
+            "state": {
+              "values": {
+                "run": 3,
+                "max": 3
+              },
+              "marks": {
+                "max": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "maximum-level-sum-of-a-binary-tree",
+    "title": "Maximum Level Sum of a Binary Tree",
+    "topics": [
+      "Trees",
+      "BFS"
+    ],
+    "statement": "The root is at level 1, its children at level 2, and so on. Return the **smallest** level whose sum of node values is the largest.\n\nImplement `int maxLevelSum(TreeNode root)`.",
+    "examples": [
+      {
+        "input": "root = [1, 7, 0, 7, -8, null, 2]",
+        "output": "2",
+        "explanation": "Level sums: 1, 7, 1."
+      },
+      {
+        "input": "root = [989, null, 10250, 98693, -89388, null, null, null, -32127]",
+        "output": "2"
+      }
+    ],
+    "constraints": [
+      "1 <= nodes <= 10^4",
+      "-10^5 <= Node.val <= 10^5"
+    ],
+    "hints": [
+      "BFS level by level, summing each level.",
+      "Initialise the best sum to negative infinity: level sums can be negative."
+    ],
+    "approach": "## BFS with level sums\nRun a level-order traversal. For each level, sum the values of exactly `queue.size()` polled nodes. Keep the best sum and its level, updating only on a **strictly** larger sum so ties keep the smaller level.\n\nStart `maxSum` at `Integer.MIN_VALUE` (or at the root's level sum), not 0: if every level sum is negative, the answer must still be a real level.",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(w)"
+    },
+    "videoQuery": "maximum level sum of a binary tree leetcode java",
+    "tests": "package leetcode.medium;\n\nimport org.junit.jupiter.api.Test;\nimport util.TreeNode;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass MaximumLevelSumOfABinaryTreeTest {\n\n  private final MaximumLevelSumOfABinaryTree levelSum = new MaximumLevelSumOfABinaryTree();\n\n  @Test\n  void testSecondLevel() {\n    TreeNode root = new TreeNode(1);\n    root.left = new TreeNode(7);\n    root.right = new TreeNode(0);\n    root.left.left = new TreeNode(7);\n    root.left.right = new TreeNode(-8);\n    root.right.right = new TreeNode(2);\n    assertEquals(2, levelSum.maxLevelSum(root));\n  }\n\n  @Test\n  void testLargeValues() {\n    TreeNode root = new TreeNode(989);\n    root.right = new TreeNode(10250);\n    root.right.left = new TreeNode(98693);\n    root.right.right = new TreeNode(-89388);\n    root.right.right.right = new TreeNode(-32127);\n    assertEquals(2, levelSum.maxLevelSum(root));\n  }\n\n  @Test\n  void testAllNegative() {\n    TreeNode root = new TreeNode(-1);\n    root.left = new TreeNode(-5);\n    root.right = new TreeNode(-6);\n    assertEquals(1, levelSum.maxLevelSum(root));\n  }\n}\n",
+    "viz": {
+      "input": "root = [1, 7, 0, 7, -8, null, 2]",
+      "panels": {
+        "tree": {
+          "kind": "tree",
+          "values": [
+            1,
+            7,
+            0,
+            7,
+            -8,
+            null,
+            2
+          ]
+        },
+        "sums": {
+          "kind": "map",
+          "label": "level -> sum",
+          "entries": []
+        }
+      },
+      "frames": [
+        {
+          "msg": "Level 1: sum 1. Best so far: level 1.",
+          "set": {
+            "tree": {
+              "marks": {
+                "0": "active"
+              }
+            },
+            "sums": {
+              "entries": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "marks": {
+                "1": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Level 2: 7 + 0 = 7. Larger: best is level 2.",
+          "set": {
+            "tree": {
+              "marks": {
+                "0": "done",
+                "1": "active",
+                "2": "active"
+              }
+            },
+            "sums": {
+              "entries": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  7
+                ]
+              ],
+              "marks": {
+                "2": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "Level 3: 7 - 8 + 2 = 1. Not larger. Answer: level 2.",
+          "set": {
+            "tree": {
+              "marks": {
+                "0": "done",
+                "1": "good",
+                "2": "good",
+                "3": "muted",
+                "4": "muted",
+                "6": "muted"
+              }
+            },
+            "sums": {
+              "entries": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  7
+                ],
+                [
+                  3,
+                  1
+                ]
+              ],
+              "marks": {
+                "2": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "maximum-odd-binary-number",
+    "title": "Maximum Odd Binary Number",
+    "topics": [
+      "Strings",
+      "Greedy",
+      "Bit Manipulation"
+    ],
+    "statement": "Given a binary string `s` with at least one `'1'`, rearrange its bits to form the **largest odd** binary number possible (leading zeros allowed). Return it as a string.\n\nImplement `String maximumOddBinaryNumber(String s)`.",
+    "examples": [
+      {
+        "input": "s = \"010\"",
+        "output": "\"001\""
+      },
+      {
+        "input": "s = \"0101\"",
+        "output": "\"1001\""
+      }
+    ],
+    "constraints": [
+      "1 <= s.length <= 100",
+      "s contains at least one '1'"
+    ],
+    "hints": [
+      "An odd binary number ends in 1.",
+      "Put every other 1 as far left as possible."
+    ],
+    "approach": "## Greedy placement\n- **Odd** means the last bit is 1, so reserve one `1` for the end.\n- **Largest** means the remaining 1s should be in the highest positions: all at the front.\n- The zeros fill the middle.\n\nAnswer: `(ones - 1)` ones, then all zeros, then a final `1`.",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    "videoQuery": "maximum odd binary number leetcode java",
+    "viz": {
+      "input": "s = \"0101\"",
+      "panels": {
+        "s": {
+          "kind": "array",
+          "values": [
+            "0",
+            "1",
+            "0",
+            "1"
+          ]
+        },
+        "result": {
+          "kind": "array",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      },
+      "frames": [
+        {
+          "msg": "Count: two 1s and two 0s.",
+          "set": {}
+        },
+        {
+          "msg": "One 1 must go last to make it odd.",
+          "set": {
+            "result": {
+              "values": [
+                null,
+                null,
+                null,
+                "1"
+              ],
+              "marks": {
+                "3": "active"
+              }
+            }
+          }
+        },
+        {
+          "msg": "The other 1 goes first (the most valuable bit), zeros fill the middle: \"1001\".",
+          "set": {
+            "result": {
+              "values": [
+                "1",
+                "0",
+                "0",
+                "1"
+              ],
+              "marks": {
+                "0": "good",
+                "3": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "maximum-product-after-k-increments",
+    "title": "Maximum Product After K Increments",
+    "topics": [
+      "Heaps",
+      "Greedy"
+    ],
+    "statement": "You may perform at most `k` operations; each operation increments any element of `nums` by 1. Return the maximum possible **product** of all elements, modulo `10^9 + 7`.\n\nImplement `int maximumProduct(int[] nums, int k)`.",
+    "examples": [
+      {
+        "input": "nums = [0, 4], k = 5",
+        "output": "20",
+        "explanation": "Increment 0 five times... or rather 0 -> 4 (4 times) then one of them -> 5: 5 * 4 = 20."
+      },
+      {
+        "input": "nums = [6, 3, 3, 2], k = 2",
+        "output": "216",
+        "explanation": "[6, 4, 3, 3] -> 6 * 4 * 3 * 3."
+      }
+    ],
+    "constraints": [
+      "1 <= n, k <= 10^5",
+      "0 <= nums[i] <= 10^6"
+    ],
+    "hints": [
+      "Adding 1 to the smallest number increases the product the most.",
+      "Use a min-heap to always find the smallest number."
+    ],
+    "approach": "## Always grow the smallest\nIncreasing `x` by 1 multiplies the product by `(x + 1) / x`, which is largest when `x` is smallest. So each of the `k` increments should go to the **current minimum**.\n\nUse a min-heap: poll the smallest, add 1, push it back, `k` times. Then multiply everything together, taking `% (10^9 + 7)` after each multiplication (use `long` to avoid overflow).",
+    "complexity": {
+      "time": "O((n + k) log n)",
+      "space": "O(n)"
+    },
+    "videoQuery": "maximum product after k increments leetcode java",
+    "viz": {
+      "input": "nums = [0, 4], k = 5",
+      "panels": {
+        "heap": {
+          "kind": "array",
+          "label": "min-heap (sorted for display)",
+          "values": [
+            0,
+            4
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "increments left": 5
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "The smallest is 0. Increment it: 1.",
+          "set": {
+            "heap": {
+              "values": [
+                1,
+                4
+              ],
+              "marks": {
+                "0": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "increments left": 4
+              }
+            }
+          }
+        },
+        {
+          "msg": "Keep incrementing the smallest: 2, 3, 4.",
+          "set": {
+            "heap": {
+              "values": [
+                4,
+                4
+              ],
+              "marks": {
+                "0": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "increments left": 1
+              }
+            }
+          }
+        },
+        {
+          "msg": "Both are 4. Increment one: [4, 5].",
+          "set": {
+            "heap": {
+              "values": [
+                4,
+                5
+              ],
+              "marks": {
+                "1": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "increments left": 0
+              }
+            }
+          }
+        },
+        {
+          "msg": "Product = 4 * 5 = 20.",
+          "set": {
+            "heap": {
+              "marks": {
+                "0": "good",
+                "1": "good"
+              }
+            },
+            "state": {
+              "values": {
+                "increments left": 0,
+                "product": 20
+              },
+              "marks": {
+                "product": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "maximum-product-subarray",
+    "title": "Maximum Product Subarray",
+    "topics": [
+      "Arrays",
+      "Dynamic Programming"
+    ],
+    "statement": "Given an integer array `nums`, find the contiguous subarray with the **largest product** and return that product.\n\nImplement `int maxProduct(int[] nums)`.",
+    "examples": [
+      {
+        "input": "nums = [2, 3, -2, 4]",
+        "output": "6",
+        "explanation": "[2, 3]."
+      },
+      {
+        "input": "nums = [-2, 0, -1]",
+        "output": "0"
+      },
+      {
+        "input": "nums = [-2, 3, -4]",
+        "output": "24"
+      }
+    ],
+    "constraints": [
+      "1 <= n <= 2 * 10^4",
+      "-10 <= nums[i] <= 10"
+    ],
+    "hints": [
+      "A negative number can turn the smallest product into the largest.",
+      "Either track both max and min products, or scan prefix and suffix products."
+    ],
+    "approach": "## Why it's trickier than max sum\nMultiplying by a negative flips signs, so the most negative product so far can become the largest. And a 0 resets everything.\n\n## Prefix and suffix products (the reference)\nIf the subarray contains an even number of negatives, the whole stretch between zeros is best. With an odd number, the best is either everything before the last negative or everything after the first negative: that is, a **prefix** or a **suffix** of the stretch.\n\nSo compute running products from the left and from the right (restarting at 1 after a zero) and take the max of all of them.\n\n## Max/min DP (alternative)\nKeep `curMax` and `curMin` ending at each index: `curMax = max(x, x * prevMax, x * prevMin)`, same for `curMin` with `min`.",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "videoQuery": "maximum product subarray leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [2, 3, -2, 4]",
+      "panels": {
+        "nums": {
+          "kind": "array",
+          "values": [
+            2,
+            3,
+            -2,
+            4
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "prefix": 1,
+            "suffix": 1,
+            "best": 2
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "i = 0: prefix = 2, suffix (from the right) = 4. best = 4.",
+          "set": {
+            "nums": {
+              "pointers": {
+                "L": 0,
+                "R": 3
+              }
+            },
+            "state": {
+              "values": {
+                "prefix": 2,
+                "suffix": 4,
+                "best": 4
+              }
+            }
+          }
+        },
+        {
+          "msg": "i = 1: prefix = 6, suffix = 4 * -2 = -8. best = 6.",
+          "set": {
+            "nums": {
+              "pointers": {
+                "L": 1,
+                "R": 2
+              }
+            },
+            "state": {
+              "values": {
+                "prefix": 6,
+                "suffix": -8,
+                "best": 6
+              },
+              "marks": {
+                "prefix": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "i = 2: prefix = -12, suffix = -24. best stays 6.",
+          "set": {
+            "nums": {
+              "pointers": {
+                "L": 2,
+                "R": 1
+              }
+            },
+            "state": {
+              "values": {
+                "prefix": -12,
+                "suffix": -24,
+                "best": 6
+              },
+              "marks": {}
+            }
+          }
+        },
+        {
+          "msg": "i = 3: prefix = -48, suffix = -48. The best product is 6 from [2, 3].",
+          "set": {
+            "nums": {
+              "pointers": {},
+              "window": [
+                0,
+                1
+              ]
+            },
+            "state": {
+              "values": {
+                "prefix": -48,
+                "suffix": -48,
+                "best": 6
+              },
+              "marks": {
+                "best": "good"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "maximum-subarray",
+    "title": "Maximum Subarray",
+    "topics": [
+      "Arrays",
+      "Dynamic Programming"
+    ],
+    "statement": "Given an integer array `nums`, find the contiguous subarray (at least one element) with the largest sum and return that sum.\n\nImplement `int maxSubArray(int[] nums)`.",
+    "examples": [
+      {
+        "input": "nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4]",
+        "output": "6",
+        "explanation": "[4, -1, 2, 1]."
+      },
+      {
+        "input": "nums = [-1]",
+        "output": "-1"
+      }
+    ],
+    "constraints": [
+      "1 <= n <= 10^5"
+    ],
+    "hints": [
+      "At each index, either extend the previous subarray or start a new one here.",
+      "Start fresh when the running sum would only drag you down."
+    ],
+    "approach": "## Kadane's algorithm\n`curr_max` = best sum of a subarray **ending at** index `i`:\n\n`curr_max = max(nums[i], nums[i] + curr_max)`\n\nIn words: if the best subarray ending at `i - 1` has a negative sum, it only hurts, so start over at `nums[i]`. Track `max_so_far` = the best `curr_max` seen.\n\nOne pass, two variables. Initialise both with `nums[0]` so an all-negative array returns its largest element.",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "videoQuery": "maximum subarray kadane algorithm leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4]",
+      "panels": {
+        "nums": {
+          "kind": "array",
+          "values": [
+            -2,
+            1,
+            -3,
+            4,
+            -1,
+            2,
+            1,
+            -5,
+            4
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "curr_max": -2,
+            "max_so_far": -2
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "Start with -2.",
+          "set": {
+            "nums": {
+              "window": [
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "msg": "1: max(1, 1 + -2) = 1. Starting fresh is better. best = 1.",
+          "set": {
+            "nums": {
+              "window": [
+                1,
+                1
+              ]
+            },
+            "state": {
+              "values": {
+                "curr_max": 1,
+                "max_so_far": 1
+              }
+            }
+          }
+        },
+        {
+          "msg": "-3: max(-3, -2) = -2. best stays 1.",
+          "set": {
+            "nums": {
+              "window": [
+                1,
+                2
+              ]
+            },
+            "state": {
+              "values": {
+                "curr_max": -2,
+                "max_so_far": 1
+              }
+            }
+          }
+        },
+        {
+          "msg": "4: max(4, 2) = 4. Start fresh at 4. best = 4.",
+          "set": {
+            "nums": {
+              "window": [
+                3,
+                3
+              ]
+            },
+            "state": {
+              "values": {
+                "curr_max": 4,
+                "max_so_far": 4
+              }
+            }
+          }
+        },
+        {
+          "msg": "-1, 2, 1: running sums 3, 5, 6. best = 6.",
+          "set": {
+            "nums": {
+              "window": [
+                3,
+                6
+              ]
+            },
+            "state": {
+              "values": {
+                "curr_max": 6,
+                "max_so_far": 6
+              },
+              "marks": {
+                "max_so_far": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "-5 and 4 give 1 and 5. The answer is 6 from [4, -1, 2, 1].",
+          "set": {
+            "nums": {
+              "window": [
+                3,
+                6
+              ],
+              "marks": {
+                "3": "good",
+                "4": "good",
+                "5": "good",
+                "6": "good"
+              }
+            },
+            "state": {
+              "values": {
+                "curr_max": 5,
+                "max_so_far": 6
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "maximum-sum-two-non-overlapping-subarrays",
+    "title": "Maximum Sum of Two Non-Overlapping Subarrays",
+    "difficulty": "Medium",
+    "topics": [
+      "Arrays",
+      "Prefix Sum",
+      "Sliding Window"
+    ],
+    "statement": "Given an array `A` and lengths `L` and `M`, choose two **non-overlapping** contiguous subarrays, one of length `L` and one of length `M` (in either order), so that their total sum is as large as possible. Return that sum.\n\nImplement `int maxSumTwoNoOverlap(int[] A, int L, int M)`.",
+    "examples": [
+      {
+        "input": "A = [0, 6, 5, 2, 2, 5, 1, 9, 4], L = 1, M = 2",
+        "output": "20",
+        "explanation": "[9] and [6, 5]."
+      },
+      {
+        "input": "A = [3, 8, 1, 3, 2, 1, 8, 9, 0], L = 3, M = 2",
+        "output": "29",
+        "explanation": "[3, 8, 1] and [8, 9]."
+      }
+    ],
+    "constraints": [
+      "L + M <= A.length <= 1000"
+    ],
+    "hints": [
+      "Prefix sums give any window sum in O(1).",
+      "Scan once; at each position, pair the window ending here with the best window of the other length that ends before it."
+    ],
+    "approach": "## Prefix sums + best-so-far\nConvert `A` to prefix sums so `sum(i..j) = P[j] - P[i-1]`.\n\nThere are two orders: L-window before M-window, or M before L. Scan an index `i` that marks the end of the **second** window:\n- `maxL` = best L-window that ends before the M-window ending at `i`\n- `maxM` = best M-window that ends before the L-window ending at `i`\n- candidate = `max(maxL + (M-window ending at i), maxM + (L-window ending at i))`\n\nUpdating `maxL`/`maxM` as you go makes the whole thing one pass.",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1) (prefix sums in place)"
+    },
+    "videoQuery": "maximum sum of two non overlapping subarrays leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass MaximumSumTwoNonOverlappingSubarraysTest {\n\n  private final MaximumSumTwoNonOverlappingSubarrays twoSubarrays = new MaximumSumTwoNonOverlappingSubarrays();\n\n  @Test\n  void testExample1() {\n    assertEquals(20, twoSubarrays.maxSumTwoNoOverlap(new int[]{0, 6, 5, 2, 2, 5, 1, 9, 4}, 1, 2));\n  }\n\n  @Test\n  void testExample2() {\n    assertEquals(29, twoSubarrays.maxSumTwoNoOverlap(new int[]{3, 8, 1, 3, 2, 1, 8, 9, 0}, 3, 2));\n  }\n\n  @Test\n  void testExample3() {\n    assertEquals(31, twoSubarrays.maxSumTwoNoOverlap(new int[]{2, 1, 5, 6, 0, 9, 5, 0, 3, 8}, 4, 3));\n  }\n}\n",
+    "viz": {
+      "input": "A = [0, 6, 5, 2, 2, 5, 1, 9, 4], L = 1, M = 2",
+      "panels": {
+        "a": {
+          "kind": "array",
+          "values": [
+            0,
+            6,
+            5,
+            2,
+            2,
+            5,
+            1,
+            9,
+            4
+          ]
+        },
+        "state": {
+          "kind": "vars",
+          "values": {
+            "best": 0
+          }
+        }
+      },
+      "frames": [
+        {
+          "msg": "Try the M-window (length 2) first, then an L-window (length 1) after it.",
+          "set": {}
+        },
+        {
+          "msg": "Best M-window so far [6, 5] = 11 (indices 1-2).",
+          "set": {
+            "a": {
+              "window": [
+                1,
+                2
+              ],
+              "marks": {
+                "1": "active",
+                "2": "active"
+              }
+            },
+            "state": {
+              "values": {
+                "best": 11
+              }
+            }
+          }
+        },
+        {
+          "msg": "When the scan reaches index 7, the L-window [9] ends there and the best earlier M-window is [6, 5]: 9 + 11 = 20.",
+          "set": {
+            "a": {
+              "window": null,
+              "marks": {
+                "1": "good",
+                "2": "good",
+                "7": "good"
+              }
+            },
+            "state": {
+              "values": {
+                "best": 20
+              },
+              "marks": {
+                "best": "good"
+              }
+            }
+          }
+        },
+        {
+          "msg": "No other combination beats 20.",
+          "set": {}
+        }
+      ]
+    }
+  }
+]

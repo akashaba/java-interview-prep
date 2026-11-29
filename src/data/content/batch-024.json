@@ -1,0 +1,303 @@
+[
+  {
+    "id": "reverse-only-letters",
+    "title": "Reverse Only Letters",
+    "topics": ["Strings", "Two Pointers"],
+    "statement": "Reverse only the **letters** of a string; every non-letter character stays at its original position.\n\nImplement `String reverseOnlyLetters(String s)`.",
+    "examples": [
+      { "input": "s = \"ab-cd\"", "output": "\"dc-ba\"" },
+      { "input": "s = \"a-bC-dEf-ghIj\"", "output": "\"j-Ih-gfE-dCba\"" }
+    ],
+    "constraints": ["1 <= s.length <= 100"],
+    "hints": ["Two pointers from both ends.", "Skip non-letters on either side, swap when both point at letters."],
+    "approach": "## Two pointers that skip\nConvert to a `char[]`. Put `left` at the start and `right` at the end:\n- if `arr[left]` is not a letter, move `left` right\n- else if `arr[right]` is not a letter, move `right` left\n- else swap them and move both\n\nNon-letters are never moved, letters are mirrored among themselves.",
+    "complexity": { "time": "O(n)", "space": "O(n) for the char array" },
+    "videoQuery": "reverse only letters two pointers leetcode java",
+    "viz": {
+      "input": "s = \"ab-cd\"",
+      "panels": {
+        "s": { "kind": "array", "values": ["a", "b", "-", "c", "d"], "pointers": { "left": 0, "right": 4 } }
+      },
+      "frames": [
+        { "msg": "Both point at letters: swap a and d.", "set": { "s": { "values": ["d", "b", "-", "c", "a"], "pointers": { "left": 1, "right": 3 }, "marks": { "0": "good", "4": "good" } } } },
+        { "msg": "Both at letters: swap b and c.", "set": { "s": { "values": ["d", "c", "-", "b", "a"], "pointers": { "left": 2, "right": 2 }, "marks": { "0": "good", "1": "good", "3": "good", "4": "good" } } } },
+        { "msg": "The pointers met at '-', which stays in place. Result \"dc-ba\".", "set": { "s": { "pointers": {}, "marks": { "0": "good", "1": "good", "2": "muted", "3": "good", "4": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "reverse-prefix-of-word",
+    "title": "Reverse Prefix of Word",
+    "topics": ["Strings", "Stacks", "Two Pointers"],
+    "statement": "Given a string `word` and a character `ch`, reverse the part of `word` from index 0 up to and including the **first** occurrence of `ch`. If `ch` does not occur, return `word` unchanged.\n\nImplement `String reversePrefix(String word, char ch)`.",
+    "examples": [
+      { "input": "word = \"abcdefd\", ch = 'd'", "output": "\"dcbaefd\"" },
+      { "input": "word = \"abcd\", ch = 'z'", "output": "\"abcd\"" }
+    ],
+    "constraints": ["1 <= word.length <= 250"],
+    "hints": ["Find the first index of ch with indexOf.", "Reverse that prefix with a stack or with two pointers."],
+    "approach": "## Find, reverse, append\n1. `idx = word.indexOf(ch)`. If -1, return `word`.\n2. Reverse `word[0..idx]`: the reference pushes those characters on a stack and pops them; swapping with two pointers in a `char[]` avoids the stack.\n3. Append the rest of the word unchanged.",
+    "complexity": { "time": "O(n)", "space": "O(n)" },
+    "videoQuery": "reverse prefix of word leetcode java",
+    "viz": {
+      "input": "word = \"abcdefd\", ch = 'd'",
+      "panels": {
+        "word": { "kind": "array", "values": ["a", "b", "c", "d", "e", "f", "d"] }
+      },
+      "frames": [
+        { "msg": "First 'd' is at index 3. The prefix is \"abcd\".", "set": { "word": { "window": [0, 3], "marks": { "3": "active" } } } },
+        { "msg": "Reverse the prefix: \"dcba\".", "set": { "word": { "values": ["d", "c", "b", "a", "e", "f", "d"], "marks": { "0": "good", "1": "good", "2": "good", "3": "good" } } } },
+        { "msg": "The rest \"efd\" stays. Result \"dcbaefd\".", "set": { "word": { "window": null } } }
+      ]
+    }
+  },
+  {
+    "id": "reverse-string",
+    "title": "Reverse String",
+    "difficulty": "Easy",
+    "topics": ["Strings", "Two Pointers"],
+    "statement": "Return the reverse of the string `s`.\n\nImplement `String reverseString(String s)`.",
+    "examples": [
+      { "input": "s = \"hello\"", "output": "\"olleh\"" },
+      { "input": "s = \"\"", "output": "\"\"" }
+    ],
+    "constraints": ["0 <= s.length <= 10^5"],
+    "hints": ["Read from the end, or swap characters from both ends of a char array."],
+    "approach": "## Build backwards\nAppend characters from the last to the first into a `StringBuilder` (the reference). Using a `StringBuilder` matters: `result += c` in a loop copies the whole string each time, which is O(n^2).\n\n## Two pointers in place\nOn a `char[]`, swap `s[left]` and `s[right]` while moving the pointers towards each other. This is the in-place version interviewers usually ask for (LeetCode's variant passes a `char[]`).\n\n`new StringBuilder(s).reverse()` does it in one call.",
+    "complexity": { "time": "O(n)", "space": "O(n) for the result" },
+    "videoQuery": "reverse string two pointers java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass ReverseStringTest {\n\n  private final ReverseString reverser = new ReverseString();\n\n  @Test\n  void testWord() {\n    assertEquals(\"olleh\", reverser.reverseString(\"hello\"));\n  }\n\n  @Test\n  void testEmptyAndSingle() {\n    assertEquals(\"\", reverser.reverseString(\"\"));\n    assertEquals(\"x\", reverser.reverseString(\"x\"));\n  }\n\n  @Test\n  void testPalindrome() {\n    assertEquals(\"racecar\", reverser.reverseString(\"racecar\"));\n  }\n}\n",
+    "viz": {
+      "input": "s = \"hello\"  (two pointers)",
+      "panels": {
+        "s": { "kind": "array", "values": ["h", "e", "l", "l", "o"], "pointers": { "left": 0, "right": 4 } }
+      },
+      "frames": [
+        { "msg": "Swap h and o.", "set": { "s": { "values": ["o", "e", "l", "l", "h"], "pointers": { "left": 1, "right": 3 }, "marks": { "0": "good", "4": "good" } } } },
+        { "msg": "Swap e and l.", "set": { "s": { "values": ["o", "l", "l", "e", "h"], "pointers": { "left": 2, "right": 2 }, "marks": { "0": "good", "1": "good", "3": "good", "4": "good" } } } },
+        { "msg": "Pointers meet in the middle. \"olleh\".", "set": { "s": { "pointers": {}, "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "reverse-words-in-a-string",
+    "title": "Reverse Words in a String",
+    "topics": ["Strings", "Two Pointers"],
+    "statement": "Reverse the order of the **words** in `s`. Words are separated by one or more spaces; the result must have single spaces between words and no leading or trailing spaces.\n\nImplement `String reverseWords(String s)`.",
+    "examples": [
+      { "input": "s = \"the sky is blue\"", "output": "\"blue is sky the\"" },
+      { "input": "s = \"  hello world  \"", "output": "\"world hello\"" },
+      { "input": "s = \"a good   example\"", "output": "\"example good a\"" }
+    ],
+    "constraints": ["1 <= s.length <= 10^4", "At least one word"],
+    "hints": ["Split on runs of whitespace: \"\\\\s+\".", "Beware: leading spaces produce an empty first token."],
+    "approach": "## Split and rebuild\nSplit on `\\\\s+`, then append the words from last to first with single spaces and trim the result. (A leading space gives an empty first token; trimming the input first, or trimming the output, takes care of it.)\n\n## In place (follow-up)\nOn a mutable `char[]`: reverse the whole string, then reverse each word, then squeeze out extra spaces. O(1) extra space.",
+    "complexity": { "time": "O(n)", "space": "O(n)" },
+    "videoQuery": "reverse words in a string leetcode java nikhil lohia",
+    "viz": {
+      "input": "s = \"  hello   world  \"",
+      "panels": {
+        "words": { "kind": "array", "label": "words after splitting", "values": [] },
+        "out": { "kind": "text", "label": "result", "value": "" }
+      },
+      "frames": [
+        { "msg": "Split on runs of spaces: [\"hello\", \"world\"] (ignoring the empty leading token).", "set": { "words": { "values": ["hello", "world"] } } },
+        { "msg": "Append from last to first with single spaces: \"world hello\".", "set": { "words": { "marks": { "1": "good", "0": "good" } }, "out": { "value": "world hello" } } }
+      ]
+    }
+  },
+  {
+    "id": "reverse-words-in-a-string-iii",
+    "title": "Reverse Words in a String III",
+    "topics": ["Strings", "Two Pointers"],
+    "statement": "Reverse the characters of **each word** in a sentence, keeping the words in their original order and the single spaces between them.\n\nImplement `String reverseWords(String s)`.",
+    "examples": [
+      { "input": "s = \"Let's take LeetCode contest\"", "output": "\"s'teL ekat edoCteeL tsetnoc\"" },
+      { "input": "s = \"God Ding\"", "output": "\"doG gniD\"" }
+    ],
+    "constraints": ["1 <= s.length <= 5 * 10^4", "Words separated by single spaces"],
+    "hints": ["Find each word's boundaries and reverse that range in a char array."],
+    "approach": "## Reverse each word in place\nWalk with `right`. Every time you hit a space, the word is `[left, right - 1]`: reverse it with two pointers, then set `left = right + 1`. After the loop, reverse the last word.\n\nEach character is swapped at most once: O(n).",
+    "complexity": { "time": "O(n)", "space": "O(n) for the char array" },
+    "videoQuery": "reverse words in a string III leetcode java",
+    "viz": {
+      "input": "s = \"God Ding\"",
+      "panels": {
+        "s": { "kind": "array", "values": ["G", "o", "d", " ", "D", "i", "n", "g"] }
+      },
+      "frames": [
+        { "msg": "The space at index 3 ends the first word [0, 2]. Reverse it: \"doG\".", "set": { "s": { "values": ["d", "o", "G", " ", "D", "i", "n", "g"], "window": [0, 2], "marks": { "0": "good", "1": "good", "2": "good" } } } },
+        { "msg": "End of string: the last word is [4, 7]. Reverse it: \"gniD\".", "set": { "s": { "values": ["d", "o", "G", " ", "g", "n", "i", "D"], "window": [4, 7], "marks": { "0": "good", "1": "good", "2": "good", "4": "good", "5": "good", "6": "good", "7": "good" } } } },
+        { "msg": "Result \"doG gniD\".", "set": { "s": { "window": null } } }
+      ]
+    }
+  },
+  {
+    "id": "rod-cutting",
+    "title": "Rod Cutting",
+    "topics": ["Dynamic Programming"],
+    "statement": "A rod of length `n` can be cut into pieces of integer lengths. `price[i]` is the price of a piece of length `i` (`price[0]` is unused). Return the maximum total price obtainable by cutting the rod (or not cutting it at all).\n\nImplement `int cutRod(int[] price)` where `n = price.length - 1`.",
+    "examples": [
+      { "input": "price = [0, 1, 5, 8, 9, 10, 17, 17, 20]  (n = 8)", "output": "22", "explanation": "Lengths 2 + 6: 5 + 17." },
+      { "input": "price = [0, 1, 5, 8, 9]  (n = 4)", "output": "10", "explanation": "Lengths 2 + 2." }
+    ],
+    "constraints": ["1 <= n <= 1000"],
+    "hints": ["The first piece has some length i; the rest is a smaller rod.", "This is the unbounded knapsack: each length can be used any number of times."],
+    "approach": "## Unbounded knapsack\nThe reference fills `dp[i][j]` = best price for a rod of length `j` using piece lengths `1..i`:\n- if `j >= i`: `max(dp[i-1][j], price[i] + dp[i][j-i])` (skip length `i`, or use it once more)\n- else: `dp[i-1][j]`\n\n## Simpler 1D form\n`best[0] = 0`, and for each length `L`: `best[L] = max over i in 1..L of price[i] + best[L - i]`. The first cut has length `i`; the remaining `L - i` is solved optimally already.",
+    "complexity": { "time": "O(n^2)", "space": "O(n^2), or O(n) in 1D" },
+    "videoQuery": "rod cutting problem dynamic programming java",
+    "viz": {
+      "input": "price = [0, 1, 5, 8, 9]  (n = 4)",
+      "panels": {
+        "price": { "kind": "array", "label": "price by length", "values": [0, 1, 5, 8, 9] },
+        "best": { "kind": "array", "label": "best[L]", "values": [0, null, null, null, null] }
+      },
+      "frames": [
+        { "msg": "best[1] = price[1] = 1.", "set": { "best": { "values": [0, 1, null, null, null], "marks": { "1": "good" } } } },
+        { "msg": "best[2] = max(1 + best[1], 5 + best[0]) = max(2, 5) = 5.", "set": { "best": { "values": [0, 1, 5, null, null], "marks": { "2": "good" } } } },
+        { "msg": "best[3] = max(1 + 5, 5 + 1, 8 + 0) = 8.", "set": { "best": { "values": [0, 1, 5, 8, null], "marks": { "3": "good" } } } },
+        { "msg": "best[4] = max(1 + 8, 5 + 5, 8 + 1, 9 + 0) = 10: two pieces of length 2.", "set": { "best": { "values": [0, 1, 5, 8, 10], "marks": { "4": "good", "2": "active" } }, "price": { "marks": { "2": "active" } } } }
+      ]
+    }
+  },
+  {
+    "id": "roman-to-integer",
+    "title": "Roman to Integer",
+    "difficulty": "Easy",
+    "topics": ["Strings", "Math", "Hashing"],
+    "statement": "Convert a Roman numeral to an integer. Symbols: `I = 1, V = 5, X = 10, L = 50, C = 100, D = 500, M = 1000`. A smaller symbol before a larger one is subtracted: `IV = 4, IX = 9, XL = 40, XC = 90, CD = 400, CM = 900`.\n\nImplement `int romanToInt(String s)`.",
+    "examples": [
+      { "input": "s = \"III\"", "output": "3" },
+      { "input": "s = \"LVIII\"", "output": "58" },
+      { "input": "s = \"MCMXCIV\"", "output": "1994" }
+    ],
+    "constraints": ["1 <= s.length <= 15", "Valid numeral in [1, 3999]"],
+    "hints": ["Add each symbol's value, but subtract it if the next symbol is larger."],
+    "approach": "## Subtract when followed by something larger\nMap each symbol to its value. Walk left to right: if the current value is **smaller** than the next one, subtract it; otherwise add it.\n\n`MCMXCIV`: M(+1000) C(-100, next is M) M(+1000) X(-10) C(+100) I(-1) V(+5) = 1994.\n\nThe reference spells out each two-letter subtractive pair explicitly, which is the same rule written case by case.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "roman to integer leetcode java nikhil lohia",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass RomanToIntegerTest {\n\n  private final RomanToInteger roman = new RomanToInteger();\n\n  @Test\n  void testSimple() {\n    assertEquals(3, roman.romanToInt(\"III\"));\n    assertEquals(58, roman.romanToInt(\"LVIII\"));\n  }\n\n  @Test\n  void testSubtractive() {\n    assertEquals(1994, roman.romanToInt(\"MCMXCIV\"));\n    assertEquals(4, roman.romanToInt(\"IV\"));\n    assertEquals(9, roman.romanToInt(\"IX\"));\n  }\n\n  @Test\n  void testLarge() {\n    assertEquals(3999, roman.romanToInt(\"MMMCMXCIX\"));\n    assertEquals(621, roman.romanToInt(\"DCXXI\"));\n  }\n}\n",
+    "viz": {
+      "input": "s = \"MCMXCIV\"",
+      "panels": {
+        "s": { "kind": "array", "values": ["M", "C", "M", "X", "C", "I", "V"] },
+        "state": { "kind": "vars", "values": { "total": 0 } }
+      },
+      "frames": [
+        { "msg": "M: next is C (smaller). Add 1000.", "set": { "s": { "marks": { "0": "good" } }, "state": { "values": { "total": 1000 } } } },
+        { "msg": "CM: C is before a larger M, so it is 900. total = 1900.", "set": { "s": { "marks": { "0": "good", "1": "active", "2": "active" } }, "state": { "values": { "total": 1900 } } } },
+        { "msg": "XC = 90. total = 1990.", "set": { "s": { "marks": { "0": "good", "1": "good", "2": "good", "3": "active", "4": "active" } }, "state": { "values": { "total": 1990 } } } },
+        { "msg": "IV = 4. total = 1994.", "set": { "s": { "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good", "5": "good", "6": "good" } }, "state": { "values": { "total": 1994 }, "marks": { "total": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "rotate-array",
+    "title": "Rotate Array",
+    "topics": ["Arrays", "Two Pointers"],
+    "statement": "Rotate an array to the **right** by `k` steps, in place.\n\nImplement `void rotate(int[] nums, int k)`.",
+    "examples": [
+      { "input": "nums = [1, 2, 3, 4, 5, 6, 7], k = 3", "output": "[5, 6, 7, 1, 2, 3, 4]" },
+      { "input": "nums = [-1, -100, 3, 99], k = 2", "output": "[3, 99, -1, -100]" }
+    ],
+    "constraints": ["1 <= n <= 10^5", "0 <= k <= 10^5"],
+    "hints": ["k can be larger than n: use k % n.", "Reverse all, then reverse the first k, then the rest."],
+    "approach": "## Three reversals\nAfter a right rotation by `k`, the last `k` elements lead. So:\n1. reverse the whole array,\n2. reverse the first `k` elements,\n3. reverse the remaining `n - k`.\n\nEach element moves a constant number of times: O(n) time, O(1) space. Remember `k %= n` first.\n\nAlternatives: an extra array (`res[(i + k) % n] = nums[i]`), or cyclic replacements.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "rotate array leetcode java nikhil lohia",
+    "tests": "package leetcode.easy;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass RotateArrayTest {\n\n  private final RotateArray rotator = new RotateArray();\n\n  @Test\n  void testRotateThree() {\n    int[] nums = {1, 2, 3, 4, 5, 6, 7};\n    rotator.rotate(nums, 3);\n    assertArrayEquals(new int[]{5, 6, 7, 1, 2, 3, 4}, nums);\n  }\n\n  @Test\n  void testNegatives() {\n    int[] nums = {-1, -100, 3, 99};\n    rotator.rotate(nums, 2);\n    assertArrayEquals(new int[]{3, 99, -1, -100}, nums);\n  }\n\n  @Test\n  void testKLargerThanLength() {\n    int[] nums = {1, 2};\n    rotator.rotate(nums, 3);\n    assertArrayEquals(new int[]{2, 1}, nums);\n  }\n}\n",
+    "viz": {
+      "input": "nums = [1, 2, 3, 4, 5, 6, 7], k = 3",
+      "panels": {
+        "nums": { "kind": "array", "values": [1, 2, 3, 4, 5, 6, 7] }
+      },
+      "frames": [
+        { "msg": "Reverse all: [7, 6, 5, 4, 3, 2, 1].", "set": { "nums": { "values": [7, 6, 5, 4, 3, 2, 1], "window": [0, 6] } } },
+        { "msg": "Reverse the first 3: [5, 6, 7, 4, 3, 2, 1].", "set": { "nums": { "values": [5, 6, 7, 4, 3, 2, 1], "window": [0, 2], "marks": { "0": "good", "1": "good", "2": "good" } } } },
+        { "msg": "Reverse the last 4: [5, 6, 7, 1, 2, 3, 4].", "set": { "nums": { "values": [5, 6, 7, 1, 2, 3, 4], "window": [3, 6], "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good", "5": "good", "6": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "rotate-image",
+    "title": "Rotate Image",
+    "topics": ["Matrix", "Arrays"],
+    "statement": "Rotate an `n x n` matrix by 90 degrees **clockwise**, in place.\n\nImplement `void rotate(int[][] matrix)` (layer by layer) and `int[][] rotate2(int[][] matrix)` (transpose + reverse).",
+    "examples": [
+      { "input": "matrix = [[1,2,3],[4,5,6],[7,8,9]]", "output": "[[7,4,1],[8,5,2],[9,6,3]]" }
+    ],
+    "constraints": ["1 <= n <= 20"],
+    "hints": ["Clockwise rotation = transpose, then reverse each row.", "Or rotate four cells at a time, layer by layer."],
+    "approach": "## Transpose + reverse rows\n1. **Transpose**: swap `matrix[i][j]` with `matrix[j][i]` for `j > i` (mirror over the main diagonal).\n2. **Reverse each row**.\n\nTogether these two reflections equal a 90-degree clockwise rotation.\n\n## Four-way swap\nFor each cell in the top-left quarter, rotate the four cells that map onto each other (top -> right -> bottom -> left) using one temporary variable.\n\nBoth are O(n^2) and in place.",
+    "complexity": { "time": "O(n^2)", "space": "O(1)" },
+    "videoQuery": "rotate image matrix leetcode java nikhil lohia",
+    "viz": {
+      "input": "matrix = [[1,2,3],[4,5,6],[7,8,9]]",
+      "panels": {
+        "m": { "kind": "grid", "values": [[1, 2, 3], [4, 5, 6], [7, 8, 9]] }
+      },
+      "frames": [
+        { "msg": "Transpose: swap across the diagonal (2 <-> 4, 3 <-> 7, 6 <-> 8).", "set": { "m": { "values": [[1, 4, 7], [2, 5, 8], [3, 6, 9]], "marks": { "0,0": "muted", "1,1": "muted", "2,2": "muted" } } } },
+        { "msg": "Reverse each row.", "set": { "m": { "values": [[7, 4, 1], [8, 5, 2], [9, 6, 3]], "marks": { "0,0": "good", "0,1": "good", "0,2": "good", "1,0": "good", "1,1": "good", "1,2": "good", "2,0": "good", "2,1": "good", "2,2": "good" } } } },
+        { "msg": "Rotated 90 degrees clockwise: the first column [7, 4, 1] read bottom-up became the top row.", "set": {} }
+      ]
+    }
+  },
+  {
+    "id": "rotting-oranges",
+    "title": "Rotting Oranges",
+    "topics": ["Matrix", "BFS", "Graphs"],
+    "statement": "In a grid, `0` is empty, `1` is a fresh orange and `2` is a rotten orange. Every minute, each fresh orange next to (up, down, left, right) a rotten one becomes rotten.\n\nReturn the minimum minutes until no fresh orange remains, or `-1` if that never happens. Implement `int orangesRotting(int[][] grid)`.",
+    "examples": [
+      { "input": "grid = [[2,1,1],[1,1,0],[0,1,1]]", "output": "4" },
+      { "input": "grid = [[2,1,1],[0,1,1],[1,0,1]]", "output": "-1", "explanation": "The bottom-left orange can never be reached." },
+      { "input": "grid = [[0,2]]", "output": "0" }
+    ],
+    "constraints": ["1 <= rows, cols <= 10"],
+    "hints": ["All rotten oranges spread at the same time: that is a multi-source BFS.", "Each BFS level is one minute."],
+    "approach": "## Multi-source BFS\nPut **all** initially rotten oranges in the queue (level 0) and count the fresh ones. Process level by level: every fresh neighbour becomes rotten, is added to the queue, and the fresh count drops. Each completed level is one minute.\n\nAt the end, if fresh oranges remain, return -1; otherwise return the number of minutes.\n\n## The reference's DFS variant\nIt runs a DFS from each rotten orange recording the earliest time each cell is reached, re-visiting a cell only if it can be reached sooner. Correct, but BFS is the natural fit for \"shortest time from many sources\".",
+    "complexity": { "time": "O(rows * cols)", "space": "O(rows * cols)" },
+    "videoQuery": "rotting oranges multi source bfs leetcode java nikhil lohia",
+    "viz": {
+      "input": "grid = [[2,1,1],[1,1,0],[0,1,1]]",
+      "panels": {
+        "grid": { "kind": "grid", "values": [[2, 1, 1], [1, 1, 0], [0, 1, 1]] },
+        "state": { "kind": "vars", "values": { "minute": 0, "fresh": 6 } }
+      },
+      "frames": [
+        { "msg": "Minute 0: one rotten orange at (0,0). 6 fresh.", "set": { "grid": { "marks": { "0,0": "bad" } } } },
+        { "msg": "Minute 1: (0,1) and (1,0) rot.", "set": { "grid": { "values": [[2, 2, 1], [2, 1, 0], [0, 1, 1]], "marks": { "0,0": "bad", "0,1": "bad", "1,0": "bad" } }, "state": { "values": { "minute": 1, "fresh": 4 } } } },
+        { "msg": "Minute 2: (0,2) and (1,1) rot.", "set": { "grid": { "values": [[2, 2, 2], [2, 2, 0], [0, 1, 1]], "marks": { "0,0": "bad", "0,1": "bad", "1,0": "bad", "0,2": "bad", "1,1": "bad" } }, "state": { "values": { "minute": 2, "fresh": 2 } } } },
+        { "msg": "Minute 3: (2,1) rots. Minute 4: (2,2) rots.", "set": { "grid": { "values": [[2, 2, 2], [2, 2, 0], [0, 2, 2]], "marks": { "0,0": "bad", "0,1": "bad", "1,0": "bad", "0,2": "bad", "1,1": "bad", "2,1": "bad", "2,2": "bad" } }, "state": { "values": { "minute": 4, "fresh": 0 }, "marks": { "minute": "good" } } } },
+        { "msg": "No fresh oranges left after 4 minutes.", "set": {} }
+      ]
+    }
+  },
+  {
+    "id": "same-tree",
+    "title": "Same Tree",
+    "topics": ["Trees", "BFS", "DFS"],
+    "statement": "Return `true` if two binary trees are **identical**: same shape and same value at every node.\n\nImplement `boolean isSameTree(TreeNode root1, TreeNode root2)`.",
+    "examples": [
+      { "input": "p = [1, 2, 3], q = [1, 2, 3]", "output": "true" },
+      { "input": "p = [1, 2], q = [1, null, 2]", "output": "false" }
+    ],
+    "constraints": ["0 <= nodes <= 100"],
+    "hints": ["Compare the roots, then the left subtrees, then the right subtrees.", "Both null: equal. Exactly one null: not equal."],
+    "approach": "## Compare in lockstep\nRecursive: two trees are the same if both are null, or both are non-null with equal values and `same(left1, left2) && same(right1, right2)`.\n\n## Iterative (the reference)\nPush pairs of nodes onto a queue. For each pair: both null -> fine; one null or different values -> `false`; otherwise enqueue their left children as a pair and their right children as a pair.",
+    "complexity": { "time": "O(n)", "space": "O(h) recursive, O(w) BFS" },
+    "videoQuery": "same tree leetcode java",
+    "viz": {
+      "input": "p = [1, 2, 3], q = [1, 2, 4]",
+      "panels": {
+        "p": { "kind": "tree", "label": "p", "values": [1, 2, 3] },
+        "q": { "kind": "tree", "label": "q", "values": [1, 2, 4] }
+      },
+      "frames": [
+        { "msg": "Roots: 1 vs 1. Equal.", "set": { "p": { "marks": { "0": "good" } }, "q": { "marks": { "0": "good" } } } },
+        { "msg": "Left children: 2 vs 2. Equal (both leaves).", "set": { "p": { "marks": { "0": "good", "1": "good" } }, "q": { "marks": { "0": "good", "1": "good" } } } },
+        { "msg": "Right children: 3 vs 4. Different: false.", "set": { "p": { "marks": { "0": "good", "1": "good", "2": "bad" } }, "q": { "marks": { "0": "good", "1": "good", "2": "bad" } } } }
+      ]
+    }
+  }
+]

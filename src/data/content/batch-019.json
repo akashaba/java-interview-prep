@@ -1,0 +1,315 @@
+[
+  {
+    "id": "moving-average",
+    "title": "Moving Average from Data Stream",
+    "difficulty": "Easy",
+    "topics": ["Queues", "Design", "Sliding Window"],
+    "statement": "Given a stream of integers and a window size, compute the average of the **last `size` values** each time a new value arrives (or of all values so far, if fewer than `size` have arrived).\n\nImplement the class `MovingAverage(int size)` with `double next(int val)`.",
+    "examples": [
+      { "input": "size = 3; next(1), next(10), next(3), next(5)", "output": "1.0, 5.5, 4.66667, 6.0", "explanation": "The last call averages [10, 3, 5]." }
+    ],
+    "constraints": ["1 <= size <= 1000"],
+    "hints": ["A queue holds exactly the values in the window.", "Keep a running sum so each call is O(1)."],
+    "approach": "## Queue + running sum\nStore the window in a queue and keep `sum` of its values.\n\n`next(val)`:\n1. If the queue is full, remove the oldest value and subtract it from `sum`.\n2. Add `val` to the queue and to `sum`.\n3. Return `sum / queue.size()`.\n\nRe-summing the window every call would cost O(size); the running sum makes it O(1).",
+    "complexity": { "time": "O(1) per call", "space": "O(size)" },
+    "videoQuery": "moving average from data stream queue java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass MovingAverageTest {\n\n  @Test\n  void testWindowOfThree() {\n    MovingAverage avg = new MovingAverage(3);\n    assertEquals(1.0, avg.next(1), 1e-9);\n    assertEquals(5.5, avg.next(10), 1e-9);\n    assertEquals(14.0 / 3, avg.next(3), 1e-9);\n    assertEquals(6.0, avg.next(5), 1e-9);\n  }\n\n  @Test\n  void testWindowOfOne() {\n    MovingAverage avg = new MovingAverage(1);\n    assertEquals(4.0, avg.next(4), 1e-9);\n    assertEquals(-2.0, avg.next(-2), 1e-9);\n  }\n}\n",
+    "viz": {
+      "input": "size = 3; next(1), next(10), next(3), next(5)",
+      "panels": {
+        "window": { "kind": "queue", "values": [] },
+        "state": { "kind": "vars", "values": { "sum": 0, "average": null } }
+      },
+      "frames": [
+        { "msg": "next(1): window [1], sum 1, average 1.0.", "set": { "window": { "values": [1] }, "state": { "values": { "sum": 1, "average": 1.0 } } } },
+        { "msg": "next(10): window [1, 10], sum 11, average 5.5.", "set": { "window": { "values": [1, 10] }, "state": { "values": { "sum": 11, "average": 5.5 } } } },
+        { "msg": "next(3): window [1, 10, 3], sum 14, average 4.67.", "set": { "window": { "values": [1, 10, 3] }, "state": { "values": { "sum": 14, "average": 4.67 } } } },
+        { "msg": "next(5): window is full, drop 1 (sum 13), add 5 (sum 18). Average 6.0.", "set": { "window": { "values": [10, 3, 5], "marks": { "2": "good" } }, "state": { "values": { "sum": 18, "average": 6.0 }, "marks": { "average": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "my-queue",
+    "title": "Implement Queue using Stacks",
+    "topics": ["Stacks", "Queues", "Design"],
+    "statement": "Implement a first-in-first-out queue using only two stacks. Support `push(x)`, `pop()`, `peek()` and `empty()`.\n\nImplement the class `MyQueue`.",
+    "examples": [
+      { "input": "push(1), push(2), peek(), pop(), empty()", "output": "peek = 1, pop = 1, empty = false" }
+    ],
+    "constraints": ["pop and peek are only called on a non-empty queue"],
+    "hints": ["Pouring one stack into another reverses the order.", "Only pour when the output stack is empty."],
+    "approach": "## Input stack and output stack\n- `push`: always push onto `input`.\n- `peek` / `pop`: if `output` is empty, move **everything** from `input` to `output` (this reverses the order, so the oldest element ends up on top). Then peek/pop `output`.\n- `empty`: both stacks are empty.\n\nEach element is moved at most once from `input` to `output`, so every operation is **amortized O(1)**, even though a single pop can occasionally take O(n).",
+    "complexity": { "time": "Amortized O(1) per operation", "space": "O(n)" },
+    "videoQuery": "implement queue using stacks leetcode java nikhil lohia",
+    "tests": "package leetcode.easy;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass MyQueueTest {\n\n  @Test\n  void testBasicOrder() {\n    MyQueue queue = new MyQueue();\n    queue.push(1);\n    queue.push(2);\n    assertEquals(1, queue.peek());\n    assertEquals(1, queue.pop());\n    assertFalse(queue.empty());\n    assertEquals(2, queue.pop());\n    assertTrue(queue.empty());\n  }\n\n  @Test\n  void testInterleaved() {\n    MyQueue queue = new MyQueue();\n    queue.push(1);\n    queue.push(2);\n    assertEquals(1, queue.pop());\n    queue.push(3);\n    assertEquals(2, queue.pop());\n    assertEquals(3, queue.peek());\n  }\n}\n",
+    "viz": {
+      "input": "push(1), push(2), push(3), pop(), push(4), pop()",
+      "panels": {
+        "input": { "kind": "stack", "label": "input stack", "values": [] },
+        "output": { "kind": "stack", "label": "output stack", "values": [] }
+      },
+      "frames": [
+        { "msg": "push 1, 2, 3 onto the input stack.", "set": { "input": { "values": [1, 2, 3] } } },
+        { "msg": "pop(): output is empty, so pour input into output. The order reverses: 1 is on top.", "set": { "input": { "values": [] }, "output": { "values": [3, 2, 1], "marks": { "2": "active" } } } },
+        { "msg": "Pop 1 from output (the oldest element).", "set": { "output": { "values": [3, 2], "marks": {} } } },
+        { "msg": "push(4) goes onto input. pop(): output is not empty, so pop 2 directly. No pouring needed.", "set": { "input": { "values": [4] }, "output": { "values": [3], "marks": {} } } }
+      ]
+    }
+  },
+  {
+    "id": "my-stack",
+    "title": "Implement Stack using Queues",
+    "topics": ["Stacks", "Queues", "Design"],
+    "statement": "Implement a last-in-first-out stack using only a queue. Support `push(x)`, `pop()`, `top()` and `empty()`.\n\nImplement the class `MyStack`.",
+    "examples": [
+      { "input": "push(1), push(2), top(), pop(), pop(), empty()", "output": "top = 2, pop = 2, pop = 1, empty = true" }
+    ],
+    "constraints": ["pop and top are only called on a non-empty stack"],
+    "hints": ["After adding x to the back of the queue, rotate the elements in front of it to the back.", "Then the newest element is at the front."],
+    "approach": "## Rotate on push\nKeep the queue in **stack order** (newest at the front):\n- `push(x)`: add `x` at the back, then move the other `size - 1` elements from the front to the back. Now `x` is at the front.\n- `pop`/`top`: remove/peek the front.\n\n`push` is O(n), everything else O(1). (The alternative makes `push` O(1) and `pop` O(n).)",
+    "complexity": { "time": "push O(n), pop/top O(1)", "space": "O(n)" },
+    "videoQuery": "implement stack using queues leetcode java",
+    "tests": "package leetcode.easy;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass MyStackTest {\n\n  @Test\n  void testBasicOrder() {\n    MyStack stack = new MyStack();\n    stack.push(1);\n    stack.push(2);\n    assertEquals(2, stack.top());\n    assertEquals(2, stack.pop());\n    assertEquals(1, stack.pop());\n    assertTrue(stack.empty());\n  }\n\n  @Test\n  void testThree() {\n    MyStack stack = new MyStack();\n    stack.push(1);\n    stack.push(2);\n    stack.push(3);\n    assertEquals(3, stack.pop());\n    stack.push(4);\n    assertEquals(4, stack.top());\n    assertFalse(stack.empty());\n  }\n}\n",
+    "viz": {
+      "input": "push(1), push(2), push(3)",
+      "panels": {
+        "queue": { "kind": "queue", "values": [] }
+      },
+      "frames": [
+        { "msg": "push(1): queue [1].", "set": { "queue": { "values": [1] } } },
+        { "msg": "push(2): add at the back [1, 2], then rotate 1 element: [2, 1]. Newest is in front.", "set": { "queue": { "values": [2, 1], "marks": { "0": "good" } } } },
+        { "msg": "push(3): [2, 1, 3], rotate 2 elements: [3, 2, 1].", "set": { "queue": { "values": [3, 2, 1], "marks": { "0": "good" } } } },
+        { "msg": "top() and pop() simply use the front: 3. Last in, first out.", "set": {} }
+      ]
+    }
+  },
+  {
+    "id": "next-greater-element-i",
+    "title": "Next Greater Element I",
+    "topics": ["Arrays", "Stacks", "Hashing"],
+    "statement": "`nums1` is a subset of `nums2` (all values distinct). For each value `x` in `nums1`, find the first value to the **right of `x` in `nums2`** that is greater than `x`, or `-1` if none.\n\nImplement `int[] nextGreaterElement(int[] nums1, int[] nums2)`.",
+    "examples": [
+      { "input": "nums1 = [4, 1, 2], nums2 = [1, 3, 4, 2]", "output": "[-1, 3, -1]" },
+      { "input": "nums1 = [2, 4], nums2 = [1, 2, 3, 4]", "output": "[3, -1]" }
+    ],
+    "constraints": ["1 <= nums1.length <= nums2.length <= 1000"],
+    "hints": ["Compute the next greater element for every value of nums2 once, store it in a map.", "A monotonic stack does that in one pass."],
+    "approach": "## Precompute with a monotonic stack\nWalk `nums2` from right to left, keeping a stack of candidates (values to the right) in decreasing order from bottom to top.\n\nFor each value `x`:\n1. Pop every candidate smaller than `x`: they can never be the answer for `x` or anything further left (x blocks them).\n2. The top of the stack (if any) is the next greater element of `x`; otherwise -1. Store it in a map.\n3. Push `x`.\n\nThen answer each query in `nums1` by a map lookup.",
+    "complexity": { "time": "O(n + m)", "space": "O(n)" },
+    "videoQuery": "next greater element I monotonic stack leetcode java nikhil lohia",
+    "viz": {
+      "input": "nums1 = [4, 1, 2], nums2 = [1, 3, 4, 2]",
+      "panels": {
+        "nums2": { "kind": "array", "values": [1, 3, 4, 2] },
+        "stack": { "kind": "stack", "values": [] },
+        "nge": { "kind": "map", "label": "next greater", "entries": [] }
+      },
+      "frames": [
+        { "msg": "2 (last): nothing to its right. -1. Push 2.", "set": { "nums2": { "pointers": { "i": 3 } }, "stack": { "values": [2] }, "nge": { "entries": [[2, -1]] } } },
+        { "msg": "4: pop 2 (smaller). Stack empty: -1. Push 4.", "set": { "nums2": { "pointers": { "i": 2 } }, "stack": { "values": [4] }, "nge": { "entries": [[2, -1], [4, -1]] } } },
+        { "msg": "3: top is 4 > 3. NGE(3) = 4. Push 3.", "set": { "nums2": { "pointers": { "i": 1 } }, "stack": { "values": [4, 3] }, "nge": { "entries": [[2, -1], [4, -1], [3, 4]] } } },
+        { "msg": "1: top is 3 > 1. NGE(1) = 3. Push 1.", "set": { "nums2": { "pointers": { "i": 0 } }, "stack": { "values": [4, 3, 1] }, "nge": { "entries": [[2, -1], [4, -1], [3, 4], [1, 3]] } } },
+        { "msg": "Look up nums1 = [4, 1, 2]: [-1, 3, -1].", "set": { "nums2": { "pointers": {} }, "nge": { "marks": { "4": "good", "1": "good", "2": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "nim-game",
+    "title": "Nim Game",
+    "difficulty": "Easy",
+    "topics": ["Math"],
+    "statement": "There is a heap of `n` stones. You and a friend take turns removing 1, 2 or 3 stones; whoever removes the last stone wins. You go first and both play optimally.\n\nReturn `true` if you can win. Implement `boolean canWinNim(int n)`.",
+    "examples": [
+      { "input": "n = 4", "output": "false", "explanation": "Whatever you take, your friend takes the rest." },
+      { "input": "n = 1", "output": "true" },
+      { "input": "n = 5", "output": "true", "explanation": "Take 1, leaving your friend with 4." }
+    ],
+    "constraints": ["1 <= n <= 2^31 - 1"],
+    "hints": ["Who wins with 1, 2, 3, 4, 5, ... stones? Look for a pattern.", "If you can always leave a multiple of 4, you win."],
+    "approach": "## The losing positions are multiples of 4\n- 1, 2, 3 stones: take them all and win.\n- 4 stones: whatever you take (1-3), your friend can take the rest. You lose.\n- 5, 6, 7: take 1, 2 or 3 to leave exactly 4 for your friend. You win.\n- 8: every move leaves 5, 6 or 7, which are winning for your friend. You lose.\n\nIn general, from a multiple of 4 every move leaves a non-multiple; from a non-multiple you can always move to a multiple of 4. So you win exactly when `n % 4 != 0`.",
+    "complexity": { "time": "O(1)", "space": "O(1)" },
+    "videoQuery": "nim game leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass NimGameTest {\n\n  private final NimGame nim = new NimGame();\n\n  @Test\n  void testWinning() {\n    assertTrue(nim.canWinNim(1));\n    assertTrue(nim.canWinNim(5));\n    assertTrue(nim.canWinNim(7));\n  }\n\n  @Test\n  void testLosing() {\n    assertFalse(nim.canWinNim(4));\n    assertFalse(nim.canWinNim(8));\n    assertFalse(nim.canWinNim(1348820612));\n  }\n}\n",
+    "viz": {
+      "input": "n = 1..8",
+      "panels": {
+        "n": { "kind": "array", "label": "stones", "values": [1, 2, 3, 4, 5, 6, 7, 8], "showIndex": false }
+      },
+      "frames": [
+        { "msg": "1, 2, 3: take them all. You win.", "set": { "n": { "marks": { "0": "good", "1": "good", "2": "good" } } } },
+        { "msg": "4: any move leaves 1-3 for your friend, who wins. You lose.", "set": { "n": { "marks": { "0": "good", "1": "good", "2": "good", "3": "bad" } } } },
+        { "msg": "5, 6, 7: leave exactly 4 for your friend. You win.", "set": { "n": { "marks": { "0": "good", "1": "good", "2": "good", "3": "bad", "4": "good", "5": "good", "6": "good" } } } },
+        { "msg": "8: every move leaves 5-7, winning positions for your friend. Pattern: lose exactly when n % 4 == 0.", "set": { "n": { "marks": { "0": "good", "1": "good", "2": "good", "3": "bad", "4": "good", "5": "good", "6": "good", "7": "bad" } } } }
+      ]
+    }
+  },
+  {
+    "id": "non-overlapping-intervals",
+    "title": "Non-overlapping Intervals",
+    "topics": ["Intervals", "Greedy", "Sorting"],
+    "statement": "Given an array of intervals, return the minimum number of intervals you must remove so the rest do not overlap. Intervals that only touch (like `[1,2]` and `[2,3]`) do not overlap.\n\nImplement `int eraseOverlapIntervals(int[][] intervals)`.",
+    "examples": [
+      { "input": "intervals = [[1,2],[2,3],[3,4],[1,3]]", "output": "1", "explanation": "Remove [1,3]." },
+      { "input": "intervals = [[1,2],[1,2],[1,2]]", "output": "2" }
+    ],
+    "constraints": ["1 <= intervals.length <= 10^5"],
+    "hints": ["Equivalently: keep as many non-overlapping intervals as possible.", "Greedy: always keep the interval that ends earliest."],
+    "approach": "## Keep the earliest finishers\nRemoving the fewest intervals = keeping the most non-overlapping ones. That is the classic **activity selection** problem.\n\nSort by **end** time. Keep the first interval; then keep each next interval whose start is `>=` the end of the last kept one. Ending early leaves the most room for the rest, so this greedy choice is optimal.\n\nAnswer = total - kept.",
+    "complexity": { "time": "O(n log n)", "space": "O(1) extra" },
+    "videoQuery": "non overlapping intervals greedy leetcode java nikhil lohia",
+    "viz": {
+      "input": "intervals = [[1,2],[2,3],[3,4],[1,3]]",
+      "panels": {
+        "intervals": { "kind": "array", "label": "sorted by end", "values": ["1-2", "2-3", "1-3", "3-4"] },
+        "state": { "kind": "vars", "values": { "kept": 1, "lastEnd": 2 } }
+      },
+      "frames": [
+        { "msg": "Sort by end time. Keep [1, 2].", "set": { "intervals": { "marks": { "0": "good" } } } },
+        { "msg": "[2, 3] starts at 2 >= 2: keep it. lastEnd = 3.", "set": { "intervals": { "marks": { "0": "good", "1": "good" } }, "state": { "values": { "kept": 2, "lastEnd": 3 } } } },
+        { "msg": "[1, 3] starts at 1 < 3: overlaps. Remove it.", "set": { "intervals": { "marks": { "0": "good", "1": "good", "2": "bad" } } } },
+        { "msg": "[3, 4] starts at 3 >= 3: keep. Kept 3 of 4, so remove 1.", "set": { "intervals": { "marks": { "0": "good", "1": "good", "2": "bad", "3": "good" } }, "state": { "values": { "kept": 3, "lastEnd": 4 }, "marks": { "kept": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "number-complement",
+    "title": "Number Complement (Power Sum)",
+    "difficulty": "Easy",
+    "topics": ["Bit Manipulation", "Math"],
+    "statement": "Return the complement of a positive integer: flip every bit of its binary representation (without leading zeros). For example 5 = `101` becomes `010` = 2.\n\nThis version is solved arithmetically. Implement `int findComplement(int num)`.",
+    "examples": [
+      { "input": "num = 5", "output": "2" },
+      { "input": "num = 1", "output": "0" }
+    ],
+    "constraints": ["1 <= num < 2^31 - 1"],
+    "hints": ["Find the smallest number of the form 2^k - 1 (all ones) that is >= num.", "complement = allOnes - num."],
+    "approach": "## All-ones minus the number\nIf `allOnes` has the same bit length as `num` and every bit set (`111...1`), then flipping `num`'s bits is the same as `allOnes - num` (no borrows can happen, because every bit of `allOnes` is 1).\n\nBuild `allOnes` by adding powers of two: 1, 3, 7, 15, ... until it reaches at least `num`. Then return `allOnes - num`.\n\nWith bit operations: `allOnes ^ num` gives the same result.",
+    "complexity": { "time": "O(log n)", "space": "O(1)" },
+    "videoQuery": "number complement bit manipulation java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass NumberComplementTest {\n\n  private final NumberComplement complement = new NumberComplement();\n\n  @Test\n  void testFive() {\n    assertEquals(2, complement.findComplement(5));\n  }\n\n  @Test\n  void testOne() {\n    assertEquals(0, complement.findComplement(1));\n  }\n\n  @Test\n  void testEight() {\n    assertEquals(7, complement.findComplement(8));\n  }\n}\n",
+    "viz": {
+      "input": "num = 5 (101)",
+      "panels": {
+        "state": { "kind": "vars", "values": { "allOnes": 0, "num": 5 } }
+      },
+      "frames": [
+        { "msg": "allOnes = 1 (1). Less than 5.", "set": { "state": { "values": { "allOnes": 1, "num": 5 } } } },
+        { "msg": "allOnes = 3 (11). Still less.", "set": { "state": { "values": { "allOnes": 3, "num": 5 } } } },
+        { "msg": "allOnes = 7 (111). Now >= 5.", "set": { "state": { "values": { "allOnes": 7, "num": 5 }, "marks": { "allOnes": "active" } } } },
+        { "msg": "Complement = 7 - 5 = 2 (010).", "set": { "state": { "values": { "allOnes": 7, "num": 5, "answer": 2 }, "marks": { "answer": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "number-line-jumps",
+    "title": "Number Line Jumps",
+    "difficulty": "Easy",
+    "topics": ["Math"],
+    "statement": "Two kangaroos start at positions `x1` and `x2` (with `x1 < x2`) and jump forward every turn by `v1` and `v2` respectively, at the same time. Will they ever land on the same position after the same number of jumps?\n\nImplement `String kangaroo(int x1, int v1, int x2, int v2)` returning `\"YES\"` or `\"NO\"`.",
+    "examples": [
+      { "input": "x1 = 0, v1 = 3, x2 = 4, v2 = 2", "output": "\"YES\"", "explanation": "After 4 jumps both are at 12." },
+      { "input": "x1 = 0, v1 = 2, x2 = 5, v2 = 3", "output": "\"NO\"" }
+    ],
+    "constraints": ["0 <= x1 < x2 <= 10000", "1 <= v1, v2 <= 10000"],
+    "hints": ["They meet after n jumps when x1 + n*v1 = x2 + n*v2.", "Solve for n: it must be a non-negative integer."],
+    "approach": "## Solve the equation\nAfter `n` jumps: `x1 + n * v1 = x2 + n * v2`, so `n = (x2 - x1) / (v1 - v2)`.\n- The kangaroo behind must be faster: `v1 > v2`. Otherwise it never catches up.\n- `n` must be a whole number: `(x2 - x1) % (v1 - v2) == 0`.\n\nNo simulation loop needed.",
+    "complexity": { "time": "O(1)", "space": "O(1)" },
+    "videoQuery": "number line jumps kangaroo hackerrank java",
+    "viz": {
+      "input": "x1 = 0, v1 = 3, x2 = 4, v2 = 2",
+      "panels": {
+        "state": { "kind": "vars", "values": { "gap": 4, "closing speed": 1, "jumps": 0, "pos1": 0, "pos2": 4 } }
+      },
+      "frames": [
+        { "msg": "The back kangaroo gains v1 - v2 = 1 per jump. The gap is 4.", "set": { "state": { "marks": { "gap": "active", "closing speed": "active" } } } },
+        { "msg": "4 % 1 == 0, so it closes the gap exactly after 4 jumps.", "set": { "state": { "values": { "gap": 0, "closing speed": 1, "jumps": 4, "pos1": 12, "pos2": 12 }, "marks": { "pos1": "good", "pos2": "good" } } } },
+        { "msg": "Both are at 12: \"YES\".", "set": {} }
+      ]
+    }
+  },
+  {
+    "id": "number-of1-bits",
+    "title": "Number of 1 Bits",
+    "topics": ["Bit Manipulation"],
+    "statement": "Return the number of `1` bits in the binary representation of an integer (also called its **Hamming weight**). Treat the input as an unsigned 32-bit value.\n\nImplement `int hammingWeight(int n)`.",
+    "examples": [
+      { "input": "n = 11 (1011)", "output": "3" },
+      { "input": "n = 128 (10000000)", "output": "1" }
+    ],
+    "constraints": ["The input is a 32-bit integer"],
+    "hints": ["n & 1 tells you the lowest bit.", "Use the unsigned shift >>> so negative numbers terminate."],
+    "approach": "## Check bits one by one\nWhile `n != 0`: add `n & 1` (the lowest bit) to the count, then shift with `n >>>= 1`. The **unsigned** shift `>>>` fills with zeros; the signed `>>` would keep copying the sign bit of a negative number forever.\n\n## Kernighan's trick\n`n & (n - 1)` clears the lowest set bit. Repeat until `n == 0`; the number of iterations is the number of 1 bits.\n\n(`Integer.bitCount(n)` does it in one call.)",
+    "complexity": { "time": "O(32)", "space": "O(1)" },
+    "videoQuery": "number of 1 bits hamming weight leetcode java",
+    "viz": {
+      "input": "n = 11 (1011)",
+      "panels": {
+        "bits": { "kind": "array", "values": ["1", "0", "1", "1"] },
+        "state": { "kind": "vars", "values": { "ones": 0 } }
+      },
+      "frames": [
+        { "msg": "Lowest bit 1: ones = 1. Shift right.", "set": { "bits": { "marks": { "3": "good" } }, "state": { "values": { "ones": 1 } } } },
+        { "msg": "Next bit 1: ones = 2. Shift.", "set": { "bits": { "marks": { "3": "good", "2": "good" } }, "state": { "values": { "ones": 2 } } } },
+        { "msg": "Next bit 0: no change. Shift.", "set": { "bits": { "marks": { "3": "good", "2": "good", "1": "muted" } } } },
+        { "msg": "Last bit 1: ones = 3. n is now 0. Answer: 3.", "set": { "bits": { "marks": { "3": "good", "2": "good", "1": "muted", "0": "good" } }, "state": { "values": { "ones": 3 }, "marks": { "ones": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "number-of-dice-rolls-w-ith-target-sum",
+    "title": "Number of Dice Rolls With Target Sum",
+    "topics": ["Dynamic Programming"],
+    "statement": "You roll `dices` dice, each with `faces` faces numbered 1 to `faces`. Return the number of ways (out of `faces^dices` total) to get a total of exactly `target`, modulo `10^9 + 7`.\n\nImplement `int numRollsToTarget(int dices, int faces, int target)`.",
+    "examples": [
+      { "input": "dices = 1, faces = 6, target = 3", "output": "1" },
+      { "input": "dices = 2, faces = 6, target = 7", "output": "6", "explanation": "1+6, 2+5, 3+4, 4+3, 5+2, 6+1." },
+      { "input": "dices = 30, faces = 30, target = 500", "output": "222616187" }
+    ],
+    "constraints": ["1 <= dices, faces <= 30", "1 <= target <= 1000"],
+    "hints": ["dp[i][j] = ways for i dice to sum to j.", "The i-th die shows some face k, so add dp[i-1][j-k]."],
+    "approach": "## DP over dice and sums\n`dp[i][j]` = number of ways to reach sum `j` using `i` dice.\n- One die: `dp[1][j] = 1` for `j = 1..faces`.\n- For `i >= 2`: the last die shows `k` (1..faces, and `k < j`), so\n  `dp[i][j] = sum of dp[i-1][j-k]`.\n\nTake `% MOD` after each addition. The answer is `dp[dices][target]`.\n\nOnly the previous row is needed, so you can keep two 1D arrays; a sliding window sum makes each row O(target) instead of O(target * faces).",
+    "complexity": { "time": "O(dices * target * faces)", "space": "O(dices * target)" },
+    "videoQuery": "number of dice rolls with target sum dynamic programming java",
+    "tests": "package leetcode.medium;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass NumberOfDiceRollsWIthTargetSumTest {\n\n  private final NumberOfDiceRollsWIthTargetSum dice = new NumberOfDiceRollsWIthTargetSum();\n\n  @Test\n  void testOneDie() {\n    assertEquals(1, dice.numRollsToTarget(1, 6, 3));\n    assertEquals(0, dice.numRollsToTarget(1, 2, 3));\n  }\n\n  @Test\n  void testTwoDice() {\n    assertEquals(6, dice.numRollsToTarget(2, 6, 7));\n    assertEquals(1, dice.numRollsToTarget(2, 5, 10));\n  }\n\n  @Test\n  void testLargeModulo() {\n    assertEquals(222616187, dice.numRollsToTarget(30, 30, 500));\n  }\n}\n",
+    "viz": {
+      "input": "dices = 2, faces = 6, target = 7",
+      "panels": {
+        "one": { "kind": "array", "label": "dp[1][sum] for sums 1..7", "values": [1, 1, 1, 1, 1, 1, 0] },
+        "state": { "kind": "vars", "values": { "dp[2][7]": 0 } }
+      },
+      "frames": [
+        { "msg": "With one die, sums 1..6 each have 1 way; 7 has none.", "set": { "one": { "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good", "5": "good" } } } },
+        { "msg": "Second die shows k = 1..6, so dp[2][7] = dp[1][6] + dp[1][5] + ... + dp[1][1].", "set": { "one": { "marks": { "0": "active", "1": "active", "2": "active", "3": "active", "4": "active", "5": "active" } } } },
+        { "msg": "That is 1 + 1 + 1 + 1 + 1 + 1 = 6.", "set": { "state": { "values": { "dp[2][7]": 6 }, "marks": { "dp[2][7]": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "number-of-equivalent-dominoes",
+    "title": "Number of Equivalent Domino Pairs",
+    "difficulty": "Easy",
+    "topics": ["Arrays", "Hashing", "Counting"],
+    "statement": "Domino `[a, b]` is equivalent to `[c, d]` if `a == c and b == d`, or `a == d and b == c` (one can be rotated into the other). Return the number of pairs `(i, j)` with `i < j` where `dominoes[i]` is equivalent to `dominoes[j]`.\n\nImplement `int numEquivDominoPairs(int[][] dominoes)`.",
+    "examples": [
+      { "input": "dominoes = [[1,2],[2,1],[3,4],[5,6]]", "output": "1" },
+      { "input": "dominoes = [[1,2],[1,2],[1,1],[1,2],[2,2]]", "output": "3" }
+    ],
+    "constraints": ["1 <= n <= 4 * 10^4", "1 <= values <= 9"],
+    "hints": ["Normalise each domino so the smaller number comes first.", "A group of k equal dominoes forms k * (k - 1) / 2 pairs."],
+    "approach": "## Normalise, count, combine\n1. Turn each domino into a canonical key with the smaller value first: `[2, 1]` -> `(1, 2)`. Equivalent dominoes now have equal keys.\n2. Count each key.\n3. A key seen `k` times contributes `k * (k - 1) / 2` pairs.\n\nSince values are 1..9, the key can be the integer `10 * min + max`, and an `int[100]` replaces the map.",
+    "complexity": { "time": "O(n)", "space": "O(1) with an array of 100" },
+    "videoQuery": "number of equivalent domino pairs leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass NumberOfEquivalentDominoesTest {\n\n  private final NumberOfEquivalentDominoes dominoes = new NumberOfEquivalentDominoes();\n\n  @Test\n  void testOnePair() {\n    assertEquals(1, dominoes.numEquivDominoPairs(new int[][]{{1, 2}, {2, 1}, {3, 4}, {5, 6}}));\n  }\n\n  @Test\n  void testGroupOfThree() {\n    assertEquals(3, dominoes.numEquivDominoPairs(new int[][]{{1, 2}, {1, 2}, {1, 1}, {1, 2}, {2, 2}}));\n  }\n\n  @Test\n  void testNone() {\n    assertEquals(0, dominoes.numEquivDominoPairs(new int[][]{{1, 2}, {3, 4}}));\n  }\n}\n",
+    "viz": {
+      "input": "dominoes = [[1,2],[1,2],[1,1],[1,2],[2,2]]",
+      "panels": {
+        "keys": { "kind": "map", "label": "normalised key -> count", "entries": [] },
+        "state": { "kind": "vars", "values": { "pairs": 0 } }
+      },
+      "frames": [
+        { "msg": "Normalise and count: (1,2) appears 3 times, (1,1) once, (2,2) once.", "set": { "keys": { "entries": [["1-2", 3], ["1-1", 1], ["2-2", 1]] } } },
+        { "msg": "(1,2): 3 * 2 / 2 = 3 pairs. The others form none.", "set": { "keys": { "marks": { "1-2": "good", "1-1": "muted", "2-2": "muted" } }, "state": { "values": { "pairs": 3 }, "marks": { "pairs": "good" } } } }
+      ]
+    }
+  }
+]

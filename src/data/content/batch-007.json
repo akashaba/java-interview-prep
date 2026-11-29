@@ -1,0 +1,295 @@
+[
+  {
+    "id": "dijkstra-shortest-path",
+    "title": "Dijkstra's Shortest Path",
+    "difficulty": "Medium",
+    "topics": ["Graphs", "Heaps"],
+    "statement": "Given a weighted graph with non-negative edge weights and a `source` vertex, return an array where entry `v` is the length of the shortest path from `source` to `v` (`Integer.MAX_VALUE` if unreachable).\n\nImplement `static int[] dijkstraShortestPath(WeightedGraph graph, int source)`. `graph.getVertices()[u]` lists the `GraphEdge`s leaving `u` (`getDestination()`, `getWeight()`).",
+    "examples": [
+      { "input": "6 vertices, undirected edges 0-1(4), 0-2(4), 1-2(2), 2-3(3), 2-4(6), 2-5(1), 3-4(2), 5-4(3); source = 0", "output": "[0, 4, 4, 7, 8, 5]" }
+    ],
+    "constraints": ["Edge weights are non-negative"],
+    "hints": ["Always expand the closest vertex you have not finalised yet.", "A priority queue keyed by distance finds that vertex quickly."],
+    "approach": "## Greedy expansion\nDijkstra keeps tentative distances `dist[v]` (start: 0 for the source, infinity elsewhere) and repeatedly takes the unprocessed vertex with the **smallest** tentative distance. Because weights are non-negative, nothing found later can give that vertex a shorter path, so its distance is final.\n\n## With a priority queue\n1. Push `(source, 0)`.\n2. Poll the entry with the smallest distance, vertex `u`.\n3. **Relax** every edge `u -> v` with weight `w`: if `dist[u] + w < dist[v]`, update `dist[v]` and push `(v, dist[v])`.\n4. Repeat until the queue is empty.\n\nOld entries for a vertex can remain in the queue; they are harmless because relaxing from them never improves anything. (A check `if polled distance > dist[u]: skip` saves work.)\n\nNegative weights break the greedy argument; use Bellman-Ford for those.",
+    "complexity": { "time": "O((V + E) log V)", "space": "O(V + E)" },
+    "videoQuery": "dijkstra algorithm shortest path java nikhil lohia",
+    "tests": "package util;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass DijkstraShortestPathTest {\n\n  @Test\n  void testExampleGraph() {\n    WeightedGraph graph = new WeightedGraph(6);\n    graph.addUndirectedEdge(0, 1, 4);\n    graph.addUndirectedEdge(0, 2, 4);\n    graph.addUndirectedEdge(1, 2, 2);\n    graph.addUndirectedEdge(2, 3, 3);\n    graph.addUndirectedEdge(2, 4, 6);\n    graph.addUndirectedEdge(2, 5, 1);\n    graph.addUndirectedEdge(3, 4, 2);\n    graph.addUndirectedEdge(5, 4, 3);\n    assertArrayEquals(new int[]{0, 4, 4, 7, 8, 5}, DijkstraShortestPath.dijkstraShortestPath(graph, 0));\n  }\n\n  @Test\n  void testUnreachable() {\n    WeightedGraph graph = new WeightedGraph(3);\n    graph.addDirectedEdge(0, 1, 7);\n    assertArrayEquals(new int[]{0, 7, Integer.MAX_VALUE}, DijkstraShortestPath.dijkstraShortestPath(graph, 0));\n  }\n\n  @Test\n  void testLongerPathWithFewerEdgesLoses() {\n    WeightedGraph graph = new WeightedGraph(3);\n    graph.addDirectedEdge(0, 2, 10);\n    graph.addDirectedEdge(0, 1, 1);\n    graph.addDirectedEdge(1, 2, 2);\n    assertArrayEquals(new int[]{0, 1, 3}, DijkstraShortestPath.dijkstraShortestPath(graph, 0));\n  }\n}\n",
+    "viz": {
+      "input": "edges 0-1(4), 0-2(4), 1-2(2), 2-3(3), 2-4(6), 2-5(1), 3-4(2), 5-4(3); source 0",
+      "panels": {
+        "dist": { "kind": "array", "label": "dist[v]", "values": [0, "inf", "inf", "inf", "inf", "inf"] },
+        "pq": { "kind": "queue", "label": "priority queue (vertex:dist)", "values": ["0:0"] }
+      },
+      "frames": [
+        { "msg": "dist[0] = 0, everything else is infinity.", "set": { "dist": { "marks": { "0": "active" } } } },
+        { "msg": "Poll 0. Relax 0-1 (4) and 0-2 (4).", "set": { "dist": { "values": [0, 4, 4, "inf", "inf", "inf"], "marks": { "0": "done", "1": "active", "2": "active" } }, "pq": { "values": ["1:4", "2:4"] } } },
+        { "msg": "Poll 1 (4). 1-2 gives 4 + 2 = 6, not better than 4.", "set": { "dist": { "marks": { "0": "done", "1": "done", "2": "active" } }, "pq": { "values": ["2:4"] } } },
+        { "msg": "Poll 2 (4). Relax: 3 = 4 + 3 = 7, 4 = 4 + 6 = 10, 5 = 4 + 1 = 5.", "set": { "dist": { "values": [0, 4, 4, 7, 10, 5], "marks": { "0": "done", "1": "done", "2": "done", "3": "active", "4": "active", "5": "active" } }, "pq": { "values": ["5:5", "3:7", "4:10"] } } },
+        { "msg": "Poll 5 (5). 5-4 gives 5 + 3 = 8 < 10, update dist[4] = 8.", "set": { "dist": { "values": [0, 4, 4, 7, 8, 5], "marks": { "0": "done", "1": "done", "2": "done", "5": "done", "4": "good" } }, "pq": { "values": ["3:7", "4:8", "4:10"] } } },
+        { "msg": "Poll 3 (7): 3-4 gives 9, not better. Poll 4 (8): nothing improves. Old entry 4:10 is ignored.", "set": { "dist": { "marks": { "0": "good", "1": "good", "2": "good", "3": "good", "4": "good", "5": "good" } }, "pq": { "values": [] } } },
+        { "msg": "Final shortest distances: [0, 4, 4, 7, 8, 5].", "set": {} }
+      ]
+    }
+  },
+  {
+    "id": "distribute-candies",
+    "title": "Distribute Candies",
+    "difficulty": "Easy",
+    "topics": ["Arrays", "Hashing"],
+    "statement": "Alice has `n` candies (n is even), where `candies[i]` is the type of candy `i`. Her doctor says she may eat only `n / 2` of them. She wants to eat as **many different types** as possible.\n\nReturn the maximum number of different types she can eat. Implement `int distributeCandies(int[] candies)`.",
+    "examples": [
+      { "input": "candies = [1, 1, 2, 2, 3, 3]", "output": "3" },
+      { "input": "candies = [1, 1, 2, 3]", "output": "2" },
+      { "input": "candies = [6, 6, 6, 6]", "output": "1" }
+    ],
+    "constraints": ["n is even", "2 <= n <= 10^4"],
+    "hints": ["She is limited by two things: the number of types and n / 2.", "Count distinct types with a HashSet."],
+    "approach": "## Two limits\nShe can never eat more types than exist, and never more candies than `n / 2`. Both limits can always be reached together (pick one candy of each type until you run out of types or allowance), so:\n\n`answer = min(number of distinct types, n / 2)`\n\nCount distinct types with a `HashSet`.",
+    "complexity": { "time": "O(n)", "space": "O(n)" },
+    "videoQuery": "distribute candies leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass DistributeCandiesTest {\n\n  private final DistributeCandies distributeCandies = new DistributeCandies();\n\n  @Test\n  void testLimitedByAllowance() {\n    assertEquals(2, distributeCandies.distributeCandies(new int[]{1, 1, 2, 3}));\n  }\n\n  @Test\n  void testAllTypes() {\n    assertEquals(3, distributeCandies.distributeCandies(new int[]{1, 1, 2, 2, 3, 3}));\n  }\n\n  @Test\n  void testOneType() {\n    assertEquals(1, distributeCandies.distributeCandies(new int[]{6, 6, 6, 6}));\n  }\n}\n",
+    "viz": {
+      "input": "candies = [1, 1, 2, 3]",
+      "panels": {
+        "candies": { "kind": "array", "values": [1, 1, 2, 3] },
+        "state": { "kind": "vars", "values": { "distinct types": 0, "n / 2": 2 } }
+      },
+      "frames": [
+        { "msg": "She may eat n / 2 = 2 candies.", "set": {} },
+        { "msg": "Distinct types: {1, 2, 3}, so 3 types exist.", "set": { "candies": { "marks": { "0": "good", "2": "good", "3": "good", "1": "muted" } }, "state": { "values": { "distinct types": 3, "n / 2": 2 } } } },
+        { "msg": "min(3, 2) = 2. She can eat 2 different types.", "set": { "state": { "marks": { "n / 2": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "edit-distance",
+    "title": "Edit Distance",
+    "topics": ["Strings", "Dynamic Programming"],
+    "statement": "Given two strings `word1` and `word2`, return the minimum number of operations to turn `word1` into `word2`. Allowed operations on a single character: **insert**, **delete**, **replace**.\n\nImplement `int minDistance(String word1, String word2)`.",
+    "examples": [
+      { "input": "word1 = \"horse\", word2 = \"ros\"", "output": "3", "explanation": "horse -> rorse (replace h) -> rose (delete r) -> ros (delete e)." },
+      { "input": "word1 = \"intention\", word2 = \"execution\"", "output": "5" }
+    ],
+    "constraints": ["0 <= lengths <= 500"],
+    "hints": ["Let dp[i][j] be the answer for the first i chars of word1 and the first j chars of word2.", "If the last characters match, no operation is needed for them."],
+    "approach": "## DP table\n`dp[i][j]` = edits to turn `word1[0..i)` into `word2[0..j)`.\n\n**Base cases**: `dp[i][0] = i` (delete everything), `dp[0][j] = j` (insert everything).\n\n**Transition**:\n- If `word1[i-1] == word2[j-1]`: `dp[i][j] = dp[i-1][j-1]` (nothing to do for these characters).\n- Otherwise, 1 + the best of:\n  - `dp[i-1][j-1]`: **replace** `word1[i-1]` with `word2[j-1]`\n  - `dp[i-1][j]`: **delete** `word1[i-1]`\n  - `dp[i][j-1]`: **insert** `word2[j-1]`\n\nThe answer is `dp[m][n]`. Each cell depends only on the cells above, to the left, and diagonally up-left, so you can fill row by row (or keep just two rows for O(n) space).",
+    "complexity": { "time": "O(m * n)", "space": "O(m * n)" },
+    "videoQuery": "edit distance dynamic programming leetcode java nikhil lohia",
+    "viz": {
+      "input": "word1 = \"horse\", word2 = \"ros\"",
+      "panels": {
+        "dp": { "kind": "grid", "values": [[0, 1, 2, 3], [1, null, null, null], [2, null, null, null], [3, null, null, null], [4, null, null, null], [5, null, null, null]], "rowLabels": ["\"\"", "h", "o", "r", "s", "e"], "colLabels": ["\"\"", "r", "o", "s"] }
+      },
+      "frames": [
+        { "msg": "Base cases: turning a prefix into \"\" takes deletes; \"\" into a prefix takes inserts.", "set": { "dp": { "marks": { "0,1": "done", "0,2": "done", "0,3": "done", "1,0": "done", "2,0": "done", "3,0": "done", "4,0": "done", "5,0": "done" } } } },
+        { "msg": "Row h: h never matches, so each cell is 1 + min(neighbours): [1, 2, 3].", "set": { "dp": { "values": [[0, 1, 2, 3], [1, 1, 2, 3], [2, null, null, null], [3, null, null, null], [4, null, null, null], [5, null, null, null]], "marks": { "1,1": "active", "1,2": "active", "1,3": "active" } } } },
+        { "msg": "Row o: 'o' matches 'o', so dp[2][2] copies the diagonal dp[1][1] = 1. Row: [2, 1, 2].", "set": { "dp": { "values": [[0, 1, 2, 3], [1, 1, 2, 3], [2, 2, 1, 2], [3, null, null, null], [4, null, null, null], [5, null, null, null]], "marks": { "1,1": "good", "2,2": "good" } } } },
+        { "msg": "Row r: 'r' matches 'r' at column 1: dp[3][1] = dp[2][0] = 2. Row: [2, 2, 2].", "set": { "dp": { "values": [[0, 1, 2, 3], [1, 1, 2, 3], [2, 2, 1, 2], [3, 2, 2, 2], [4, null, null, null], [5, null, null, null]], "marks": { "3,1": "good", "2,0": "good" } } } },
+        { "msg": "Row s: 's' matches 's': dp[4][3] = dp[3][2] = 2. Row: [3, 3, 2].", "set": { "dp": { "values": [[0, 1, 2, 3], [1, 1, 2, 3], [2, 2, 1, 2], [3, 2, 2, 2], [4, 3, 3, 2], [5, null, null, null]], "marks": { "4,3": "good", "3,2": "good" } } } },
+        { "msg": "Row e: no match. dp[5][3] = 1 + min(2, 2, 4) = 3 (delete the e). Answer: 3.", "set": { "dp": { "values": [[0, 1, 2, 3], [1, 1, 2, 3], [2, 2, 1, 2], [3, 2, 2, 2], [4, 3, 3, 2], [5, 4, 4, 3]], "marks": { "5,3": "good", "4,3": "active" } } } }
+      ]
+    }
+  },
+  {
+    "id": "employee-importance",
+    "title": "Employee Importance",
+    "difficulty": "Medium",
+    "topics": ["Hashing", "BFS", "Graphs"],
+    "statement": "Each `Employee` has a unique `id`, an `importance` value and a list of the ids of their **direct** subordinates.\n\nGiven the list of all employees and an `id`, return the total importance of that employee **plus all their direct and indirect subordinates**. Implement `int getImportance(List<Employee> employees, int id)`.",
+    "examples": [
+      { "input": "employees = [[1, 5, [2, 3]], [2, 3, []], [3, 3, []]], id = 1", "output": "11", "explanation": "5 + 3 + 3." },
+      { "input": "employees = [[1, 2, [5]], [5, -3, []]], id = 5", "output": "-3" }
+    ],
+    "constraints": ["1 <= employees <= 2000", "Ids are unique"],
+    "hints": ["You need to look employees up by id quickly.", "Then do a BFS or DFS over the subordinates."],
+    "approach": "## Map + BFS\n1. Build `Map<Integer, Employee>` from id to employee so lookups are O(1).\n2. Start a queue with the given employee.\n3. Poll an employee, add their importance, and enqueue each subordinate (looked up by id).\n4. Continue until the queue is empty.\n\nThe reporting structure is a tree, so no visited set is needed. A recursive DFS works just as well:\n`total(id) = importance(id) + sum of total(sub) for each subordinate`.",
+    "complexity": { "time": "O(n)", "space": "O(n)" },
+    "videoQuery": "employee importance leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport java.util.ArrayList;\nimport java.util.Arrays;\nimport java.util.Collections;\nimport java.util.List;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass EmployeeImportanceTest {\n\n  private final EmployeeImportance employeeImportance = new EmployeeImportance();\n\n  private Employee employee(int id, int importance, Integer... subs) {\n    Employee e = new Employee();\n    e.id = id;\n    e.importance = importance;\n    e.subordinates = new ArrayList<>(Arrays.asList(subs));\n    return e;\n  }\n\n  @Test\n  void testManager() {\n    List<Employee> employees = Arrays.asList(employee(1, 5, 2, 3), employee(2, 3), employee(3, 3));\n    assertEquals(11, employeeImportance.getImportance(employees, 1));\n  }\n\n  @Test\n  void testNested() {\n    List<Employee> employees = Arrays.asList(employee(1, 2, 2), employee(2, 3, 3), employee(3, 4));\n    assertEquals(9, employeeImportance.getImportance(employees, 1));\n    assertEquals(7, employeeImportance.getImportance(employees, 2));\n  }\n\n  @Test\n  void testLeafEmployee() {\n    List<Employee> employees = Collections.singletonList(employee(5, -3));\n    assertEquals(-3, employeeImportance.getImportance(employees, 5));\n  }\n}\n",
+    "viz": {
+      "input": "employees = [[1, 5, [2, 3]], [2, 3, []], [3, 3, []]], id = 1",
+      "panels": {
+        "queue": { "kind": "queue", "values": [1] },
+        "state": { "kind": "vars", "values": { "total": 0 } }
+      },
+      "frames": [
+        { "msg": "Start the queue with employee 1.", "set": {} },
+        { "msg": "Poll 1: total = 5. Enqueue subordinates 2 and 3.", "set": { "queue": { "values": [2, 3] }, "state": { "values": { "total": 5 } } } },
+        { "msg": "Poll 2: total = 8. No subordinates.", "set": { "queue": { "values": [3] }, "state": { "values": { "total": 8 } } } },
+        { "msg": "Poll 3: total = 11. Queue empty. Answer: 11.", "set": { "queue": { "values": [] }, "state": { "values": { "total": 11 }, "marks": { "total": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "encode-decode-tiny-url",
+    "title": "Encode and Decode TinyURL",
+    "difficulty": "Medium",
+    "topics": ["Hashing", "Design", "Strings"],
+    "statement": "Design a URL shortener. `encode(String longUrl)` returns a short URL, and `decode(String shortUrl)` must return the original long URL.\n\nAny scheme is fine as long as decoding an encoded URL gives back the original.",
+    "examples": [
+      { "input": "encode(\"https://example.com/problems/design-tinyurl\")", "output": "\"http://tinyurl.com/0\"", "explanation": "decode(\"http://tinyurl.com/0\") returns the long URL again." }
+    ],
+    "constraints": ["1 <= url.length <= 10^4"],
+    "hints": ["Store the long URL in a map under some key.", "The key can be a simple counter."],
+    "approach": "## Counter + HashMap\nKeep an integer counter. To encode, store `counter -> longUrl` in a map and return `\"http://tinyurl.com/\" + counter`, then increment it. To decode, strip the prefix, parse the number and look it up.\n\n## What an interviewer may ask next\n- **Predictability**: sequential ids reveal how many URLs exist and are guessable. Use random 6-character keys from `[a-zA-Z0-9]` (62^6 = 56 billion keys), retrying on collision.\n- **Same URL twice**: keep a reverse map `longUrl -> key` to return the same short URL.\n- **Scale**: store the mapping in a database; generate ids with a distributed counter or hash and base62-encode them.",
+    "complexity": { "time": "O(1) per call (plus URL length)", "space": "O(number of URLs)" },
+    "videoQuery": "design tinyurl encode decode leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass EncodeDecodeTinyUrlTest {\n\n  @Test\n  void testRoundTrip() {\n    EncodeDecodeTinyUrl codec = new EncodeDecodeTinyUrl();\n    String url = \"https://example.com/problems/design-tinyurl\";\n    assertEquals(url, codec.decode(codec.encode(url)));\n  }\n\n  @Test\n  void testSeveralUrls() {\n    EncodeDecodeTinyUrl codec = new EncodeDecodeTinyUrl();\n    String a = codec.encode(\"https://a.example\");\n    String b = codec.encode(\"https://b.example\");\n    assertNotEquals(a, b);\n    assertEquals(\"https://a.example\", codec.decode(a));\n    assertEquals(\"https://b.example\", codec.decode(b));\n  }\n}\n",
+    "viz": {
+      "input": "encode two URLs, then decode the first",
+      "panels": {
+        "map": { "kind": "map", "label": "key -> long URL", "entries": [] },
+        "state": { "kind": "vars", "values": { "counter": 0, "result": "" } }
+      },
+      "frames": [
+        { "msg": "encode(\"https://a.example\"): store it under key 0, return http://tinyurl.com/0.", "set": { "map": { "entries": [[0, "https://a.example"]], "marks": { "0": "active" } }, "state": { "values": { "counter": 1, "result": "http://tinyurl.com/0" } } } },
+        { "msg": "encode(\"https://b.example\"): key 1.", "set": { "map": { "entries": [[0, "https://a.example"], [1, "https://b.example"]], "marks": { "1": "active" } }, "state": { "values": { "counter": 2, "result": "http://tinyurl.com/1" } } } },
+        { "msg": "decode(\"http://tinyurl.com/0\"): strip the prefix, key 0, look it up.", "set": { "map": { "marks": { "0": "good" } }, "state": { "values": { "counter": 2, "result": "https://a.example" }, "marks": { "result": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "equal",
+    "title": "Equal",
+    "difficulty": "Medium",
+    "topics": ["Dynamic Programming", "Math", "Greedy"],
+    "statement": "Christy wants all colleagues to have the same number of chocolates. In one operation she picks one colleague and gives **everyone else** 1, 2 or 5 chocolates.\n\nReturn the minimum number of operations to make all counts equal. Implement `int equal(int[] arr)`.",
+    "examples": [
+      { "input": "arr = [2, 2, 3, 7]", "output": "2", "explanation": "Give 1 to all except the 3rd: [3, 3, 3, 8]. Give 5 to all except the 4th: [8, 8, 8, 8]." },
+      { "input": "arr = [1, 1, 5]", "output": "2" }
+    ],
+    "constraints": ["1 <= n <= 10^4", "0 <= arr[i] < 1000"],
+    "hints": ["Adding x to everyone except one person is the same as taking x away from that one person (only differences matter).", "So bring everyone down to a common target using 5s, 2s and 1s."],
+    "approach": "## Flip the operation\nGiving `x` to everyone except one colleague changes the **differences** exactly like taking `x` away from that one colleague. So think of it as: reduce individual counts by 1, 2 or 5 until all are equal.\n\n## Greedy steps for one target\nTo bring a value down by `d`, the fewest steps use as many 5s as possible, then 2s, then 1s:\n`steps(d) = d / 5 + (d % 5) / 2 + (d % 5) % 2`.\n\n## Which target?\nThe obvious target is the minimum, but sometimes going a bit **below** the minimum is cheaper (e.g. `[1, 5, 5]`: to 1 needs 4 steps, to -1 needs 3). It is enough to try targets `min, min-1, ..., min-4`; take the cheapest total.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "equal hackerrank dynamic programming java",
+    "viz": {
+      "input": "arr = [2, 2, 3, 7]",
+      "panels": {
+        "arr": { "kind": "array", "values": [2, 2, 3, 7] },
+        "totals": { "kind": "map", "label": "total steps for each target", "entries": [] }
+      },
+      "frames": [
+        { "msg": "min = 2. Try targets 2, 1, 0, -1, -2.", "set": {} },
+        { "msg": "Target 2: differences 0, 0, 1, 5 -> steps 0 + 0 + 1 (one 1) + 1 (one 5) = 2.", "set": { "arr": { "marks": { "2": "active", "3": "active" } }, "totals": { "entries": [[2, 2]], "marks": { "2": "good" } } } },
+        { "msg": "Target 1: differences 1, 1, 2, 6 -> 1 + 1 + 1 + 2 = 5.", "set": { "totals": { "entries": [[2, 2], [1, 5]] } } },
+        { "msg": "Targets 0, -1, -2 give 6, 7 and 6. The best is 2 operations.", "set": { "arr": { "marks": {} }, "totals": { "entries": [[2, 2], [1, 5], [0, 6], [-1, 7], [-2, 6]], "marks": { "2": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "equal-stacks",
+    "title": "Equal Stacks",
+    "difficulty": "Easy",
+    "topics": ["Stacks", "Greedy"],
+    "statement": "You have three stacks of cylinders. Each array lists the cylinder heights of one stack **from top to bottom**. You may remove cylinders from the tops.\n\nReturn the maximum possible height at which all three stacks are equal (0 if they can only be equal when empty). Implement `int equalStacks(int[] h1, int[] h2, int[] h3)`.",
+    "examples": [
+      { "input": "h1 = [3, 2, 1, 1, 1], h2 = [4, 3, 2], h3 = [1, 1, 4, 1]", "output": "5" }
+    ],
+    "constraints": ["0 < n1, n2, n3 <= 10^5", "0 < h[i] <= 100"],
+    "hints": ["Only the total height of each stack matters.", "Always remove from the tallest stack."],
+    "approach": "## Prefix heights as stacks\nBuild each stack's **cumulative heights** from the bottom up: the top of the stack holds the full height, popping it gives the height after removing the top cylinder.\n\n## Shrink the tallest\nWhile no stack is empty:\n- If all three tops are equal, that height is the answer.\n- Otherwise pop from the stack with the largest current height. Removing anything from a shorter stack could only lower the common height further.\n\nThis finds the largest height that appears in all three lists of possible heights.",
+    "complexity": { "time": "O(n1 + n2 + n3)", "space": "O(n1 + n2 + n3)" },
+    "videoQuery": "equal stacks hackerrank java",
+    "viz": {
+      "input": "h1 = [3, 2, 1, 1, 1], h2 = [4, 3, 2], h3 = [1, 1, 4, 1]",
+      "panels": {
+        "s1": { "kind": "stack", "label": "stack 1 heights", "values": [1, 2, 3, 5, 8] },
+        "s2": { "kind": "stack", "label": "stack 2 heights", "values": [2, 5, 9] },
+        "s3": { "kind": "stack", "label": "stack 3 heights", "values": [1, 5, 6, 7] }
+      },
+      "frames": [
+        { "msg": "Current heights: 8, 9, 7. Stack 2 is tallest.", "set": { "s2": { "marks": { "2": "active" } } } },
+        { "msg": "Pop stack 2: heights 8, 5, 7. Stack 1 is tallest.", "set": { "s2": { "values": [2, 5], "marks": {} }, "s1": { "marks": { "4": "active" } } } },
+        { "msg": "Pop stack 1: heights 5, 5, 7. Stack 3 is tallest.", "set": { "s1": { "values": [1, 2, 3, 5], "marks": {} }, "s3": { "marks": { "3": "active" } } } },
+        { "msg": "Pop stack 3: heights 5, 5, 6. Pop stack 3 again: 5, 5, 5.", "set": { "s3": { "values": [1, 5], "marks": { "1": "good" } }, "s1": { "marks": { "3": "good" } }, "s2": { "marks": { "1": "good" } } } },
+        { "msg": "All three are 5. Answer: 5.", "set": {} }
+      ]
+    }
+  },
+  {
+    "id": "excel-sheet-column-number",
+    "title": "Excel Sheet Column Number",
+    "difficulty": "Easy",
+    "topics": ["Math", "Strings"],
+    "statement": "Spreadsheet columns are labelled `A, B, ..., Z, AA, AB, ..., AZ, BA, ...`. Given a column title, return its column number (`A = 1`, `Z = 26`, `AA = 27`).\n\nImplement `int titleToNumber(String s)`.",
+    "examples": [
+      { "input": "s = \"A\"", "output": "1" },
+      { "input": "s = \"AB\"", "output": "28" },
+      { "input": "s = \"ZY\"", "output": "701" }
+    ],
+    "constraints": ["1 <= s.length <= 7", "Uppercase letters only"],
+    "hints": ["It is a base-26 number where the digits are 1..26 instead of 0..25."],
+    "approach": "## Base 26\nEach letter is a digit with value `c - 'A' + 1`. Reading left to right, shift the running result by one base-26 place and add the new digit:\n```\nresult = 0\nfor c in s: result = result * 26 + (c - 'A' + 1)\n```\nThe reference reads right to left with powers of 26, which is equivalent. The left-to-right form avoids floating-point `Math.pow`.\n\nExample: `ZY` = 26 * 26 + 25 = 701.",
+    "complexity": { "time": "O(n)", "space": "O(1)" },
+    "videoQuery": "excel sheet column number leetcode java",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass ExcelSheetColumnNumberTest {\n\n  private final ExcelSheetColumnNumber excel = new ExcelSheetColumnNumber();\n\n  @Test\n  void testSingleLetter() {\n    assertEquals(1, excel.titleToNumber(\"A\"));\n    assertEquals(26, excel.titleToNumber(\"Z\"));\n  }\n\n  @Test\n  void testTwoLetters() {\n    assertEquals(28, excel.titleToNumber(\"AB\"));\n    assertEquals(701, excel.titleToNumber(\"ZY\"));\n  }\n\n  @Test\n  void testLong() {\n    assertEquals(2147483647, excel.titleToNumber(\"FXSHRXW\"));\n  }\n}\n",
+    "viz": {
+      "input": "s = \"ZY\"",
+      "panels": {
+        "s": { "kind": "array", "values": ["Z", "Y"] },
+        "state": { "kind": "vars", "values": { "result": 0 } }
+      },
+      "frames": [
+        { "msg": "Z is digit 26. result = 0 * 26 + 26 = 26.", "set": { "s": { "pointers": { "c": 0 }, "marks": { "0": "active" } }, "state": { "values": { "result": 26 } } } },
+        { "msg": "Y is digit 25. result = 26 * 26 + 25 = 701.", "set": { "s": { "pointers": { "c": 1 }, "marks": { "0": "done", "1": "active" } }, "state": { "values": { "result": 701 }, "marks": { "result": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "fibonacci-number",
+    "title": "Fibonacci Number",
+    "topics": ["Dynamic Programming", "Recursion", "Math"],
+    "statement": "The Fibonacci numbers are `F(0) = 0`, `F(1) = 1`, and `F(n) = F(n-1) + F(n-2)` for `n > 1`. Given `n`, return `F(n)`.\n\nImplement `int fib(int n)`.",
+    "examples": [
+      { "input": "n = 2", "output": "1" },
+      { "input": "n = 4", "output": "3" },
+      { "input": "n = 6", "output": "8" }
+    ],
+    "constraints": ["0 <= n <= 30"],
+    "hints": ["Plain recursion recomputes the same values exponentially often.", "Build the values from the bottom up."],
+    "approach": "## Why not plain recursion?\n`fib(n) = fib(n-1) + fib(n-2)` written directly calls `fib(n-2)` twice, `fib(n-3)` three times, and so on: O(2^n) calls.\n\n## Bottom-up DP\nStore `F(0)` and `F(1)`, then fill `F(2), F(3), ... F(n)` in order, each from the previous two. Every value is computed once: O(n).\n\n## O(1) space\nOnly the last two numbers are needed: keep `a, b` and do `a, b = b, a + b`.\n\n(There is also an O(log n) method using matrix exponentiation.)",
+    "complexity": { "time": "O(n)", "space": "O(n), or O(1) with two variables" },
+    "videoQuery": "fibonacci number dynamic programming java nikhil lohia",
+    "viz": {
+      "input": "n = 6",
+      "panels": {
+        "f": { "kind": "array", "label": "F(i)", "values": [0, 1, null, null, null, null, null] }
+      },
+      "frames": [
+        { "msg": "F(0) = 0, F(1) = 1.", "set": { "f": { "marks": { "0": "good", "1": "good" } } } },
+        { "msg": "F(2) = 1 + 0 = 1. F(3) = 1 + 1 = 2.", "set": { "f": { "values": [0, 1, 1, 2, null, null, null], "marks": { "2": "good", "3": "good" } } } },
+        { "msg": "F(4) = 2 + 1 = 3. F(5) = 3 + 2 = 5.", "set": { "f": { "values": [0, 1, 1, 2, 3, 5, null], "marks": { "4": "good", "5": "good" } } } },
+        { "msg": "F(6) = 5 + 3 = 8.", "set": { "f": { "values": [0, 1, 1, 2, 3, 5, 8], "marks": { "4": "active", "5": "active", "6": "good" } } } }
+      ]
+    }
+  },
+  {
+    "id": "fin-kth-largest",
+    "title": "Kth Largest Element in an Array",
+    "difficulty": "Medium",
+    "topics": ["Arrays", "Sorting", "Heaps"],
+    "statement": "Given an integer array `nums` and an integer `k`, return the `k`-th largest element (in sorted order, so duplicates count separately).\n\nImplement `int fingKthLargest(int[] nums, int k)`.",
+    "examples": [
+      { "input": "nums = [3, 2, 1, 5, 6, 4], k = 2", "output": "5" },
+      { "input": "nums = [3, 2, 3, 1, 2, 4, 5, 5, 6], k = 4", "output": "4" }
+    ],
+    "constraints": ["1 <= k <= nums.length <= 10^5"],
+    "hints": ["After sorting, the answer is at index n - k.", "A min-heap of size k keeps only the k largest elements seen."],
+    "approach": "## Sort (the reference)\nSort ascending; the k-th largest is `nums[n - k]`. O(n log n).\n\n## Min-heap of size k\nPush each number into a `PriorityQueue` (min-heap). Whenever it grows past `k`, remove the smallest. At the end the heap holds the `k` largest numbers and its top is the k-th largest. O(n log k), good when k is small.\n\n## Quickselect\nPartition like quicksort, but only recurse into the side that contains index `n - k`. Average O(n).",
+    "complexity": { "time": "O(n log n) sort, O(n log k) heap", "space": "O(1) sort, O(k) heap" },
+    "videoQuery": "kth largest element in an array leetcode java nikhil lohia",
+    "tests": "package leetcode;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass FinKthLargestTest {\n\n  private final FinKthLargest kthLargest = new FinKthLargest();\n\n  @Test\n  void testSecondLargest() {\n    assertEquals(5, kthLargest.fingKthLargest(new int[]{3, 2, 1, 5, 6, 4}, 2));\n  }\n\n  @Test\n  void testWithDuplicates() {\n    assertEquals(4, kthLargest.fingKthLargest(new int[]{3, 2, 3, 1, 2, 4, 5, 5, 6}, 4));\n  }\n\n  @Test\n  void testSingle() {\n    assertEquals(1, kthLargest.fingKthLargest(new int[]{1}, 1));\n  }\n}\n",
+    "viz": {
+      "input": "nums = [3, 2, 1, 5, 6, 4], k = 2",
+      "panels": {
+        "nums": { "kind": "array", "values": [3, 2, 1, 5, 6, 4] }
+      },
+      "frames": [
+        { "msg": "Sort the array ascending.", "set": { "nums": { "values": [1, 2, 3, 4, 5, 6] } } },
+        { "msg": "The largest is at index n - 1 = 5, the 2nd largest at index n - k = 4.", "set": { "nums": { "pointers": { "n-k": 4 }, "marks": { "5": "muted", "4": "good" } } } },
+        { "msg": "Answer: 5.", "set": {} }
+      ]
+    }
+  }
+]

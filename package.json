@@ -1,0 +1,42 @@
+{
+  "name": "interview-prep",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "extract": "node scripts/extract.mjs",
+    "verify": "node scripts/verify-all.mjs",
+    "verify:lc": "node scripts/verify-lc.mjs",
+    "predev": "node scripts/copy-monaco.mjs && node scripts/sync-sources.mjs",
+    "dev": "next dev",
+    "prebuild": "node scripts/copy-monaco.mjs && node scripts/sync-sources.mjs",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@monaco-editor/react": "^4.7.0",
+    "katex": "^0.19.1",
+    "lucide-react": "^1.82.0",
+    "monaco-editor": "^0.58.0",
+    "motion": "^14.14.0",
+    "next": "16.4.6",
+    "postgres": "^3.4.9",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-markdown": "^10.1.0",
+    "rehype-katex": "^7.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}
