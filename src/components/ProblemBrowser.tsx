@@ -1,11 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, CircleDot, Circle, Search, FlaskConical, Clapperboard, X, Code2, Video } from "lucide-react";
+import { CheckCircle2, CircleDot, Circle, Search, FlaskConical, Clapperboard, X, Video } from "lucide-react";
 import type { Difficulty, ProblemSummary, SectionId } from "@/lib/types";
 import { useProgress } from "@/lib/progress";
 import { DifficultyBadge } from "./ui";
 import AccountMenu from "./AccountMenu";
+import AppNav from "./AppNav";
+import { useVideoIds } from "@/lib/videos";
 
 const DIFFS: Difficulty[] = ["Easy", "Medium", "Hard"];
 const PAGE = 100;
@@ -95,6 +97,7 @@ export default function ProblemBrowser({ problems, blind75 }: { problems: Proble
   const limit = paging.sig === sig ? paging.n : PAGE;
   const visible = filtered.slice(0, limit);
 
+  const videoCount = problems.filter((p) => videos.has(p.id)).length;
   const solvedCount = problems.filter((p) => progress[p.id] === "solved").length;
   const toggleTopic = (t: string) => setTopics((cur) => (cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t]));
   const anyFilter = q || topics.length || diff || platform || status !== "all" || videoOnly;
@@ -103,11 +106,8 @@ export default function ProblemBrowser({ problems, blind75 }: { problems: Proble
     <div className="mx-auto w-full max-w-6xl px-3 py-5 sm:px-5 sm:py-8">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-accent">
-            <Code2 size={22} />
-            <span className="text-sm font-semibold uppercase tracking-wider">Java Interview Prep</span>
-          </div>
-          <h1 className="mt-1 text-2xl font-semibold">Practice questions</h1>
+          <AppNav active="coding" />
+          <h1 className="mt-3 text-2xl font-semibold">Coding questions</h1>
           <p className="mt-1 text-sm text-muted">
             Learn the approach, watch it animate step by step, then write and test your own Java solution.
           </p>
@@ -165,7 +165,7 @@ export default function ProblemBrowser({ problems, blind75 }: { problems: Proble
           }`}
         >
           <Video size={15} /> With video
-          <span className="rounded-full bg-panel-2 px-1.5 text-[11px] text-muted">{videos.size}</span>
+          <span className="rounded-full bg-panel-2 px-1.5 text-[11px] text-muted">{videoCount}</span>
         </button>
         {anyFilter ? (
           <button
@@ -250,24 +250,6 @@ export default function ProblemBrowser({ problems, blind75 }: { problems: Proble
       </div>
     </div>
   );
-}
-
-/** Ids of the questions with an attached video; refreshed when the tab becomes visible again. */
-function useVideoIds(): Set<string> {
-  const [ids, setIds] = useState<Set<string>>(() => new Set());
-  useEffect(() => {
-    let live = true;
-    const load = () =>
-      fetch("/api/me/videos", { cache: "no-store" })
-        .then((r) => (r.ok ? r.json() : []))
-        .then((list: string[]) => { if (live) setIds(new Set(list)); })
-        .catch(() => {});
-    const onVisible = () => { if (document.visibilityState === "visible") load(); };
-    load();
-    document.addEventListener("visibilitychange", onVisible);
-    return () => { live = false; document.removeEventListener("visibilitychange", onVisible); };
-  }, []);
-  return ids;
 }
 
 function Select({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: [string, string][] }) {

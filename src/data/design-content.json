@@ -1,0 +1,1785 @@
+{
+  "sd-01-scaling": {
+    "kind": "fundamental",
+    "difficulty": "Easy",
+    "topics": [
+      "Load Balancing",
+      "Caching",
+      "Replication",
+      "Sharding",
+      "CDN"
+    ],
+    "prompt": "You built a web app that runs on a single server. Traffic is about to grow from a few hundred users to millions. Walk me through how you would evolve the architecture step by step, and explain what problem each change solves.",
+    "clarify": [
+      "Is it a website, a mobile app, or both?",
+      "Is the workload read-heavy or write-heavy?",
+      "Is the data relational, and how much of it is there?",
+      "Do users need to be served from more than one region?",
+      "What availability target matters (for example 99.9% or 99.99%)?"
+    ],
+    "functional": [
+      "Serve web and mobile clients through the same API",
+      "Store user data durably",
+      "Serve static assets (images, JS, CSS)"
+    ],
+    "nonFunctional": [
+      "Scale horizontally as traffic grows",
+      "No single point of failure",
+      "Low latency for users in different regions"
+    ],
+    "hints": [
+      "Start by separating the web tier from the data tier so each can scale on its own.",
+      "A load balancer only helps if web servers are stateless. Where does session data go?",
+      "Reads usually outnumber writes. What can take read load off the primary database?",
+      "Static files do not need to touch your servers at all.",
+      "When one database can no longer hold the data or the writes, how do you split it?"
+    ],
+    "keyDecisions": [
+      "Vertical scaling is simple but has a hard ceiling and no failover; horizontal scaling behind a load balancer removes both limits.",
+      "Primary-replica replication sends writes to the primary and spreads reads over replicas, which also gives failover.",
+      "A cache (read-through, with an expiry and eviction policy) absorbs repeated reads; a CDN serves static content close to users.",
+      "Keep the web tier stateless by moving session state to a shared store such as Redis or a NoSQL database.",
+      "Multiple data centres with geo-routing give resilience; data must be replicated between them.",
+      "A message queue decouples producers from consumers so slow work (such as photo processing) scales independently.",
+      "Sharding splits data by a shard key; watch for resharding, hot keys (celebrity problem) and cross-shard joins.",
+      "Add logging, metrics and automation early; they are what keep a large system operable."
+    ],
+    "videoQuery": "scale from zero to millions of users system design"
+  },
+  "sd-02-back-of-the-envelope-estimation": {
+    "kind": "fundamental",
+    "difficulty": "Easy",
+    "topics": [
+      "Estimation",
+      "Capacity Planning"
+    ],
+    "prompt": "Estimate Twitter's queries per second (average and peak) and the media storage it needs over five years. Assume 300 million monthly active users, 50% use it daily, each posts 2 tweets a day, 10% of tweets contain media of about 1 MB, and data is kept for 5 years.",
+    "clarify": [
+      "What precision is expected: order of magnitude or a close figure?",
+      "Should peak be modelled as a multiple of the average?",
+      "Is replication included in the storage figure?",
+      "Should text storage be counted, or only media?"
+    ],
+    "functional": [
+      "Produce QPS, peak QPS and storage estimates",
+      "State every assumption explicitly"
+    ],
+    "nonFunctional": [
+      "Round aggressively so the arithmetic stays simple",
+      "Label units on every number"
+    ],
+    "hints": [
+      "Daily active users = 300 million x 50%. Then multiply by tweets per user per day.",
+      "There are about 100,000 seconds in a day (86,400 rounded up).",
+      "Peak QPS is often taken as twice the average.",
+      "Media per day = tweets per day x 10% x 1 MB; then multiply by 365 x 5."
+    ],
+    "keyDecisions": [
+      "DAU = 150 million; tweets per day = 300 million; average QPS = 300M / 100K, about 3,500; peak about 7,000.",
+      "Media per day = 300M x 10% x 1 MB = 30 TB; five years is about 30 TB x 365 x 5, roughly 55 PB.",
+      "Know the powers of two (KB, MB, GB, TB, PB) and the latency numbers: memory is fast, disk seeks are slow, cross-region round trips cost about 150 ms.",
+      "Availability numbers: 99.9% allows about 8.8 hours of downtime a year; 99.99% about 53 minutes.",
+      "Interviewers care about the process: write assumptions down, round, and label units."
+    ],
+    "videoQuery": "back of the envelope estimation system design interview"
+  },
+  "sd-03-system-design-framework": {
+    "kind": "fundamental",
+    "difficulty": "Easy",
+    "topics": [
+      "Interview Framework"
+    ],
+    "prompt": "You have 45 to 60 minutes to design a news feed system. Before designing anything, describe how you will structure the interview, then apply that structure to the news feed at a high level.",
+    "clarify": [
+      "Is it a mobile app, a web app, or both?",
+      "What are the most important features?",
+      "How is the feed sorted: newest first or ranked?",
+      "How many friends can a user have, and what is the traffic volume?",
+      "Can posts contain images and videos?"
+    ],
+    "functional": [
+      "Publish a post",
+      "See friends' posts in a feed"
+    ],
+    "nonFunctional": [
+      "Feed loads quickly",
+      "Scales to millions of daily users"
+    ],
+    "hints": [
+      "Step 1 (about 3 to 10 minutes): understand the problem and agree on scope. Do not jump to a solution.",
+      "Step 2 (about 10 to 15 minutes): propose a high-level design and get the interviewer's agreement.",
+      "Step 3 (about 10 to 25 minutes): go deep on the parts the interviewer cares about most.",
+      "Step 4 (about 3 to 5 minutes): wrap up with bottlenecks, failure handling and next steps."
+    ],
+    "keyDecisions": [
+      "Ask clarifying questions and write down assumptions before drawing anything.",
+      "Sketch a blueprint with the key components and walk through a few concrete use cases on it.",
+      "Do back-of-the-envelope numbers only when they change a design decision.",
+      "Treat the interviewer as a teammate: think out loud and invite feedback.",
+      "Avoid over-engineering, and do not spend too long on a single component."
+    ],
+    "videoQuery": "framework for system design interviews"
+  },
+  "sd-04-rate-limiter": {
+    "kind": "case",
+    "difficulty": "Medium",
+    "topics": [
+      "Rate Limiting",
+      "Redis",
+      "Algorithms"
+    ],
+    "prompt": "Design a server-side rate limiter for an API that throttles requests by user ID, IP address or other rules. It must work across many API servers.",
+    "clarify": [
+      "Client-side or server-side? A separate service or middleware in the API gateway?",
+      "Throttle by IP, user ID or other properties? Are rules flexible?",
+      "What scale: a startup or a company with millions of users?",
+      "Does it run in a distributed environment?",
+      "Should throttled users be told they were throttled?"
+    ],
+    "functional": [
+      "Limit requests per client according to configurable rules",
+      "Return HTTP 429 with rate-limit headers when a limit is exceeded"
+    ],
+    "nonFunctional": [
+      "Adds very little latency",
+      "Uses little memory",
+      "Works across many servers",
+      "Fault tolerant: if the limiter fails, the API keeps working"
+    ],
+    "hints": [
+      "Compare token bucket, leaking bucket, fixed window counter, sliding window log and sliding window counter.",
+      "Where do counters live so every API server sees the same count? A database is too slow.",
+      "What goes wrong if two servers read and then increment the same counter at once?",
+      "Where are the rules stored, and how do workers pick up changes?"
+    ],
+    "keyDecisions": [
+      "Token bucket is simple, memory efficient and allows short bursts; it is used by Amazon and Stripe.",
+      "Fixed windows let up to twice the limit through at window edges; sliding window counter smooths this cheaply.",
+      "Keep counters in Redis using INCR and EXPIRE; use a Lua script or sorted sets to avoid race conditions.",
+      "Rules are stored as config on disk and cached by workers.",
+      "Return 429 Too Many Requests with X-Ratelimit-Remaining, X-Ratelimit-Limit and X-Ratelimit-Retry-After headers; dropped requests can be queued for later.",
+      "With several data centres, use eventual consistency and route users to the nearest edge."
+    ],
+    "videoQuery": "design a rate limiter system design",
+    "companies": [
+      "Amazon",
+      "Google",
+      "Uber",
+      "Stripe",
+      "Microsoft"
+    ]
+  },
+  "sd-05-consistent-hashing": {
+    "kind": "case",
+    "difficulty": "Medium",
+    "topics": [
+      "Hashing",
+      "Partitioning"
+    ],
+    "prompt": "You are distributing keys across a cluster of cache servers. Servers are added and removed regularly. Design a way to map keys to servers so that very few keys move when the cluster changes.",
+    "clarify": [
+      "How often do servers join or leave?",
+      "Are servers equal in capacity?",
+      "Is it acceptable for a small fraction of keys to move?",
+      "How evenly must the load be spread?"
+    ],
+    "functional": [
+      "Map any key to a server",
+      "Support adding and removing servers"
+    ],
+    "nonFunctional": [
+      "Minimal key movement when servers change",
+      "Even data distribution",
+      "Fast lookups"
+    ],
+    "hints": [
+      "Why does hash(key) mod N break badly when N changes?",
+      "Place both servers and keys on the same hash ring; walk clockwise from a key to find its server.",
+      "With few servers, partitions on the ring are uneven. How can one server own many small slices?",
+      "When a server is added, which keys must move?"
+    ],
+    "keyDecisions": [
+      "mod N hashing remaps most keys whenever N changes, causing a storm of cache misses.",
+      "On a hash ring, a key belongs to the first server clockwise; adding or removing a server only moves keys in one range.",
+      "Virtual nodes (many points per server) balance the load; more virtual nodes give a smaller standard deviation at the cost of more metadata.",
+      "Used by Amazon Dynamo, Cassandra, Discord, Akamai and Google's Maglev load balancer."
+    ],
+    "videoQuery": "consistent hashing explained system design"
+  },
+  "sd-06-key-value-store": {
+    "kind": "case",
+    "difficulty": "Hard",
+    "topics": [
+      "Distributed Storage",
+      "CAP",
+      "Replication",
+      "Consistency"
+    ],
+    "prompt": "Design a distributed key-value store that supports put(key, value) and get(key). Values are small (under 10 KB) and the store must hold big data with high availability.",
+    "clarify": [
+      "How large are keys and values?",
+      "What matters more under a network partition: consistency or availability?",
+      "What consistency level is acceptable: strong or eventual?",
+      "Read-heavy, write-heavy, or balanced?",
+      "Must the system scale automatically as servers are added or removed?"
+    ],
+    "functional": [
+      "put(key, value)",
+      "get(key)"
+    ],
+    "nonFunctional": [
+      "Stores big data",
+      "High availability, even during failures",
+      "Automatic scaling",
+      "Tunable consistency",
+      "Low latency"
+    ],
+    "hints": [
+      "Start from the CAP theorem: which two do you choose, and why?",
+      "How do you partition data and replicate it across servers?",
+      "With replicas, how many must acknowledge a write or answer a read? Look up N, W and R.",
+      "If two replicas accept conflicting writes, how do you detect and resolve the conflict?",
+      "How does each node learn that another node is down?"
+    ],
+    "keyDecisions": [
+      "Partition with consistent hashing and virtual nodes; replicate each key to the next N distinct servers on the ring.",
+      "Quorum consensus: W + R > N gives strong consistency; tune W and R for read- or write-heavy loads.",
+      "Choose eventual consistency for availability; detect conflicts with vector clocks and let the client reconcile.",
+      "Detect failures with a gossip protocol; handle temporary failures with sloppy quorum and hinted handoff.",
+      "Handle permanent failures with anti-entropy using Merkle trees to find out-of-sync ranges quickly.",
+      "Write path: commit log, then memtable, then flushed SSTables; read path: memtable, then Bloom filter, then SSTables."
+    ],
+    "videoQuery": "design a key value store system design",
+    "companies": [
+      "Amazon",
+      "Google"
+    ]
+  },
+  "sd-07-unique-id-generator": {
+    "kind": "case",
+    "difficulty": "Medium",
+    "topics": [
+      "Distributed IDs",
+      "Clocks"
+    ],
+    "prompt": "Design a unique ID generator for a distributed system. IDs must be unique, numeric, fit in 64 bits, roughly ordered by time, and the system must generate over 10,000 IDs per second.",
+    "clarify": [
+      "Must IDs be unique and sortable?",
+      "Does every new record get an ID, and do IDs only go up?",
+      "Numeric only, and what length?",
+      "What throughput is needed?"
+    ],
+    "functional": [
+      "Generate a unique ID on request"
+    ],
+    "nonFunctional": [
+      "64-bit numeric IDs",
+      "Ordered by creation time",
+      "More than 10,000 IDs per second",
+      "No single point of failure"
+    ],
+    "hints": [
+      "Why does a single auto-increment database not work here?",
+      "Compare multi-master replication, UUIDs, a ticket server and Twitter's Snowflake.",
+      "Split the 64 bits into parts. Which parts make an ID unique, and which make it sortable?"
+    ],
+    "keyDecisions": [
+      "Multi-master increments by k: IDs do not sort by time across servers and adding servers is hard.",
+      "UUIDs are simple and need no coordination, but are 128 bits, non-numeric and not time-ordered.",
+      "A ticket server is easy but is a single point of failure.",
+      "Snowflake layout: 1 sign bit, 41 bits of milliseconds since a custom epoch, 5 bits datacenter, 5 bits machine, 12 bits sequence (4,096 IDs per millisecond per machine).",
+      "Clock synchronisation (NTP) matters; consider tuning the bit split for lower concurrency and longer lifetime."
+    ],
+    "videoQuery": "design unique id generator snowflake system design",
+    "companies": [
+      "Twitter",
+      "Amazon"
+    ]
+  },
+  "sd-08-url-shortener": {
+    "kind": "case",
+    "difficulty": "Easy",
+    "topics": [
+      "Hashing",
+      "Base62",
+      "Caching",
+      "Databases"
+    ],
+    "prompt": "Design a URL shortening service like TinyURL: given a long URL it returns a short alias, and visiting the alias redirects to the original URL.",
+    "clarify": [
+      "How short must the alias be?",
+      "What traffic: how many URLs are created per day?",
+      "Which characters are allowed?",
+      "Can short URLs be deleted or updated?",
+      "Do we need click analytics?"
+    ],
+    "functional": [
+      "Shorten: long URL in, short URL out",
+      "Redirect: short URL to the long URL"
+    ],
+    "nonFunctional": [
+      "100 million new URLs a day, about 1,160 writes per second",
+      "Read to write ratio of 10:1",
+      "Stored for 10 years: about 365 billion records",
+      "High availability and low redirect latency"
+    ],
+    "hints": [
+      "Do the numbers: how many characters of [0-9a-zA-Z] are needed for 365 billion URLs?",
+      "301 or 302 redirect: which one lets you count clicks?",
+      "Compare hashing then truncating with base 62 conversion of a unique ID.",
+      "The same long URL may be submitted twice. How do you avoid duplicates?"
+    ],
+    "keyDecisions": [
+      "62^7 is about 3.5 trillion, so 7 characters are enough.",
+      "301 (permanent) reduces server load because browsers cache it; 302 (temporary) sends every click to the server, which allows analytics.",
+      "Hash and truncate (CRC32, MD5, SHA-1) needs collision checks, which a Bloom filter speeds up.",
+      "Base 62 of a unique ID (from a distributed ID generator) has no collisions, but the next URL is guessable.",
+      "Table: id, shortURL, longURL. Put a cache in front of the database for the hot read path.",
+      "Extras: rate limiting, analytics, scaling the web tier, sharding and replicating the database."
+    ],
+    "videoQuery": "design url shortener tinyurl system design",
+    "companies": [
+      "Amazon",
+      "Google",
+      "Microsoft"
+    ]
+  },
+  "sd-09-web-crawler": {
+    "kind": "case",
+    "difficulty": "Medium",
+    "topics": [
+      "Crawling",
+      "Queues",
+      "BFS"
+    ],
+    "prompt": "Design a web crawler for search engine indexing that downloads 1 billion HTML pages per month and keeps them for 5 years.",
+    "clarify": [
+      "What is the purpose: search indexing, data mining, archiving?",
+      "How many pages per month?",
+      "HTML only, or images and PDFs too?",
+      "Should newly added and edited pages be considered?",
+      "How long are pages stored, and how are duplicates handled?"
+    ],
+    "functional": [
+      "Start from seed URLs, download pages, extract links and follow them",
+      "Store page content",
+      "Skip duplicate content"
+    ],
+    "nonFunctional": [
+      "About 400 pages per second, 800 at peak",
+      "About 500 TB a month, 30 PB over 5 years",
+      "Polite: never overload a website",
+      "Robust against bad HTML, traps and crashes",
+      "Extensible to new content types"
+    ],
+    "hints": [
+      "Which traversal fits: BFS or DFS? What goes wrong with naive BFS?",
+      "How do you stop the crawler from hammering one host?",
+      "How do you decide which URLs to crawl first?",
+      "How do you detect duplicate content and already-seen URLs at this scale?"
+    ],
+    "keyDecisions": [
+      "Pipeline: seed URLs, URL frontier, HTML downloader (with a DNS resolver cache), content parser, content-seen check, link extractor, URL filter, URL-seen check, back to the frontier.",
+      "The URL frontier uses front queues for priority (PageRank, traffic, update frequency) and back queues mapped one host per queue for politeness.",
+      "Detect seen content by comparing hashes, and seen URLs with a Bloom filter or a hash table.",
+      "Respect robots.txt (cached), use timeouts, and avoid spider traps by capping URL length.",
+      "Distribute crawling across servers and data centres close to the websites; checkpoint state so crashes can resume.",
+      "Extensible design: plug in modules such as a PNG downloader or a web monitor."
+    ],
+    "videoQuery": "design a web crawler system design",
+    "companies": [
+      "Google",
+      "Amazon"
+    ]
+  },
+  "sd-10-notification-system": {
+    "kind": "case",
+    "difficulty": "Medium",
+    "topics": [
+      "Message Queues",
+      "Push Notifications",
+      "Reliability"
+    ],
+    "prompt": "Design a notification system that sends push notifications (iOS and Android), SMS and email. It sends 10 million mobile pushes, 1 million SMS and 5 million emails a day.",
+    "clarify": [
+      "Which notification types are supported?",
+      "Is it real-time, or is a slight delay acceptable?",
+      "Which devices are supported?",
+      "What triggers notifications: client apps, scheduled jobs on servers?",
+      "Can users opt out?"
+    ],
+    "functional": [
+      "Send iOS push, Android push, SMS and email",
+      "Respect user notification settings and opt-outs",
+      "Support templates"
+    ],
+    "nonFunctional": [
+      "Soft real-time delivery",
+      "No notifications lost",
+      "Scales to tens of millions a day",
+      "Rate limited so users are not flooded"
+    ],
+    "hints": [
+      "Which third-party services deliver each channel (APNs, FCM, Twilio, SendGrid)?",
+      "How do you collect device tokens and contact info at signup?",
+      "What happens if a third-party service is down? Should one channel slow down another?",
+      "How do you avoid sending the same notification twice?"
+    ],
+    "keyDecisions": [
+      "Services call a notification service API, which checks settings and rate limits, then puts messages on one queue per channel.",
+      "Workers per channel pull from queues and call APNs, FCM, the SMS provider or the email provider.",
+      "Persist notifications in a log database and retry failures so none are lost.",
+      "Delivery is at least once; deduplicate with an event ID check.",
+      "Store templates, user settings and device tokens; cache them.",
+      "Track open and click events for analytics; secure the API with appKey and appSecret."
+    ],
+    "videoQuery": "design notification system system design",
+    "companies": [
+      "Amazon",
+      "Meta"
+    ]
+  },
+  "sd-11-news-feed-system": {
+    "kind": "case",
+    "difficulty": "Medium",
+    "topics": [
+      "Fanout",
+      "Caching",
+      "Social Graph"
+    ],
+    "prompt": "Design a news feed like Facebook's: a user publishes posts and sees posts from their friends, newest first. Assume 10 million daily users and up to 5,000 friends each.",
+    "clarify": [
+      "Mobile, web, or both?",
+      "What are the key features: publishing and viewing the feed?",
+      "Sorted by time or by ranking?",
+      "How many friends can a user have, and what traffic?",
+      "Can posts include images and video?"
+    ],
+    "functional": [
+      "Publish a post",
+      "Retrieve the news feed with friends' posts in reverse time order"
+    ],
+    "nonFunctional": [
+      "Feed loads fast",
+      "Handles 10 million DAU",
+      "Celebrities with many followers must not slow the system"
+    ],
+    "hints": [
+      "Split the design into two flows: feed publishing and news feed building.",
+      "Fanout on write versus fanout on read: what are the trade-offs?",
+      "What happens when a celebrity with millions of followers posts?",
+      "What exactly do you store in the feed cache to keep it small?"
+    ],
+    "keyDecisions": [
+      "Publishing: the post service stores the post, the fanout service pushes the post ID to friends' feed caches through a queue and workers.",
+      "Fanout on write makes reads fast but is slow for users with many friends; fanout on read is the opposite.",
+      "Hybrid: fanout on write for most users, fetch celebrity posts on read.",
+      "Feed cache holds only <post_id, user_id> pairs; full posts and users come from their own caches.",
+      "Layered caches: news feed, content, social graph, action (likes, replies) and counters.",
+      "Use a CDN for media, keep web servers stateless, and add authentication and rate limiting."
+    ],
+    "videoQuery": "design news feed system design",
+    "companies": [
+      "Meta",
+      "Google",
+      "Twitter"
+    ]
+  },
+  "sd-12-chat-system": {
+    "kind": "case",
+    "difficulty": "Hard",
+    "topics": [
+      "WebSocket",
+      "Real-time",
+      "Presence",
+      "Key-Value Stores"
+    ],
+    "prompt": "Design a chat app supporting one-on-one and small group chats (up to 100 members), online presence, multiple devices per account and push notifications, for 50 million daily users.",
+    "clarify": [
+      "One-on-one, groups, or both? How big are groups?",
+      "Mobile, web, or both?",
+      "What scale?",
+      "Text only, or attachments too? Message size limit?",
+      "Is end-to-end encryption required?",
+      "How long is chat history kept?"
+    ],
+    "functional": [
+      "Send and receive messages in one-on-one and group chats",
+      "Online and offline status",
+      "Sync across devices",
+      "Push notifications when offline"
+    ],
+    "nonFunctional": [
+      "Low delivery latency",
+      "Messages never lost and delivered in order",
+      "50 million DAU",
+      "Chat history kept forever"
+    ],
+    "hints": [
+      "Compare polling, long polling and WebSockets for server-to-client delivery.",
+      "Which parts are stateful and which can be stateless?",
+      "Chat history is huge, write-heavy and mostly recent reads. Which database fits?",
+      "How do you generate message IDs that keep order within a channel?",
+      "How does a user's presence reach their friends without overwhelming the system?"
+    ],
+    "keyDecisions": [
+      "WebSockets give bidirectional, persistent connections; chat servers are stateful, while login, profile and group services are stateless HTTP.",
+      "Service discovery (for example ZooKeeper) picks the best chat server for each client.",
+      "Store messages in a key-value store such as HBase or Cassandra; key one-on-one messages by message_id and group messages by (channel_id, message_id).",
+      "Message IDs come from a local sequence per channel or a Snowflake-style generator.",
+      "Each device tracks cur_max_message_id to sync new messages; group chats use a per-user inbox (message sync queue) for small groups.",
+      "Presence: heartbeats mark users online; changes fan out through pub/sub channels per friend pair, which works for small groups."
+    ],
+    "videoQuery": "design chat system whatsapp system design",
+    "companies": [
+      "Meta",
+      "OpenAI",
+      "Microsoft"
+    ]
+  },
+  "sd-13-search-autocomplete": {
+    "kind": "case",
+    "difficulty": "Medium",
+    "topics": [
+      "Trie",
+      "Caching",
+      "Data Pipelines"
+    ],
+    "prompt": "Design search autocomplete (typeahead): as a user types, return the top 5 most popular queries that start with the typed prefix. Assume 10 million daily users.",
+    "clarify": [
+      "Does matching only work at the start of the query?",
+      "How many suggestions, and ranked by what?",
+      "Spell check or other languages?",
+      "Lower-case English only?",
+      "How fresh must suggestions be?"
+    ],
+    "functional": [
+      "Return the top 5 suggestions for a prefix, ranked by popularity"
+    ],
+    "nonFunctional": [
+      "Responds within about 100 ms",
+      "Relevant and sorted results",
+      "Scales to about 24,000 QPS, 48,000 at peak",
+      "Highly available"
+    ],
+    "hints": [
+      "Split it into a data gathering service and a query service.",
+      "Which data structure answers prefix queries quickly?",
+      "How can you avoid walking a whole subtree on every keystroke?",
+      "Does the trie need to update in real time, or can it be rebuilt periodically?"
+    ],
+    "keyDecisions": [
+      "A trie with query frequencies at nodes answers prefix queries; limit prefix length and cache the top k queries at each node for O(1) lookups.",
+      "Build the trie offline weekly from analytics logs: aggregators, workers, then a trie database, with a trie cache in memory.",
+      "Store the serialised trie in a document store, or map prefixes to entries in a key-value store.",
+      "Browsers cache results (Cache-Control) and AJAX requests avoid page reloads.",
+      "Filter out offensive suggestions with a filter layer.",
+      "Shard by first letter, or better, by analysing historical data distribution to balance shards."
+    ],
+    "videoQuery": "design search autocomplete typeahead system design",
+    "companies": [
+      "Meta",
+      "Google",
+      "Amazon"
+    ]
+  },
+  "sd-14-youtube": {
+    "kind": "case",
+    "difficulty": "Hard",
+    "topics": [
+      "Video Streaming",
+      "CDN",
+      "Transcoding",
+      "Blob Storage"
+    ],
+    "prompt": "Design a video sharing platform like YouTube: users upload videos and watch them smoothly on any device. Assume 5 million daily users and up to 1 GB per video.",
+    "clarify": [
+      "Which features matter most: upload and watch?",
+      "Which clients: mobile, web, smart TV?",
+      "Which resolutions and formats?",
+      "Is encryption needed? Maximum video size?",
+      "Can we use existing cloud services such as a CDN and blob storage?"
+    ],
+    "functional": [
+      "Upload videos quickly",
+      "Smooth streaming",
+      "Change quality",
+      "International users"
+    ],
+    "nonFunctional": [
+      "High availability, scalability and reliability",
+      "Low infrastructure cost (CDN costs dominate)"
+    ],
+    "hints": [
+      "Split it into two flows: uploading and streaming.",
+      "Why must uploaded videos be transcoded, and into what?",
+      "Transcoding has many steps that depend on each other. How do you model that?",
+      "How do you make uploads of large files fast and resumable?",
+      "Serving every video from a CDN is expensive. Which videos really need it?"
+    ],
+    "keyDecisions": [
+      "Upload flow: original storage (blob), transcoding servers, transcoded storage, CDN; metadata goes to the database and cache through a completion queue.",
+      "Use a DAG of tasks (inspection, encoding to several resolutions, thumbnail, watermark) with a preprocessor, scheduler, resource manager and task workers.",
+      "Stream with adaptive protocols such as MPEG-DASH or HLS so quality follows bandwidth.",
+      "Speed up uploads with parallel chunked uploads, upload centres near users, and pre-signed URLs for safety.",
+      "Save cost: serve popular videos from the CDN and the long tail from your own servers; encode less-watched videos on demand.",
+      "Handle errors: retry recoverable errors, return codes for non-recoverable ones, replicate storage."
+    ],
+    "videoQuery": "design youtube system design",
+    "companies": [
+      "Google",
+      "Apple",
+      "Netflix"
+    ]
+  },
+  "sd-15-google-drive": {
+    "kind": "case",
+    "difficulty": "Hard",
+    "topics": [
+      "File Sync",
+      "Block Storage",
+      "Conflict Resolution"
+    ],
+    "prompt": "Design a cloud file storage and sync service like Google Drive: upload, download, sync across devices, share files and see revisions. Assume 10 million daily users and files up to 10 GB.",
+    "clarify": [
+      "Which features: upload, download, sync, notifications, sharing?",
+      "Mobile and web?",
+      "Which file types, and what size limit?",
+      "Is encryption required?",
+      "How many users?"
+    ],
+    "functional": [
+      "Add, download and sync files across devices",
+      "See file revisions",
+      "Share files",
+      "Notify when files change"
+    ],
+    "nonFunctional": [
+      "Reliability: data loss is unacceptable",
+      "Fast sync",
+      "Low bandwidth use",
+      "High availability"
+    ],
+    "hints": [
+      "Uploading a whole 10 GB file after a one-byte change is wasteful. How do you avoid it?",
+      "Where do file contents and file metadata live, and why separately?",
+      "Two users edit the same file at once. Who wins?",
+      "How do clients learn that a file changed on another device?"
+    ],
+    "keyDecisions": [
+      "Split files into blocks (about 4 MB); upload only changed blocks (delta sync) and compress and encrypt them in the block servers.",
+      "Blocks go to cloud storage (with cold storage for rarely used data); metadata (users, devices, files, versions, blocks) goes to a strongly consistent relational database with a cache.",
+      "Resumable uploads; the first version to be processed wins and the other gets a conflict copy.",
+      "The notification service uses long polling to tell clients about changes; an offline backup queue holds changes for offline clients.",
+      "Save storage by de-duplicating blocks, limiting stored versions and moving old data to cold storage.",
+      "Upload flow: metadata first (status pending), then blocks, then status uploaded and a notification to other clients."
+    ],
+    "videoQuery": "design google drive dropbox system design",
+    "companies": [
+      "Google",
+      "Microsoft",
+      "Amazon",
+      "Dropbox"
+    ]
+  },
+  "sd-16-proximity-service": {
+    "kind": "case",
+    "difficulty": "Hard",
+    "topics": [
+      "Geospatial",
+      "Geohash",
+      "Quadtree",
+      "Read Replicas"
+    ],
+    "prompt": "Design a proximity service like Yelp's \"find nearby restaurants\": return businesses within a given radius of the user's location. Assume 100 million daily users and 200 million businesses.",
+    "clarify": [
+      "Can the user choose the search radius? What is the maximum?",
+      "Can the radius widen automatically when there are few results?",
+      "How quickly must new or edited businesses appear?",
+      "Does the result need to update as the user moves?"
+    ],
+    "functional": [
+      "Return businesses near a location within a radius",
+      "Business owners add, update and delete businesses (visible the next day)",
+      "View business details"
+    ],
+    "nonFunctional": [
+      "Low latency",
+      "Data privacy for location",
+      "About 5,000 search QPS",
+      "High availability with traffic peaks"
+    ],
+    "hints": [
+      "Why is a two-dimensional range query on latitude and longitude slow with ordinary indexes?",
+      "Compare even grids, geohash, quadtree and Google S2.",
+      "Geohash has boundary problems. How do you make sure nearby businesses in a neighbouring cell are found?",
+      "The read load is huge and writes are rare. How does that shape the database?"
+    ],
+    "keyDecisions": [
+      "Two services: a read-heavy location-based service (stateless, behind a load balancer) and a business service for CRUD.",
+      "Geohash turns 2D into a string prefix; search the user's cell plus its 8 neighbours to handle boundaries.",
+      "A quadtree is built in memory at startup and adapts to dense areas; rebuilding takes minutes, so roll out gradually.",
+      "Store a geospatial index table (geohash to business IDs) that fits in memory; scale reads with replicas rather than sharding.",
+      "Cache by geohash (precision 4, 5 and 6 for radii) and cache business objects by ID in Redis.",
+      "Deploy in several regions close to users; filter and rank results by distance."
+    ],
+    "videoQuery": "design proximity service yelp geohash system design",
+    "companies": [
+      "Uber",
+      "Amazon",
+      "Yelp"
+    ]
+  },
+  "sd-17-nearby-friends": {
+    "kind": "case",
+    "difficulty": "Hard",
+    "topics": [
+      "Real-time",
+      "WebSocket",
+      "Pub/Sub",
+      "Geospatial"
+    ],
+    "prompt": "Design a \"nearby friends\" feature: users who opt in can see friends within 5 miles, with distance and a last-updated time. Locations refresh every 30 seconds. Assume 100 million daily users, 10% online at once.",
+    "clarify": [
+      "How close counts as nearby?",
+      "Straight-line distance or travel distance?",
+      "How many users, and how many friends each?",
+      "Should location history be stored?",
+      "Hide friends who have been inactive for more than 10 minutes?"
+    ],
+    "functional": [
+      "See nearby friends with distance and timestamp, updated every few seconds"
+    ],
+    "nonFunctional": [
+      "Low latency for location updates",
+      "Occasional lost points are acceptable",
+      "Eventual consistency is fine",
+      "About 334,000 location updates per second"
+    ],
+    "hints": [
+      "This is like a proximity service, but everything moves. What changes?",
+      "How does a location update reach the right friends without querying a database each time?",
+      "Which component keeps a persistent connection with each client?",
+      "How do you scale the pub/sub layer, and what happens when a server is added?"
+    ],
+    "keyDecisions": [
+      "Clients keep a WebSocket connection to stateful WebSocket servers; a stateless API layer handles friends and profiles.",
+      "Each update goes to a location cache (Redis with TTL), a location history database (Cassandra) and the user's Redis pub/sub channel.",
+      "Each user subscribes to all friends' channels; the WebSocket handler computes distance and pushes only friends within range.",
+      "Scale Redis pub/sub with consistent hashing over a cluster, with service discovery (ZooKeeper) holding the hash ring; resize when traffic is low.",
+      "Draining WebSocket servers lets you deploy without dropping everyone at once.",
+      "For users with many friends or nearby random people, subscribe to geohash-based channels instead."
+    ],
+    "videoQuery": "design nearby friends system design",
+    "companies": [
+      "Meta"
+    ]
+  },
+  "sd-18-google-maps": {
+    "kind": "case",
+    "difficulty": "Hard",
+    "topics": [
+      "Geospatial",
+      "Graphs",
+      "Routing",
+      "Map Tiles"
+    ],
+    "prompt": "Design a simplified Google Maps: user location updates, navigation with ETA and turn-by-turn directions, and map rendering on mobile. Assume 1 billion daily users.",
+    "clarify": [
+      "Which features: location updates, navigation, ETA, map rendering?",
+      "How big is the road data, and do we have access to it?",
+      "Should traffic conditions be considered?",
+      "Driving only, or also walking and transit?",
+      "Should multi-stop routes and business places be supported?"
+    ],
+    "functional": [
+      "Update user location",
+      "Navigation with ETA",
+      "Render the map"
+    ],
+    "nonFunctional": [
+      "High accuracy",
+      "Smooth navigation",
+      "Low data and battery use on phones",
+      "Availability and scale"
+    ],
+    "hints": [
+      "How do you serve the map to billions of phones without rendering it per request?",
+      "The road network is a huge graph. How do you make shortest-path searches tractable?",
+      "Location updates arrive constantly. Do they need to be sent one at a time?",
+      "How do traffic conditions get into the ETA, and how do you reroute users?"
+    ],
+    "keyDecisions": [
+      "Pre-render map tiles per zoom level and serve them from a CDN; clients compute the tile URL from geohash and zoom.",
+      "Split the road graph into routing tiles, organised hierarchically (local, arterial, highway) so routing only loads relevant tiles.",
+      "Batch location updates on the client and send them in bulk; store them in a write-heavy database such as Cassandra and stream them through Kafka.",
+      "Navigation service: geocoding, route planner, shortest path on routing tiles (A* style), ETA service using ML on traffic, then ranking and filters.",
+      "Adaptive ETA: track active users per route and push new routes when traffic changes, using WebSocket or push.",
+      "Location updates feed traffic, live map changes and personalisation."
+    ],
+    "videoQuery": "design google maps system design",
+    "companies": [
+      "Google",
+      "Uber"
+    ]
+  },
+  "sd-19-distributed-message-queue": {
+    "kind": "case",
+    "difficulty": "Hard",
+    "topics": [
+      "Message Queues",
+      "Kafka",
+      "Replication",
+      "Partitioning"
+    ],
+    "prompt": "Design a distributed message queue like Kafka: producers send messages to topics, consumers read them, messages can be consumed repeatedly, and data is kept for two weeks.",
+    "clarify": [
+      "Message format and size: text, kilobytes?",
+      "Can messages be consumed more than once? In order?",
+      "How long is data retained?",
+      "How many producers and consumers?",
+      "Which delivery semantics: at most once, at least once, exactly once?",
+      "Throughput and latency targets?"
+    ],
+    "functional": [
+      "Producers send messages",
+      "Consumers consume messages",
+      "Repeated consumption, in order within a partition",
+      "Retention for two weeks"
+    ],
+    "nonFunctional": [
+      "High throughput or low latency, configurable",
+      "Scalable and distributed",
+      "Persistent and durable"
+    ],
+    "hints": [
+      "Point-to-point versus publish-subscribe: which models do we support?",
+      "How do you scale a topic beyond one machine and still keep ordering?",
+      "Messages are appended and read sequentially. What storage layout makes that fast?",
+      "How do consumers in a group share partitions, and what happens when one leaves?",
+      "How does replication keep data safe without making every write slow?"
+    ],
+    "keyDecisions": [
+      "Topics are split into partitions spread over brokers; ordering is guaranteed within a partition, and the partition key picks the partition.",
+      "Each partition is a write-ahead log split into segments on disk; sequential I/O and the OS page cache make it fast.",
+      "Consumer groups: each partition is read by one consumer in a group; a coordinator handles rebalancing; offsets are committed to state storage.",
+      "Metadata and coordination live in ZooKeeper (or a built-in quorum).",
+      "Replication with leader and followers; in-sync replicas plus ACK=all, 1 or 0 trade durability against latency.",
+      "Batching boosts throughput; delivery semantics come from ACK settings and when offsets are committed.",
+      "Extras: delayed or scheduled messages, message filtering by tag, and pull-based consumers."
+    ],
+    "videoQuery": "design distributed message queue kafka system design",
+    "companies": [
+      "Amazon",
+      "Microsoft",
+      "Confluent"
+    ]
+  },
+  "sd-20-metrics-monitoring-and-alerting-system": {
+    "kind": "case",
+    "difficulty": "Hard",
+    "topics": [
+      "Time Series",
+      "Monitoring",
+      "Alerting",
+      "Streaming"
+    ],
+    "prompt": "Design a metrics monitoring and alerting system for a large company's internal infrastructure: collect CPU, memory, request and queue metrics from 1,000 server pools with 100 machines each, show dashboards, and send alerts.",
+    "clarify": [
+      "Who is it for: internal infrastructure or a SaaS product?",
+      "Which metrics, at what resolution and retention?",
+      "Which alert channels: email, phone, PagerDuty, webhooks?",
+      "Are logs and distributed tracing in scope?"
+    ],
+    "functional": [
+      "Collect operational metrics",
+      "Visualise them on dashboards",
+      "Send alerts through several channels"
+    ],
+    "nonFunctional": [
+      "About 10 million metrics",
+      "Keep raw data 7 days, 1-minute resolution for 30 days, 1-hour resolution for 1 year",
+      "Scalable, low query latency, reliable, flexible"
+    ],
+    "hints": [
+      "What does one data point look like? Which database suits that shape?",
+      "Pull or push: which collection model, and what are the trade-offs?",
+      "If the database is slow or down, how do you avoid losing incoming data?",
+      "Storing a year of raw data is expensive. How do you shrink it?"
+    ],
+    "keyDecisions": [
+      "Data model: metric name, labels (tags), timestamp and value; use a time-series database such as InfluxDB or Prometheus rather than SQL.",
+      "Pull (exporters scraped by collectors with service discovery) versus push (agents push to collectors behind a load balancer); both are used in practice.",
+      "Put Kafka between collectors and the database to absorb spikes and survive database outages; partition by metric name.",
+      "Aggregate on agents, in the ingestion pipeline (Flink) or at query time.",
+      "Downsample old data, use delta and delta-of-delta encoding, and move it to cold storage to cut cost.",
+      "Alerting service loads YAML rules, queries the database, deduplicates and merges alerts, and sends them through a queue to channels; dashboards come from tools like Grafana."
+    ],
+    "videoQuery": "design metrics monitoring alerting system design",
+    "companies": [
+      "Datadog",
+      "Amazon",
+      "Microsoft"
+    ]
+  },
+  "sd-21-ad-click-event-aggregation": {
+    "kind": "case",
+    "difficulty": "Hard",
+    "topics": [
+      "Stream Processing",
+      "MapReduce",
+      "Exactly Once",
+      "Data Pipelines"
+    ],
+    "prompt": "Design an ad click event aggregation system: count clicks per ad over the last M minutes and return the top 100 most-clicked ads per minute, with filtering by attributes. Assume 1 billion clicks a day and data used for billing.",
+    "clarify": [
+      "What is the input format and where does it come from?",
+      "What volume and what peak?",
+      "Which queries: click counts, top N, filters?",
+      "How do we handle late and duplicate events?",
+      "What latency is acceptable for results?"
+    ],
+    "functional": [
+      "Aggregate click counts per ad for the last M minutes",
+      "Return the top 100 ads each minute",
+      "Filter by ip, user_id, country"
+    ],
+    "nonFunctional": [
+      "Correctness is critical: data is used for billing",
+      "Handle delayed and duplicate events",
+      "Robust to partial failures",
+      "End-to-end latency of a few minutes",
+      "10,000 QPS average, 50,000 at peak"
+    ],
+    "hints": [
+      "Should you store raw events, aggregated results, or both?",
+      "How do you structure the aggregation so it scales: think MapReduce.",
+      "Event time or processing time? How do you deal with events that arrive late?",
+      "How do you make sure every click is counted exactly once, even when nodes fail?"
+    ],
+    "keyDecisions": [
+      "Keep both raw data (for replay and recalculation) and aggregated data (for fast queries), in a write-heavy store such as Cassandra.",
+      "Pipeline: log watcher, Kafka, aggregation service (a DAG of map, aggregate and reduce nodes), a second Kafka, then the database.",
+      "Use event time with watermarks for late events; tumbling windows for counts, sliding windows for top N.",
+      "Exactly-once: store the upstream offset with the result atomically, with distributed transactions or idempotent writes.",
+      "Scale with Kafka partitions and more aggregation nodes; split hot ads across more nodes.",
+      "Reconcile with a nightly batch job over raw data (Lambda or Kappa architecture)."
+    ],
+    "videoQuery": "design ad click event aggregation system design",
+    "companies": [
+      "Google",
+      "Meta"
+    ]
+  },
+  "sd-22-hotel-reservation-system": {
+    "kind": "case",
+    "difficulty": "Medium",
+    "topics": [
+      "Transactions",
+      "Concurrency",
+      "Microservices",
+      "Idempotency"
+    ],
+    "prompt": "Design a hotel reservation system for a chain like Marriott: show hotel and room details, reserve and cancel rooms, and let admins manage hotels. Assume 5,000 hotels, 1 million rooms and up to 10% overbooking.",
+    "clarify": [
+      "What scale: hotels, rooms, reservations per day?",
+      "Do customers pay at booking or at the hotel?",
+      "Is booking via the website and app only?",
+      "Can customers cancel?",
+      "Is overbooking allowed?",
+      "Do customers book a room type or a specific room?"
+    ],
+    "functional": [
+      "Show hotel and room information",
+      "Reserve a room type",
+      "Cancel a reservation",
+      "Admins manage hotels and rooms",
+      "Support overbooking"
+    ],
+    "nonFunctional": [
+      "High concurrency: many people booking the same room on a busy day",
+      "Moderate latency is acceptable"
+    ],
+    "hints": [
+      "How do you model availability: per room, or per room type per date?",
+      "A user double-clicks Book. How do you avoid two reservations?",
+      "Two users book the last room at once. Pessimistic locking, optimistic locking or a database constraint?",
+      "In a microservice design, how do reservation and payment stay consistent?"
+    ],
+    "keyDecisions": [
+      "Use a relational database: the workload is read-heavy and reservations need ACID transactions.",
+      "Track inventory in a room_type_inventory table: hotel_id, room_type_id, date, total_inventory, total_reserved.",
+      "Make reservations idempotent with a reservation_id generated before submission and a unique constraint.",
+      "Handle concurrency with optimistic locking (a version column) or a database check constraint; pessimistic locking hurts throughput.",
+      "Shard by hotel_id; add a Redis inventory cache for reads, with the database as the source of truth.",
+      "Across services, use two-phase commit or the saga pattern (or keep reservation and payment in one database)."
+    ],
+    "videoQuery": "design hotel reservation system design",
+    "companies": [
+      "Airbnb",
+      "Booking.com",
+      "Amazon"
+    ]
+  },
+  "sd-23-distributed-email-service": {
+    "kind": "case",
+    "difficulty": "Hard",
+    "topics": [
+      "Email Protocols",
+      "Storage",
+      "Search",
+      "Real-time"
+    ],
+    "prompt": "Design a large-scale email service like Gmail: send and receive email, fetch and filter mail, search, and protect against spam, for 1 billion users.",
+    "clarify": [
+      "How many users?",
+      "Which features: send, receive, fetch, mark read, folders, search, anti-spam?",
+      "How do users connect: web and mobile?",
+      "Are attachments supported, and how large?"
+    ],
+    "functional": [
+      "Send and receive email",
+      "Fetch all emails and filter by read or unread",
+      "Search by subject, sender and body",
+      "Anti-spam and anti-virus"
+    ],
+    "nonFunctional": [
+      "Reliability: no email lost",
+      "High availability through replication",
+      "Scalability",
+      "Flexibility to add features"
+    ],
+    "hints": [
+      "Traditional mail servers use SMTP, POP and IMAP on a single machine. Why does that not scale?",
+      "Look at the access pattern: reads are per user, recent mail is read most, and data is huge.",
+      "How does a new email reach a user who is online right now?",
+      "Search is per mailbox and write-heavy. Does a general search cluster fit?"
+    ],
+    "keyDecisions": [
+      "Web servers handle HTTP for the web app; real-time servers use WebSockets to push new mail.",
+      "Outgoing mail: load balancer, web servers, validation, an outgoing queue, then SMTP workers that check spam and virus; failures are retried.",
+      "Incoming mail: SMTP servers, an incoming queue, mail processing workers (spam, virus, filters), storage, then real-time push or later fetch.",
+      "Metadata in a NoSQL store partitioned by user_id (for example Bigtable or Cassandra) with user_id and email_id keys; attachments in object storage; a distributed cache for recent mail.",
+      "Deliverability: dedicated IPs, warming up IPs, SPF, DKIM and DMARC, and handling bounces and complaints.",
+      "Search: Elasticsearch is easy to adopt; a custom LSM-based per-user index scales better."
+    ],
+    "videoQuery": "design email service gmail system design",
+    "companies": [
+      "Google",
+      "Microsoft"
+    ]
+  },
+  "sd-24-s3-like-object-storage": {
+    "kind": "case",
+    "difficulty": "Hard",
+    "topics": [
+      "Object Storage",
+      "Erasure Coding",
+      "Replication",
+      "Metadata"
+    ],
+    "prompt": "Design an object storage service like Amazon S3: buckets, upload and download of objects of any size, versioning and listing, with 100 PB of data and six nines of durability.",
+    "clarify": [
+      "Which features: buckets, upload, download, versioning, listing?",
+      "Typical object sizes: small files and huge files?",
+      "How much data per year?",
+      "Durability and availability targets?",
+      "Is storage cost a concern?"
+    ],
+    "functional": [
+      "Create buckets",
+      "Upload and download objects",
+      "Version objects",
+      "List objects in a bucket (like aws s3 ls)"
+    ],
+    "nonFunctional": [
+      "100 PB added per year",
+      "99.9999% durability and 99.99% availability",
+      "Low storage cost while staying reliable"
+    ],
+    "hints": [
+      "Separate metadata (mutable) from object data (immutable). Why does that help?",
+      "Storing billions of small files directly on a filesystem wastes inodes and disk blocks. What can you do instead?",
+      "Replication versus erasure coding: what does each cost in storage and latency?",
+      "How do you verify that stored data has not been silently corrupted?"
+    ],
+    "keyDecisions": [
+      "Components: API service, identity and access management, data store for object bytes, metadata store for buckets and object metadata.",
+      "The data store has a placement service (cluster map, heartbeats) and data nodes; primary writes replicate to secondaries.",
+      "Pack small objects into large read-write files; track (file name, offset, size) for each object UUID in a local database.",
+      "Three-way replication gives about six nines; erasure coding (such as 8+4) gives higher durability at 50% overhead but slower access.",
+      "Detect corruption with checksums per object and per file.",
+      "Shard the metadata by hash of bucket and object name; listing needs a denormalised table or merging across shards. Large uploads use multipart upload; versioning adds an object_version column; deleted objects are cleaned up by garbage collection."
+    ],
+    "videoQuery": "design s3 object storage system design",
+    "companies": [
+      "Amazon",
+      "Microsoft"
+    ]
+  },
+  "sd-25-real-time-gaming-leaderboard": {
+    "kind": "case",
+    "difficulty": "Medium",
+    "topics": [
+      "Redis",
+      "Sorted Sets",
+      "Real-time"
+    ],
+    "prompt": "Design a leaderboard for a mobile game: players earn points for each match won, the top 10 players are shown, and each player can see their own rank and the players near them. Assume 5 million daily users and 25 million monthly users.",
+    "clarify": [
+      "How is the score calculated?",
+      "Are all players on the leaderboard?",
+      "Is there a time segment, such as a monthly tournament?",
+      "How are ties broken?",
+      "Must updates be real time?"
+    ],
+    "functional": [
+      "Display the top 10 players",
+      "Show a user's rank",
+      "Show players four places above and below a user"
+    ],
+    "nonFunctional": [
+      "Real-time score updates",
+      "Scalable, available and reliable",
+      "Peak about 2,500 score updates per second"
+    ],
+    "hints": [
+      "Ranking with SQL (ORDER BY on millions of rows) is slow. Which data structure keeps scores sorted?",
+      "Should game clients post their own scores?",
+      "How large is the data in memory for 25 million players?",
+      "If you outgrow one Redis node, how do you shard while still finding the global top 10?"
+    ],
+    "keyDecisions": [
+      "Use a Redis sorted set (skip list): ZINCRBY to add points, ZREVRANGE for the top 10, ZREVRANK for a user's rank, all O(log n).",
+      "Only the game service updates scores, never the client, to prevent cheating.",
+      "25 million entries need roughly 650 MB, so one Redis node fits; persist with a replica and keep a MySQL table for recovery.",
+      "Create a new sorted set per month, such as leaderboard_feb_2021.",
+      "Larger scale: fixed partitions by score range (finding rank needs counts of higher partitions) or hash partitions (scatter-gather for top k).",
+      "Break ties by timestamp; alternatives include NoSQL such as DynamoDB with write sharding."
+    ],
+    "videoQuery": "design real time gaming leaderboard redis system design",
+    "companies": [
+      "Amazon",
+      "Meta"
+    ]
+  },
+  "sd-26-payment-system": {
+    "kind": "case",
+    "difficulty": "Hard",
+    "topics": [
+      "Payments",
+      "Idempotency",
+      "Reconciliation",
+      "Distributed Transactions"
+    ],
+    "prompt": "Design the payment backend for an e-commerce site like Amazon: accept payments from buyers through a payment service provider and pay out to sellers, handling 1 million transactions a day.",
+    "clarify": [
+      "Which payment options: cards, PayPal, bank transfer?",
+      "Do we process cards ourselves or use a third-party processor like Stripe?",
+      "Do we store card data?",
+      "Is it global, with multiple currencies?",
+      "How many transactions per day?",
+      "Do we pay sellers too?"
+    ],
+    "functional": [
+      "Pay-in: receive money from customers",
+      "Pay-out: send money to sellers"
+    ],
+    "nonFunctional": [
+      "Reliability and fault tolerance: failed payments handled carefully",
+      "Reconciliation between internal services and external providers",
+      "About 10 transactions per second: correctness, not throughput, is the challenge"
+    ],
+    "hints": [
+      "Which components take part: payment service, payment executor, PSP, card schemes, ledger, wallet?",
+      "Why should you avoid handling card data yourself?",
+      "A network timeout happens after charging. How do you avoid charging twice?",
+      "How do you find out that your records and the bank's records disagree?"
+    ],
+    "keyDecisions": [
+      "Flow: payment event, payment service (risk check), payment executor, PSP, card schemes; then update the wallet and the ledger.",
+      "Use the PSP's hosted payment page so card data never touches your servers (PCI DSS).",
+      "Idempotency key (often the order ID) on every request; double-entry ledger where every debit has a matching credit.",
+      "Retries with exponential backoff, a retry queue and a dead-letter queue; exactly once = at least once (retries) + at most once (idempotency).",
+      "Nightly reconciliation compares settlement files from the PSP with the ledger; mismatches are fixed automatically or manually.",
+      "Handle long payment flows with webhooks or polling; keep distributed data consistent with replication and Raft; prevent fraud with address verification and 3D Secure."
+    ],
+    "videoQuery": "design payment system system design",
+    "companies": [
+      "Stripe",
+      "Amazon",
+      "PayPal"
+    ]
+  },
+  "sd-27-digital-wallet": {
+    "kind": "case",
+    "difficulty": "Hard",
+    "topics": [
+      "Distributed Transactions",
+      "Event Sourcing",
+      "Consistency"
+    ],
+    "prompt": "Design the backend of a digital wallet that supports balance transfers between users, processing 1 million transfers per second, with strict correctness and reproducibility of every balance.",
+    "clarify": [
+      "Only transfers between wallets inside our system?",
+      "What throughput is needed?",
+      "Is correctness required: transactional guarantees?",
+      "Must we be able to reproduce historical balances for audits?",
+      "What availability target?"
+    ],
+    "functional": [
+      "Transfer money between two wallets in the system"
+    ],
+    "nonFunctional": [
+      "1,000,000 transactions per second",
+      "Availability of 99.99%",
+      "Transactional correctness",
+      "Reproducibility: rebuild any balance by replaying data"
+    ],
+    "hints": [
+      "One Redis node cannot handle the load. How do you shard balances?",
+      "A transfer touches two shards. How do you keep it atomic?",
+      "Compare two-phase commit, try-confirm-cancel and saga.",
+      "Auditors want to know how a balance came to be. What should you store: the balance or the history?"
+    ],
+    "keyDecisions": [
+      "Shard accounts across many nodes; a transfer touches two shards, so it is a distributed transaction.",
+      "2PC locks resources and has a coordinator single point of failure; TC/C runs two independent local transactions with compensation; saga runs steps in order with compensating rollbacks.",
+      "Event sourcing: store immutable commands and events; state (balances) is derived by replaying events, giving reproducibility and audit.",
+      "CQRS: one writer of state, many read-only views built from the event stream.",
+      "Speed up with local file storage, memory-mapped files and periodic snapshots.",
+      "Make the event-sourcing nodes reliable with Raft replication; coordinate cross-partition transfers with a distributed saga or TC/C on top."
+    ],
+    "videoQuery": "design digital wallet system design",
+    "companies": [
+      "PayPal",
+      "Stripe"
+    ]
+  },
+  "sd-28-stock-exchange": {
+    "kind": "case",
+    "difficulty": "Hard",
+    "topics": [
+      "Low Latency",
+      "Matching Engine",
+      "Event Sourcing",
+      "Market Data"
+    ],
+    "prompt": "Design an electronic stock exchange: clients place and cancel limit orders, orders are matched in real time, and market data is published. Assume 100 stocks, 1 billion orders a day and very low, predictable latency.",
+    "clarify": [
+      "Which securities: stocks only?",
+      "Which order types: limit only, or also market and conditional orders?",
+      "Is after-hours trading supported?",
+      "What scale: how many symbols and orders a day?",
+      "Is risk checking required, and what kind?",
+      "Which latency target matters: average or tail?"
+    ],
+    "functional": [
+      "Place and cancel limit orders",
+      "Match orders in real time",
+      "Publish real-time market data (order book, candlesticks)",
+      "Risk checks such as daily volume limits"
+    ],
+    "nonFunctional": [
+      "At least 99.99% availability",
+      "Fault tolerance with fast recovery",
+      "Millisecond-level latency with a focus on the 99th percentile",
+      "Security: KYC and DDoS protection"
+    ],
+    "hints": [
+      "Trace the critical path of an order. Which components must be on it and which can be moved off it?",
+      "Which data structure makes order book operations O(1)?",
+      "Network hops and disk writes are slow. How can the critical path avoid them?",
+      "How do you make the matching engine deterministic and recoverable?"
+    ],
+    "keyDecisions": [
+      "Trading flow: client gateway, order manager (risk checks, wallet), sequencer, matching engine; executions go back through the sequencer to market data and reporting, which are off the critical path.",
+      "Order book: price levels in a map, each a doubly linked list of orders, plus a map from order ID to order, so place, match and cancel are O(1).",
+      "Low latency: put everything on one server and communicate through mmap shared memory (an event store); single-threaded, pinned application loops avoid context switches.",
+      "The sequencer stamps every order and execution with a sequence number, making the matching engine deterministic and replayable (event sourcing).",
+      "High availability with hot-warm matching engines replaying the same events, and Raft across servers for fault tolerance.",
+      "Market data publisher builds candlesticks and order books in ring buffers; fairness via multicast and colocation; protect the gateway against DDoS."
+    ],
+    "videoQuery": "design stock exchange system design",
+    "companies": [
+      "Robinhood",
+      "Coinbase"
+    ]
+  },
+  "sd-29-uber": {
+    "source": "added",
+    "kind": "case",
+    "number": 29,
+    "title": "Design a Ride-Sharing Service (Uber)",
+    "difficulty": "Hard",
+    "topics": [
+      "Geospatial",
+      "Real-time",
+      "Matching",
+      "Distributed Locks"
+    ],
+    "companies": [
+      "Uber",
+      "Microsoft",
+      "Amazon",
+      "Google"
+    ],
+    "prompt": "Design a ride-sharing service like Uber: riders request a ride, get matched with a nearby driver, and both see each other's location until the trip ends.",
+    "clarify": [
+      "Which features matter most: fare estimate, matching, live tracking, payments?",
+      "How many riders and drivers, and how often do drivers send their location?",
+      "How fast must matching be?",
+      "Can a driver receive several requests at once?",
+      "Are pooled rides or scheduled rides in scope?"
+    ],
+    "functional": [
+      "Get a fare estimate for a pickup and destination",
+      "Request a ride and be matched with a nearby driver",
+      "Drivers accept or decline and share their location",
+      "Live location for both sides during the trip"
+    ],
+    "nonFunctional": [
+      "Matching within seconds, at most a minute",
+      "Strong consistency: one driver per ride, one request per driver at a time",
+      "Handle about 400,000 location updates per second at peak",
+      "High availability at peak demand"
+    ],
+    "hints": [
+      "Estimate the driver location write rate first. Which store can absorb it?",
+      "How do you find available drivers within 2 km of a point quickly?",
+      "Two riders' matchers pick the same driver at the same moment. How do you prevent a double assignment?",
+      "A driver ignores a request. How does the system move on to the next driver?",
+      "What happens to ride requests if a matching server crashes at peak?"
+    ],
+    "keyDecisions": [
+      "Keep live driver locations in memory in a geospatial index (Redis GEO or geohash/quadtree), sharded by region, with TTLs so offline drivers drop out.",
+      "Drivers send updates every few seconds; adapt the frequency to movement and trip state to cut load.",
+      "The matching service queries nearby available drivers, ranks them by ETA and offers the ride to one at a time.",
+      "A distributed lock per driver with a TTL equal to the accept timeout prevents offering one driver to two riders.",
+      "Ride requests go through a durable queue partitioned by region so no request is lost when a worker fails.",
+      "Riders, drivers, fares and rides live in a database; the ride row is updated conditionally so a ride is assigned only once."
+    ],
+    "videoQuery": "design uber ride sharing system design"
+  },
+  "sd-30-instagram": {
+    "source": "added",
+    "kind": "case",
+    "number": 30,
+    "title": "Design Instagram",
+    "difficulty": "Medium",
+    "topics": [
+      "Media Storage",
+      "CDN",
+      "News Feed",
+      "Fanout"
+    ],
+    "companies": [
+      "Meta",
+      "Microsoft",
+      "Amazon"
+    ],
+    "prompt": "Design a photo and video sharing app like Instagram: users post media, follow each other, and scroll a feed of posts from the people they follow.",
+    "clarify": [
+      "Photos only, or videos too? What size limit?",
+      "How is the feed ordered: newest first or ranked?",
+      "How many users and posts per day?",
+      "Are likes, comments, stories or search in scope?",
+      "How quickly must a new post appear in followers' feeds?"
+    ],
+    "functional": [
+      "Create a post with a photo or video and a caption",
+      "Follow and unfollow users",
+      "See a feed of posts from followed users, newest first"
+    ],
+    "nonFunctional": [
+      "Feed loads in under 500 ms",
+      "Media loads fast worldwide",
+      "Eventual consistency for feeds is fine",
+      "About 500 million daily users, 100 million posts a day, read-heavy",
+      "Uploaded media is never lost"
+    ],
+    "hints": [
+      "Should a multi-gigabyte video go through your API servers?",
+      "What processing does an uploaded photo or video need before it can be shown?",
+      "Compare fan-out on write with fan-out on read. Which suits most users?",
+      "An account with 100 million followers posts. What happens with fan-out on write?",
+      "What exactly do you store in each user's feed cache?"
+    ],
+    "keyDecisions": [
+      "Clients upload straight to object storage with pre-signed URLs (multipart for large videos); a processing pipeline resizes photos and transcodes videos.",
+      "All media is served through a CDN, with adaptive bitrate streaming for video.",
+      "Posts live in a wide-column store keyed by user and time; follows are indexed both ways.",
+      "Hybrid fan-out: push post ids into followers' Redis feed caches for normal users; merge celebrity posts in at read time.",
+      "Feed caches hold only post ids, capped in length; inactive users get their feed built on demand.",
+      "Cursor-based pagination keeps the feed stable as new posts arrive."
+    ],
+    "videoQuery": "design instagram system design"
+  },
+  "sd-31-ticketmaster": {
+    "source": "added",
+    "kind": "case",
+    "number": 31,
+    "title": "Design Ticketmaster",
+    "difficulty": "Medium",
+    "topics": [
+      "Booking",
+      "Concurrency",
+      "Distributed Locks",
+      "Search",
+      "Waiting Room"
+    ],
+    "companies": [
+      "Amazon",
+      "Google",
+      "Meta"
+    ],
+    "prompt": "Design an event ticketing service like Ticketmaster: users find events, pick seats and buy tickets, including during huge on-sales where millions of people want a few thousand seats.",
+    "clarify": [
+      "Do users pick specific seats, or just a section?",
+      "How long can a user hold seats while paying?",
+      "What peak traffic should a popular on-sale handle?",
+      "Is search across events in scope?",
+      "Do we handle payments ourselves or through a provider?"
+    ],
+    "functional": [
+      "View events and seat maps with availability",
+      "Search events",
+      "Reserve seats for a few minutes and complete the purchase"
+    ],
+    "nonFunctional": [
+      "No seat is ever sold twice",
+      "Browsing and search are fast and highly available",
+      "Survive about 10 million users arriving for one event",
+      "Fair to users during on-sales"
+    ],
+    "hints": [
+      "Where do you record that a seat is held while someone types their card number?",
+      "Why is holding a database lock during checkout a bad idea?",
+      "How does an abandoned checkout release its seats automatically?",
+      "Millions of users click Buy at 10:00:00. How do you protect the booking service and stay fair?"
+    ],
+    "keyDecisions": [
+      "Tickets and bookings live in a relational database so the final booking is a transaction that checks the seat is still held for this user.",
+      "Seat holds use a status with an expiry, or a Redis lock with a TTL (about 10 minutes), so abandoned checkouts release seats automatically.",
+      "Payments go through a provider with an idempotency key; the ticket is marked booked only after payment succeeds.",
+      "A virtual waiting room (a queue ordered by arrival) admits users in batches during big on-sales.",
+      "Event pages and seat maps are cached heavily; seat availability updates are pushed or polled.",
+      "Search uses Elasticsearch fed by change data capture."
+    ],
+    "videoQuery": "design ticketmaster system design"
+  },
+  "sd-32-distributed-cache": {
+    "source": "added",
+    "kind": "case",
+    "number": 32,
+    "title": "Design a Distributed Cache",
+    "difficulty": "Medium",
+    "topics": [
+      "Caching",
+      "Consistent Hashing",
+      "Replication",
+      "LRU"
+    ],
+    "companies": [
+      "Google",
+      "Amazon"
+    ],
+    "prompt": "Design a distributed in-memory cache like Redis or Memcached that stores about 1 TB of data across many machines and serves 100,000 requests per second with millisecond latency.",
+    "clarify": [
+      "What operations: get, set, delete, TTLs?",
+      "How much data and how many requests per second?",
+      "Is losing cached data on a crash acceptable?",
+      "Which eviction policy?",
+      "Do replicas need to be strongly consistent?"
+    ],
+    "functional": [
+      "get, set with TTL, and delete",
+      "Entries expire after their TTL",
+      "Evict least recently used entries when memory is full"
+    ],
+    "nonFunctional": [
+      "About 1 ms latency, under 10 ms worst case",
+      "Highly available; losing some data is acceptable",
+      "About 1 TB and 100,000 requests per second, and growing",
+      "Eventual consistency between replicas"
+    ],
+    "hints": [
+      "Design a single node first: which data structures give O(1) get, set and LRU eviction?",
+      "How are keys spread across nodes so adding a node moves few keys?",
+      "What happens when a node dies?",
+      "One key is read 1 million times a second. What breaks, and how do you fix it?",
+      "A popular key expires and 10,000 requests miss at once. What then?"
+    ],
+    "keyDecisions": [
+      "Each node uses a hash map plus a doubly linked list for O(1) LRU; expiry is checked lazily and swept in the background.",
+      "Consistent hashing with virtual nodes, computed in the client library, maps keys to nodes.",
+      "Each shard has a primary and asynchronous replicas; a config service (ZooKeeper or etcd) tracks membership and promotes replicas on failure.",
+      "Hot keys are replicated under suffixed keys or kept in a local in-process cache.",
+      "Prevent stampedes with a recompute lock, jittered TTLs or refresh-ahead.",
+      "Applications typically use cache-aside and invalidate on writes."
+    ],
+    "videoQuery": "design distributed cache system design"
+  },
+  "sd-33-google-docs": {
+    "source": "added",
+    "kind": "case",
+    "number": 33,
+    "title": "Design Google Docs",
+    "difficulty": "Hard",
+    "topics": [
+      "Real-time Collaboration",
+      "Operational Transformation",
+      "CRDT",
+      "WebSocket"
+    ],
+    "companies": [
+      "Google"
+    ],
+    "prompt": "Design a collaborative document editor like Google Docs, where several people edit the same document at the same time and see each other's changes and cursors live.",
+    "clarify": [
+      "How many people can edit one document at once?",
+      "Is offline editing in scope?",
+      "Do we need version history?",
+      "Rich text, or plain text is fine for the interview?",
+      "What latency should collaborators see?"
+    ],
+    "functional": [
+      "Create and edit documents",
+      "Multiple users edit concurrently and see changes live",
+      "See collaborators' cursors and presence"
+    ],
+    "nonFunctional": [
+      "All editors converge to the same document",
+      "Edits appear for others within about 100 ms",
+      "Acknowledged edits are never lost",
+      "Millions of documents, up to about 100 editors per document"
+    ],
+    "hints": [
+      "Two users type at the same position at the same time. What should the result be, and how do both clients agree?",
+      "Why not just send the whole document on every change?",
+      "What is operational transformation, and what is a CRDT?",
+      "Should all editors of one document connect to the same server?",
+      "Loading a document with a million edits in its history must be fast. How?"
+    ],
+    "keyDecisions": [
+      "Clients apply edits locally at once and send operations (insert, delete) with the version they were based on over a WebSocket.",
+      "All editors of a document connect to the same collaboration server (routed by doc id), which orders and transforms operations (OT) and broadcasts them.",
+      "CRDTs are the alternative: no central ordering needed, better for offline and peer-to-peer, but more memory.",
+      "Operations are appended to a durable log before acknowledging; periodic snapshots make loading fast.",
+      "Cursor and presence updates share the connection but are not stored.",
+      "Documents are sharded across collaboration servers; on failure another server reloads the snapshot plus log."
+    ],
+    "videoQuery": "design google docs collaborative editing system design"
+  },
+  "sd-34-job-scheduler": {
+    "source": "added",
+    "kind": "case",
+    "number": 34,
+    "title": "Design a Distributed Job Scheduler",
+    "difficulty": "Hard",
+    "topics": [
+      "Scheduling",
+      "Queues",
+      "Idempotency",
+      "Fault Tolerance"
+    ],
+    "companies": [
+      "Amazon",
+      "Google",
+      "Microsoft"
+    ],
+    "prompt": "Design a distributed job scheduler, like a company-wide cron or Airflow, that runs jobs once at a given time or on a recurring schedule, with retries, at up to 10,000 job runs per second.",
+    "clarify": [
+      "One-off jobs, recurring jobs, or both?",
+      "How precise must start times be?",
+      "What do jobs run: HTTP calls, containers, scripts?",
+      "Is it acceptable for a job to run twice in rare cases?",
+      "Do jobs depend on other jobs?"
+    ],
+    "functional": [
+      "Schedule jobs to run once or on a cron schedule",
+      "Execute jobs with parameters and a retry policy",
+      "View job status and run history"
+    ],
+    "nonFunctional": [
+      "Jobs start within about 2 seconds of their scheduled time",
+      "At-least-once execution; no job silently lost",
+      "Highly available and durable",
+      "About 10,000 runs per second at peak"
+    ],
+    "hints": [
+      "Separate the job definition from each execution. Why?",
+      "How do you find jobs due in the next second without scanning everything?",
+      "A worker crashes in the middle of a job. How does the job still complete?",
+      "Exactly once is very hard. What do you offer instead, and what must job authors do?"
+    ],
+    "keyDecisions": [
+      "Store job definitions and executions separately; create the next execution of a cron job when the current one is scheduled.",
+      "Index executions by time bucket so a watcher can fetch everything due in the next few minutes.",
+      "The watcher puts due executions on a delay queue (SQS delay, a Redis sorted set or a timer service) for second-level precision.",
+      "Workers claim executions with a conditional update and a lease; expired leases let another worker retry, giving at-least-once.",
+      "Jobs are written to be idempotent, using the execution id as an idempotency key.",
+      "Retries use exponential backoff; failures after the last attempt raise alerts."
+    ],
+    "videoQuery": "design distributed job scheduler system design"
+  },
+  "sd-35-food-delivery": {
+    "source": "added",
+    "kind": "case",
+    "number": 35,
+    "title": "Design a Food Delivery Service (DoorDash)",
+    "difficulty": "Hard",
+    "topics": [
+      "Marketplace",
+      "Geospatial",
+      "Workflows",
+      "Dispatch"
+    ],
+    "companies": [
+      "Amazon",
+      "DoorDash",
+      "Uber"
+    ],
+    "prompt": "Design a food delivery platform like DoorDash: customers order from nearby restaurants, restaurants prepare the food, and couriers pick it up and deliver it while customers track the order.",
+    "clarify": [
+      "Which parties do we design for: customers, restaurants, couriers, all three?",
+      "How many orders per day, and when are the peaks?",
+      "Is payment in scope?",
+      "How is a courier chosen: nearest, or timed to when the food is ready?",
+      "Can a courier carry several orders?"
+    ],
+    "functional": [
+      "Search nearby restaurants and view menus",
+      "Place and pay for an order",
+      "Restaurants accept orders and mark them ready",
+      "Assign a courier, who picks up and delivers",
+      "Track the order and courier live"
+    ],
+    "nonFunctional": [
+      "Search and menus under 500 ms",
+      "Orders and payments never lost or duplicated",
+      "Courier assigned within a minute; tracking every few seconds",
+      "About 10 million orders a day with lunch and dinner peaks"
+    ],
+    "hints": [
+      "Which data changes rarely and can be cached heavily?",
+      "An order goes through many states over 45 minutes. How do you drive it reliably?",
+      "The customer taps Order twice on a bad connection. How do you avoid two orders?",
+      "When should the courier be dispatched: when the order is placed, or later?"
+    ],
+    "keyDecisions": [
+      "Restaurant search uses a geo-aware index (Elasticsearch) and cached menus.",
+      "Orders and payments live in a relational database; an idempotency key makes order creation safe to retry.",
+      "An order state machine, run on a workflow engine or an event queue, moves the order through its states and handles timeouts.",
+      "Dispatch matches couriers by ETA to the restaurant against the food-ready time, and can batch orders; a short lock prevents double assignment.",
+      "Courier locations go to an in-memory geospatial store; customers get updates over WebSocket or polling.",
+      "State changes are published as events (outbox pattern) to restaurants, couriers and notifications."
+    ],
+    "videoQuery": "design food delivery doordash system design"
+  },
+  "sd-36-llm-chat-service": {
+    "source": "added",
+    "kind": "case",
+    "number": 36,
+    "title": "Design ChatGPT (LLM Chat Service)",
+    "difficulty": "Hard",
+    "topics": [
+      "LLM Serving",
+      "Streaming",
+      "GPU Scheduling",
+      "Rate Limiting"
+    ],
+    "companies": [
+      "OpenAI",
+      "Anthropic",
+      "Google"
+    ],
+    "prompt": "Design a chat service like ChatGPT: users hold conversations with a large language model, replies stream back token by token, and the service runs on a limited pool of expensive GPUs.",
+    "clarify": [
+      "How many users and messages per day?",
+      "Is one model served, or several sizes?",
+      "What time-to-first-token is expected?",
+      "Are tools, file uploads or image generation in scope?",
+      "Are there free and paid plans with different limits?"
+    ],
+    "functional": [
+      "Start conversations and send messages",
+      "Stream the model's reply as it is generated",
+      "Browse and continue past conversations"
+    ],
+    "nonFunctional": [
+      "Time to first token under about 1 second",
+      "Graceful behaviour under overload: queue or reject, never crash",
+      "About 100 million daily users",
+      "GPUs are the main cost and must stay busy",
+      "Per-user, per-plan rate limits"
+    ],
+    "hints": [
+      "Where is the real bottleneck: web servers, the database, or the GPUs?",
+      "How does the reply reach the browser while it is still being generated?",
+      "How can one GPU serve many users at once?",
+      "Demand doubles for an hour. GPUs take minutes to add. What do users see?",
+      "The conversation no longer fits in the model's context window. What do you send?"
+    ],
+    "keyDecisions": [
+      "Replies stream over Server-Sent Events (or WebSocket) as tokens are generated; the full reply is saved when done.",
+      "The chat service saves messages, builds the prompt from recent history within the context window, and runs moderation.",
+      "An inference router sends requests to GPU model servers, which use continuous batching to share each forward pass across many requests.",
+      "KV cache memory limits concurrency; paged attention and prefix caching use it efficiently.",
+      "A priority queue in front of inference, token-based rate limits and load shedding keep the service stable under spikes.",
+      "Conversations and messages live in a wide-column store keyed by conversation id; usage is tracked for limits and billing."
+    ],
+    "videoQuery": "design chatgpt llm serving system design"
+  },
+  "sd-37-tinder": {
+    "source": "added",
+    "kind": "case",
+    "number": 37,
+    "title": "Design Tinder",
+    "difficulty": "Medium",
+    "topics": [
+      "Geospatial",
+      "Consistency",
+      "Bloom Filters",
+      "Recommendations"
+    ],
+    "companies": [
+      "Tinder",
+      "Meta"
+    ],
+    "prompt": "Design a dating app like Tinder: users see a stack of nearby profiles that fit their preferences, swipe right or left, and are notified when two people like each other.",
+    "clarify": [
+      "How many users and swipes per day?",
+      "Which preferences filter the stack: distance, age, gender?",
+      "Must a match be detected instantly?",
+      "Can users ever see a profile they already swiped on?",
+      "Is chat between matches in scope?"
+    ],
+    "functional": [
+      "Create a profile with preferences",
+      "See a stack of nearby matching profiles",
+      "Swipe right or left",
+      "Get notified on a mutual match"
+    ],
+    "nonFunctional": [
+      "A mutual like is always detected, exactly once",
+      "Stack loads in under 300 ms",
+      "Already-swiped profiles are not shown again",
+      "About 20 million daily users and 2 billion swipes a day"
+    ],
+    "hints": [
+      "Estimate the swipe write rate. What kind of store fits?",
+      "Two users swipe right on each other in the same millisecond. Can your design miss the match?",
+      "How do you avoid showing profiles already swiped on, without a huge lookup per profile?",
+      "How do you build a user's stack fast?"
+    ],
+    "keyDecisions": [
+      "Swipes go to a write-optimised store (Cassandra or DynamoDB); about 25,000 writes per second.",
+      "Store both users' swipes on each other under one key built from the sorted pair, and write-and-check atomically, so concurrent mutual likes always create one match.",
+      "Build stacks from a geo index (geohash or Elasticsearch geo queries) filtered by both users' preferences, and precompute them for active users.",
+      "Filter out already-swiped profiles with a per-user set or a Bloom filter.",
+      "Push notifications announce matches; photos are served from object storage through a CDN."
+    ],
+    "videoQuery": "design tinder system design"
+  }
+}

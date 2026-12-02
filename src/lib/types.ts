@@ -179,3 +179,66 @@ export interface CustomTest {
   code: string;
   createdAt: string;
 }
+
+// ------------------------------------------------------------------ system design
+
+export interface DesignSummary {
+  id: string;
+  /** Chapter number in the notes */
+  number: number;
+  title: string;
+  /** "fundamental" chapters teach a technique; "case" chapters are full design questions */
+  kind: "fundamental" | "case";
+  /** "notes": a chapter from ../system-design-notes; "added": a popular question written for this app */
+  source: "notes" | "added";
+  difficulty: Difficulty;
+  topics: string[];
+  /** Companies candidates report being asked this at */
+  companies: string[];
+  images: number;
+}
+
+export interface Design extends DesignSummary {
+  prompt: string;
+  clarify: string[];
+  functional: string[];
+  nonFunctional: string[];
+  hints: string[];
+  keyDecisions: string[];
+  videoQuery: string;
+  /** The chapter notes as markdown, images pointing at /design-img */
+  notes: string;
+  /** Second-level headings of the notes, for the outline */
+  sections: string[];
+}
+
+/** What a person saves for one design question. */
+export interface DesignWork {
+  answer: Record<string, string>;
+  diagram: { nodes: DiagramNode[]; edges: DiagramEdge[] };
+  updatedAt?: string;
+}
+
+export interface DiagramNode {
+  id: string;
+  kind: string;
+  label: string;
+  x: number;
+  y: number;
+  /** Free text shown under the label, e.g. "Redis, 3 replicas" */
+  note?: string;
+  /** Sticky notes and groups can be resized */
+  w?: number;
+  h?: number;
+}
+
+export interface DiagramEdge {
+  id: string;
+  source: string;
+  target: string;
+  sourceHandle?: string | null;
+  targetHandle?: string | null;
+  label?: string;
+  /** Dashed edges for async flows (queues, events) */
+  dashed?: boolean;
+}

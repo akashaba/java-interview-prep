@@ -73,11 +73,12 @@ function subscribe(cb: () => void) {
 
 export function useProgress() {
   const all = useSyncExternalStore(subscribe, () => snapshot, () => EMPTY);
-  const mark = useCallback((id: string, state: ProgressState) => {
-    if (snapshot[id] === "solved" && state === "attempted") return;
+  /** Solved never drops back to attempted unless force is set (an explicit "mark as not done"). */
+  const mark = useCallback((id: string, state: ProgressState, force = false) => {
+    if (!force && snapshot[id] === "solved" && state === "attempted") return;
     snapshot = { ...snapshot, [id]: state };
     emit();
-    fetch("/api/me/progress", { method: "POST", body: JSON.stringify({ id, state }) }).catch(() => {});
+    fetch("/api/me/progress", { method: "POST", body: JSON.stringify({ id, state, force }) }).catch(() => {});
   }, []);
   return { all, mark };
 }

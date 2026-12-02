@@ -1,4 +1,5 @@
 import { getProblem } from "@/lib/problems";
+import { getDesign, isDesignId } from "@/lib/design";
 import { getVideo, parseYouTubeId, setVideo } from "@/lib/store";
 import { requireUser } from "@/lib/auth";
 
@@ -12,12 +13,13 @@ export async function GET(req: Request, ctx: RouteContext<"/api/problems/[id]/vi
   const user = await requireUser();
   if (user instanceof Response) return user;
   const { id } = await ctx.params;
-  const p = getProblem(id);
+  // System design questions share this endpoint (and the per-user video store).
+  const p = getProblem(id) ?? getDesign(id);
   if (!p) return Response.json({ error: "Unknown problem" }, { status: 404 });
   const key = process.env.YOUTUBE_API_KEY;
   const saved = await getVideo(user.id, id);
   if (saved) return Response.json({ videoId: saved, source: "saved", canSearch: Boolean(key) });
-  if (p.video) return Response.json({ videoId: p.video, source: "content", canSearch: Boolean(key) });
+  if ("video" in p && p.video) return Response.json({ videoId: p.video, source: "content", canSearch: Boolean(key) });
 
   const wantSearch = new URL(req.url).searchParams.get("search") === "1";
   if (key && wantSearch) {
@@ -47,7 +49,7 @@ export async function PUT(req: Request, ctx: RouteContext<"/api/problems/[id]/vi
   const user = await requireUser();
   if (user instanceof Response) return user;
   const { id } = await ctx.params;
-  if (!getProblem(id)) return Response.json({ error: "Unknown problem" }, { status: 404 });
+  if (!getProblem(id) && !isDesignId(id)) return Response.json({ error: "Unknown problem" }, { status: 404 });
   const { url } = (await req.json()) as { url?: string };
   if (!url) {
     await setVideo(user.id, id, null);

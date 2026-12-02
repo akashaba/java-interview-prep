@@ -1,10 +1,10 @@
 import "server-only";
 import crypto from "node:crypto";
-import type { CustomTest } from "./types";
+import type { CustomTest, DesignWork } from "./types";
 
 import { kv } from "./kv";
 
-/** What a person saves: progress, code per question, custom tests and attached videos. */
+/** What a person saves: progress, code per question, custom tests, attached videos and system design work. */
 
 export type ProgressState = "solved" | "attempted";
 
@@ -12,9 +12,9 @@ export async function getProgress(user: string): Promise<Record<string, Progress
   return (await kv.all(user, "progress")) as Record<string, ProgressState>;
 }
 
-export async function setProgress(user: string, problemId: string, state: ProgressState): Promise<void> {
-  // Never downgrade a solved question back to attempted.
-  if (state === "attempted" && (await kv.get(user, "progress", problemId)) === "solved") return;
+export async function setProgress(user: string, problemId: string, state: ProgressState, force = false): Promise<void> {
+  // Never downgrade a solved question back to attempted, unless the person asked for it.
+  if (!force && state === "attempted" && (await kv.get(user, "progress", problemId)) === "solved") return;
   await kv.set(user, "progress", problemId, state);
 }
 
@@ -77,6 +77,28 @@ export async function setVideo(user: string, problemId: string, videoId: string 
   else await kv.del(user, "video", problemId);
 }
 
+export async function getDesignWork(user: string, designId: string): Promise<DesignWork | null> {
+  return ((await kv.get(user, "design", designId)) as DesignWork | undefined) ?? null;
+}
+
+export async function setDesignWork(user: string, designId: string, work: DesignWork | null): Promise<void> {
+  if (work) await kv.set(user, "design", designId, { ...work, updatedAt: new Date().toISOString() });
+  else await kv.del(user, "design", designId);
+}
+
+/** Rough shape check for design work coming from a client or a backup file. */
+export function isDesignWork(w: unknown): w is DesignWork {
+  if (!w || typeof w !== "object") return false;
+  const x = w as DesignWork;
+  return (
+    typeof x.answer === "object" && x.answer !== null &&
+    Object.values(x.answer).every((v) => typeof v === "string") &&
+    typeof x.diagram === "object" && x.diagram !== null &&
+    Array.isArray(x.diagram.nodes) && Array.isArray(x.diagram.edges) &&
+    x.diagram.nodes.length <= 500 && x.diagram.edges.length <= 1000
+  );
+}
+
 // ---------------------------------------------------------------- export / import
 
 export interface Backup {
@@ -87,6 +109,7 @@ export interface Backup {
   code: Record<string, string>;
   tests: Record<string, CustomTest[]>;
   videos: Record<string, string>;
+  designs?: Record<string, DesignWork>;
 }
 
 export async function exportAll(user: string): Promise<Backup> {
@@ -98,12 +121,13 @@ export async function exportAll(user: string): Promise<Backup> {
     code: (await kv.all(user, "code")) as Record<string, string>,
     tests: (await kv.all(user, "tests")) as Record<string, CustomTest[]>,
     videos: (await kv.all(user, "video")) as Record<string, string>,
+    designs: (await kv.all(user, "design")) as Record<string, DesignWork>,
   };
 }
 
-/** Merges a backup in: solved wins over attempted, imported code and videos replace, tests are added unless already present. */
-export async function importAll(user: string, b: Partial<Backup>): Promise<{ progress: number; code: number; tests: number; videos: number }> {
-  const n = { progress: 0, code: 0, tests: 0, videos: 0 };
+/** Merges a backup in: solved wins over attempted, imported code, videos and designs replace, tests are added unless already present. */
+export async function importAll(user: string, b: Partial<Backup>): Promise<{ progress: number; code: number; tests: number; videos: number; designs: number }> {
+  const n = { progress: 0, code: 0, tests: 0, videos: 0, designs: 0 };
   for (const [id, st] of Object.entries(b.progress ?? {})) {
     if (st !== "solved" && st !== "attempted") continue;
     await setProgress(user, id, st);
@@ -124,9 +148,14 @@ export async function importAll(user: string, b: Partial<Backup>): Promise<{ pro
     n.tests += add.length;
   }
   for (const [id, v] of Object.entries(b.videos ?? {})) {
-    if (typeof v !== "string" || !/^[w-]{11}$/.test(v)) continue;
+    if (typeof v !== "string" || !/^[\w-]{11}$/.test(v)) continue;
     await setVideo(user, id, v);
     n.videos++;
+  }
+  for (const [id, w] of Object.entries(b.designs ?? {})) {
+    if (!isDesignWork(w) || JSON.stringify(w).length > 500_000) continue;
+    await setDesignWork(user, id, w);
+    n.designs++;
   }
   return n;
 }

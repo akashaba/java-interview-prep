@@ -18,7 +18,20 @@ For every question you get:
 - **Solution**: the reference solution from the repo (hidden until you choose to see it)
 - **Editor + tests**: a Java editor with a starter stub. Run the tests, and add your own JUnit tests
 
-Questions can be searched by name or topic and filtered by topic, difficulty, platform and solved status. Progress and your code are saved on the server (locally: `data/user-data.json`).
+Questions can be searched by name or topic and filtered by topic, difficulty, platform, solved status and whether a video is attached. Progress and your code are saved on the server (locally: `data/user-data.json`).
+
+## System design
+
+The **System Design** section (switch at the top of the page, or `/design`) has 37 questions: the 28 chapters from `../system-design-notes` (3 fundamentals and 25 case studies), plus 9 popular big tech questions written for this app (Uber, Instagram, Ticketmaster, distributed cache, Google Docs, job scheduler, food delivery, ChatGPT, Tinder; notes in `src/data/design-notes/`). Questions show the companies candidates report being asked them at, and can be filtered by company. Each one has:
+
+- **Question**: the interview prompt, questions to ask the interviewer, requirements and progressive hints
+- **Explanation**: the key decisions a strong answer covers (hidden until you choose to see them)
+- **Notes**: the full chapter notes with their diagrams, and a jump-to-section menu
+- **Video**: attach any YouTube walkthrough, as for coding questions
+- **Diagram**: a canvas to build your design from parts (clients, load balancer, cache, databases, queues...). Click or drag parts in, connect them by dragging between the dots, select a part or connection to rename it, add details or make it dashed (asynchronous)
+- **Written answer**: boxes for requirements, estimation, API, data model, high-level design, deep dive and trade-offs
+
+Your diagram and answer are saved as you work and are included in Export progress. Mark a question as done from its header.
 
 ## Requirements
 
@@ -26,6 +39,7 @@ Questions can be searched by name or topic and filtered by topic, difficulty, pl
 - A JDK (17 or newer; 21 recommended) with `java` and `javac` on `PATH`, or `JAVA_HOME` set
 - `../java-solutions` next to this folder (or set `JAVA_SOLUTIONS_DIR`)
 - `../leetcode` next to this folder (or set `LEETCODE_DIR`)
+- `../system-design-notes` next to this folder (or set `DESIGN_NOTES_DIR`)
 
 No Maven or JUnit download is needed: the app ships a small JUnit-compatible layer (`java-runner/`) that runs the repo's existing `@Test` classes.
 
@@ -41,7 +55,7 @@ npm run dev
 
 Then open http://localhost:3000.
 
-`npm run dev` first copies the Monaco editor into `public/` (so the editor works offline) and regenerates the question lists from `../java-solutions` and `../leetcode` (the LeetCode part is written to the git-ignored `generated/` folder).
+`npm run dev` first copies the Monaco editor into `public/` (so the editor works offline) and regenerates the question lists from `../java-solutions`, `../leetcode` and `../system-design-notes` (written to `generated/`, plus the design diagrams as WebP in `public/design-img/`). Without those folders the committed copies are used.
 
 ## Hosting it online
 
@@ -80,6 +94,9 @@ On a question's **Tests** tab, click **Add test**. The editor is pre-filled with
 | `scripts/extract.mjs` | Reads `../java-solutions` and writes `src/data/problems.generated.json` (code, tests, starter stubs) |
 | `src/data/content/batch-*.json` | Hand-written content per question: statement, explanation, hints, animation frames, extra tests |
 | `scripts/extract-leetcode.mjs` | Reads `../leetcode` and writes `generated/lc/*.json` and `generated/lc-index.json` |
+| `scripts/extract-design.mjs` | Reads `../system-design-notes` and writes `generated/design/` (notes as markdown) and `public/design-img/` (diagrams resized to WebP) |
+| `src/data/design-content.json` | Interview material per design chapter: prompt, questions to ask, requirements, hints, key decisions, difficulty, topics |
+| `src/components/design/` | The design page (`DesignWorkspace.tsx`), the diagram builder (`DesignCanvas.tsx`, built on React Flow) and its parts (`palette.ts`) |
 | `scripts/verify-lc.mjs` | Runs every LeetCode reference solution against its generated tests and writes `src/data/lc-verified.json` (`npm run verify:lc`, about 1.5 hours; `--only id1,id2` for a few) |
 | `src/data/translations/*.json` | English title, statement and explanation for the Chinese-only problems, keyed by `section/folder name` |
 | `src/components/anim/` | The step player (`StepPlayer.tsx`), the Framer Motion panels (`panels.tsx`) and trace-to-scene conversion (`trace-scene.ts`) |

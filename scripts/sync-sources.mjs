@@ -1,4 +1,5 @@
 // Refreshes everything the app needs from the sibling source folders, when they exist:
+//   ../system-design-notes -> generated/design and public/design-img
 //   ../java-solutions -> src/data/problems.generated.json and vendor/java-solutions/src/main/java
 //   ../leetcode       -> generated/
 // A clone of this repo without those folders (e.g. on the host) keeps the committed copies.
@@ -25,3 +26,6 @@ if (fs.existsSync(solutions)) {
 
 if (fs.existsSync(leetcode)) run("extract-leetcode.mjs");
 else console.log("leetcode folder not found; using the committed generated/ data.");
+
+// ../system-design-notes -> generated/design and public/design-img (the script skips itself when the folder is missing)
+run("extract-design.mjs");

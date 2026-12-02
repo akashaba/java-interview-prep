@@ -1,0 +1,413 @@
+[
+  {
+    "id": "sd-01-scaling",
+    "number": 1,
+    "title": "Scale from Zero to Millions of Users",
+    "folder": "01. Scaling",
+    "sections": [
+      "Introduction",
+      "Section 1: Single Server Setup",
+      "Section 2: Database Separation",
+      "Section 3: Vertical vs Horizontal Scaling",
+      "Section 4: Load Balancer",
+      "Section 5: Database Replication",
+      "Section 6: Caching",
+      "Section 7: Content Delivery Network (CDN)",
+      "Section 8: Stateless Web Tier",
+      "Section 9: Multi-Data Center Setup",
+      "Section 10: Message Queue",
+      "Section 11: Logging, Metrics, and Automation",
+      "Section 12: Database Scaling",
+      "Conclusion"
+    ],
+    "images": 12
+  },
+  {
+    "id": "sd-02-back-of-the-envelope-estimation",
+    "number": 2,
+    "title": "Back-of-the-Envelope Estimation",
+    "folder": "02. Back Of the Envelope Estimation",
+    "sections": [
+      "Introduction",
+      "Section 1: Key Concepts",
+      "Section 2: Example Estimation - Twitter QPS and Storage Requirements",
+      "Section 3: Tips for Effective Estimation"
+    ],
+    "images": 1
+  },
+  {
+    "id": "sd-03-system-design-framework",
+    "number": 3,
+    "title": "A Framework for System Design Interviews",
+    "folder": "03. System Design Framework",
+    "sections": [
+      "Introduction",
+      "Step 1: Understand the Problem and Establish Design Scope",
+      "Step 2: Propose High-Level Design and Get Buy-In",
+      "Step 3: Design Deep Dive",
+      "Step 4: Wrap-Up",
+      "Best Practices",
+      "Time Management"
+    ],
+    "images": 0
+  },
+  {
+    "id": "sd-04-rate-limiter",
+    "number": 4,
+    "title": "Design a Rate Limiter",
+    "folder": "04. Rate Limiter",
+    "sections": [
+      "Introduction",
+      "Benefits of Rate Limiting",
+      "Step 1: Understanding the Problem",
+      "Step 2: High-Level Design",
+      "Step 3: Rate Limiting Algorithms",
+      "High-Level Architecture",
+      "Advanced Considerations"
+    ],
+    "images": 8
+  },
+  {
+    "id": "sd-05-consistent-hashing",
+    "number": 5,
+    "title": "Design Consistent Hashing",
+    "folder": "05. Consistent Hashing",
+    "sections": [
+      "Introduction",
+      "The Rehashing Problem",
+      "Consistent Hashing",
+      "Challenges and Solutions",
+      "Affected Keys",
+      "Benefits of Consistent Hashing",
+      "Real-World Applications"
+    ],
+    "images": 10
+  },
+  {
+    "id": "sd-06-key-value-store",
+    "number": 6,
+    "title": "Design a Key-Value Store",
+    "folder": "06. Key-Value Store",
+    "sections": [
+      "Introduction",
+      "Single Server Key-Value Store",
+      "Distributed Key-Value Store",
+      "System Components",
+      "Write and Read Paths",
+      "Final Architecture"
+    ],
+    "images": 17
+  },
+  {
+    "id": "sd-07-unique-id-generator",
+    "number": 7,
+    "title": "Design a Unique ID Generator in Distributed Systems",
+    "folder": "07. Unique-Id Generator",
+    "sections": [
+      "Introduction",
+      "Step 1: Understanding the Problem",
+      "Step 2: High-Level Design Options",
+      "Step 4: Additional Considerations"
+    ],
+    "images": 5
+  },
+  {
+    "id": "sd-08-url-shortener",
+    "number": 8,
+    "title": "Design a URL Shortener",
+    "folder": "08. URL Shortener",
+    "sections": [
+      "Introduction",
+      "Step 1: High-Level Design",
+      "Step 2: Deep Dive into Design",
+      "Additional Considerations"
+    ],
+    "images": 7
+  },
+  {
+    "id": "sd-09-web-crawler",
+    "number": 9,
+    "title": "Design a Web Crawler",
+    "folder": "09. Web Crawler",
+    "sections": [
+      "Introduction",
+      "Step 1: Understanding the Problem",
+      "Step 2: High-Level Design",
+      "Step 3: Deep Dive into Key Components",
+      "Step 4: Wrap Up"
+    ],
+    "images": 4
+  },
+  {
+    "id": "sd-10-notification-system",
+    "number": 10,
+    "title": "Design a Notification System",
+    "folder": "10. Notification System",
+    "sections": [
+      "Introduction",
+      "Step 1: Understanding the Problem",
+      "Step 2: High-Level Design",
+      "Step 3: Design Deep Dive",
+      "Key Optimizations"
+    ],
+    "images": 6
+  },
+  {
+    "id": "sd-11-news-feed-system",
+    "number": 11,
+    "title": "Design a News Feed System",
+    "folder": "11. News Feed System",
+    "sections": [
+      "Introduction",
+      "Step 1: Understanding the Problem",
+      "Step 2: High-Level Design",
+      "Step 3: Design Deep Dive",
+      "News Feed Retrieval Deep Dive",
+      "Key Optimizations"
+    ],
+    "images": 5
+  },
+  {
+    "id": "sd-12-chat-system",
+    "number": 12,
+    "title": "Design a Chat System",
+    "folder": "12. Chat System",
+    "sections": [
+      "Introduction",
+      "Step 1: Understanding the Problem",
+      "Step 2: High-Level Design",
+      "Step 3: Design Deep Dive",
+      "Additional Considerations"
+    ],
+    "images": 16
+  },
+  {
+    "id": "sd-13-search-autocomplete",
+    "number": 13,
+    "title": "Design a Search Autocomplete System",
+    "folder": "13. Search Autocomplete",
+    "sections": [
+      "Introduction",
+      "Step 1: Understanding the Problem",
+      "Step 2: High-Level Design",
+      "Step 3: Design Deep Dive",
+      "Step 4: Advanced Features"
+    ],
+    "images": 9
+  },
+  {
+    "id": "sd-14-youtube",
+    "number": 14,
+    "title": "Design YouTube",
+    "folder": "14. Youtube",
+    "sections": [
+      "Introduction",
+      "Step 1: Understand the Problem and Scope",
+      "Step 2: High-Level Design",
+      "Step 3: Design Deep Dive",
+      "System Optimizations",
+      "Error Handling"
+    ],
+    "images": 14
+  },
+  {
+    "id": "sd-15-google-drive",
+    "number": 15,
+    "title": "Design Google Drive",
+    "folder": "15. Google Drive",
+    "sections": [
+      "Introduction",
+      "Step 1: Understanding the Problem",
+      "Step 2: High-Level Design",
+      "Step 3: Design Deep Dive"
+    ],
+    "images": 9
+  },
+  {
+    "id": "sd-16-proximity-service",
+    "number": 16,
+    "title": "Proximity Service",
+    "folder": "16. Proximity Service",
+    "sections": [
+      "Introduction",
+      "Step 1: Understanding the Problem and Establishing Scope",
+      "Step 2: High-Level Design",
+      "Step 3: Algorithms for Fetching Nearby Businesses",
+      "Tradeoff Comparison",
+      "Step 4: Scaling the Database and Caching Strategy",
+      "Step 5: Deployment Strategy and Final Architecture",
+      "Steps to Retrieve Nearby Businesses",
+      "Key Optimizations",
+      "References"
+    ],
+    "images": 15
+  },
+  {
+    "id": "sd-17-nearby-friends",
+    "number": 17,
+    "title": "Nearby Friends",
+    "folder": "17. Nearby Friends",
+    "sections": [
+      "Introduction",
+      "Step 1: Understand the Problem and Establish Design Scope",
+      "Step 2: Propose High-Level Design and Get Buy-In",
+      "Step 3: Design Deep Dive",
+      "Step 4: Wrap Up"
+    ],
+    "images": 10
+  },
+  {
+    "id": "sd-18-google-maps",
+    "number": 18,
+    "title": "Google Maps",
+    "folder": "18. Google Maps",
+    "sections": [
+      "Introduction",
+      "Step 1: Understand the Problem and Establish Design Scope",
+      "Step 2: Propose High-Level Design and Get Buy-In",
+      "Step 3: Design Deep Dive",
+      "Step 4: Wrap Up"
+    ],
+    "images": 22
+  },
+  {
+    "id": "sd-19-distributed-message-queue",
+    "number": 19,
+    "title": "Distributed Message Queue",
+    "folder": "19. Distributed Message Queue",
+    "sections": [
+      "Introduction",
+      "Step 1: Understand the Problem and Establish Design Scope",
+      "Step 2: Propose High-Level Design and Get Buy-In",
+      "Step 3: Design Deep Dive",
+      "Step 4: Wrap Up"
+    ],
+    "images": 35
+  },
+  {
+    "id": "sd-20-metrics-monitoring-and-alerting-system",
+    "number": 20,
+    "title": "Metrics Monitoring and Alerting System",
+    "folder": "20. Metrics Monitoring and Alerting System",
+    "sections": [
+      "Introduction",
+      "Step 1: Understand the Problem and Establish Design Scope",
+      "Step 2: Propose High-Level Design and Get Buy-In",
+      "Step 3: Design Deep Dive",
+      "Step 4: Wrap up"
+    ],
+    "images": 22
+  },
+  {
+    "id": "sd-21-ad-click-event-aggregation",
+    "number": 21,
+    "title": "Ad Click Event Aggregation",
+    "folder": "21. Ad Click Event Aggregation",
+    "sections": [
+      "Introduction",
+      "Step 1: Understand the Problem and Establish Design Scope",
+      "Step 2: Propose High-Level Design and Get Buy-In",
+      "Step 3: Design Deep Dive",
+      "Step 4: Wrap up"
+    ],
+    "images": 29
+  },
+  {
+    "id": "sd-22-hotel-reservation-system",
+    "number": 22,
+    "title": "Hotel Reservation System",
+    "folder": "22. Hotel Reservation System",
+    "sections": [
+      "Introduction",
+      "Step 1: Understand the Problem and Establish Design Scope",
+      "Step 2: Propose High-Level Design and Get Buy-In",
+      "Step 3: Design Deep Dive",
+      "Step 4: Wrap Up"
+    ],
+    "images": 17
+  },
+  {
+    "id": "sd-23-distributed-email-service",
+    "number": 23,
+    "title": "Distributed Email Service",
+    "folder": "23. Distributed Email Service",
+    "sections": [
+      "Introduction",
+      "Step 1: Understand the Problem and Establish Design Scope",
+      "Step 2: Propose High-Level Design and Get Buy-In",
+      "Step 3: Design Deep Dive",
+      "Step 4: Wrap Up"
+    ],
+    "images": 14
+  },
+  {
+    "id": "sd-24-s3-like-object-storage",
+    "number": 24,
+    "title": "S3-like Object Storage",
+    "folder": "24. S3-like Object Storage",
+    "sections": [
+      "Introduction",
+      "Step 1: Understand the Problem and Establish Design Scope",
+      "Step 2: Propose High-Level Design and Get Buy-In",
+      "Step 3: Design Deep Dive",
+      "Step 4: Wrap Up"
+    ],
+    "images": 23
+  },
+  {
+    "id": "sd-25-real-time-gaming-leaderboard",
+    "number": 25,
+    "title": "Real-time Gaming Leaderboard",
+    "folder": "25. Real-time Gaming Leaderboard",
+    "sections": [
+      "Introduction",
+      "Step 1: Understand the Problem and Establish Design Scope",
+      "Step 2: Propose High-Level Design and Get Buy-In",
+      "Step 3: Design Deep Dive",
+      "Step 4: Wrap Up"
+    ],
+    "images": 23
+  },
+  {
+    "id": "sd-26-payment-system",
+    "number": 26,
+    "title": "Payment System",
+    "folder": "26. Payment System",
+    "sections": [
+      "Introduction",
+      "Step 1: Understand the Problem and Establish Design Scope",
+      "Step 2: Propose High-Level Design and Get Buy-In",
+      "Step 3: Design Deep Dive",
+      "Step 4: Wrap Up"
+    ],
+    "images": 10
+  },
+  {
+    "id": "sd-27-digital-wallet",
+    "number": 27,
+    "title": "Digital Wallet",
+    "folder": "27.  Digital Wallet",
+    "sections": [
+      "Introduction",
+      "Step 1: Understand the Problem and Establish Design Scope",
+      "Step 2: Propose High-Level Design and Get Buy-In",
+      "Step 3: Design Deep Dive",
+      "Step 4: Wrap Up"
+    ],
+    "images": 25
+  },
+  {
+    "id": "sd-28-stock-exchange",
+    "number": 28,
+    "title": "Stock Exchange",
+    "folder": "28. Stock Exchange",
+    "sections": [
+      "Introduction",
+      "Step 1: Understand the Problem and Establish Design scope",
+      "Step 2: Propose High-Level Design and Get Buy-In",
+      "Step 3: Design Deep Dive",
+      "Step 4: Wrap Up"
+    ],
+    "images": 24
+  }
+]

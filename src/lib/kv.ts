@@ -11,7 +11,7 @@ import postgres from "postgres";
  *  - otherwise (local):         data/user-data.json.
  */
 
-export type Kind = "progress" | "code" | "tests" | "video";
+export type Kind = "progress" | "code" | "tests" | "video" | "design";
 
 interface Backend {
   get(user: string, kind: Kind, key: string): Promise<unknown>;

@@ -32,8 +32,8 @@ export default function AccountMenu() {
     const r = await fetch("/api/me/import", { method: "POST", body: await f.text() });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { setNote(j.error ?? "Import failed."); return; }
-    const n = j.imported as { progress: number; code: number; tests: number; videos: number };
-    setNote(`Imported ${n.progress} progress marks, ${n.code} saved solutions, ${n.tests} tests and ${n.videos} videos.`);
+    const n = j.imported as { progress: number; code: number; tests: number; videos: number; designs?: number };
+    setNote(`Imported ${n.progress} progress marks, ${n.code} saved solutions, ${n.tests} tests, ${n.videos} videos and ${n.designs ?? 0} designs.`);
     reloadProgress();
   };
 
