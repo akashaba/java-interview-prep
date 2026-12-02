@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, CircleDot, Circle, Search, FlaskConical, Clapperboard, X, Code2 } from "lucide-react";
+import { CheckCircle2, CircleDot, Circle, Search, FlaskConical, Clapperboard, X, Code2, Video } from "lucide-react";
 import type { Difficulty, ProblemSummary, SectionId } from "@/lib/types";
 import { useProgress } from "@/lib/progress";
 import { DifficultyBadge } from "./ui";
@@ -31,7 +31,9 @@ export default function ProblemBrowser({ problems, blind75 }: { problems: Proble
   const [diff, setDiff] = useState<Difficulty | null>(null);
   const [platform, setPlatform] = useState<string | null>(null);
   const [status, setStatus] = useState<"all" | "todo" | "solved">("all");
+  const [videoOnly, setVideoOnly] = useState(false);
   const { all: progress } = useProgress();
+  const videos = useVideoIds();
 
   // The chosen section lives in the URL so the back button from a question returns to it.
   useEffect(() => {
@@ -78,23 +80,24 @@ export default function ProblemBrowser({ problems, blind75 }: { problems: Proble
       if (topics.length && !topics.every((t) => p.topics.includes(t))) return false;
       if (status === "solved" && progress[p.id] !== "solved") return false;
       if (status === "todo" && progress[p.id] === "solved") return false;
+      if (videoOnly && !videos.has(p.id)) return false;
       if (words.length) {
         const hay = `${p.number ?? ""} ${p.title} ${p.topics.join(" ")} ${p.platform}`.toLowerCase();
         if (!words.every((w) => hay.includes(w))) return false;
       }
       return true;
     });
-  }, [inTab, q, diff, platform, topics, status, progress]);
+  }, [inTab, q, diff, platform, topics, status, progress, videoOnly, videos]);
 
   // "Show more" paging; resets whenever the filters change.
-  const sig = JSON.stringify([tab, q, diff, platform, topics, status]);
+  const sig = JSON.stringify([tab, q, diff, platform, topics, status, videoOnly]);
   const [paging, setPaging] = useState({ sig, n: PAGE });
   const limit = paging.sig === sig ? paging.n : PAGE;
   const visible = filtered.slice(0, limit);
 
   const solvedCount = problems.filter((p) => progress[p.id] === "solved").length;
   const toggleTopic = (t: string) => setTopics((cur) => (cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t]));
-  const anyFilter = q || topics.length || diff || platform || status !== "all";
+  const anyFilter = q || topics.length || diff || platform || status !== "all" || videoOnly;
 
   return (
     <div className="mx-auto w-full max-w-6xl px-3 py-5 sm:px-5 sm:py-8">
@@ -153,9 +156,20 @@ export default function ProblemBrowser({ problems, blind75 }: { problems: Proble
         <Select value={diff ?? ""} onChange={(v) => setDiff((v || null) as Difficulty | null)} options={[["", "All difficulties"], ...DIFFS.map((d) => [d, d] as [string, string])]} />
         <Select value={platform ?? ""} onChange={(v) => setPlatform(v || null)} options={[["", "All platforms"], ...platforms.map((p) => [p, p] as [string, string])]} />
         <Select value={status} onChange={(v) => setStatus(v as typeof status)} options={[["all", "Any status"], ["todo", "Not solved"], ["solved", "Solved"]]} />
+        <button
+          onClick={() => setVideoOnly((v) => !v)}
+          aria-pressed={videoOnly}
+          title="Only questions with a video attached"
+          className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-2 text-sm max-sm:px-2 max-sm:text-xs ${
+            videoOnly ? "border-accent bg-accent/15 text-accent" : "border-line bg-panel text-muted hover:border-muted hover:text-fg"
+          }`}
+        >
+          <Video size={15} /> With video
+          <span className="rounded-full bg-panel-2 px-1.5 text-[11px] text-muted">{videos.size}</span>
+        </button>
         {anyFilter ? (
           <button
-            onClick={() => { setQ(""); setTopics([]); setDiff(null); setPlatform(null); setStatus("all"); }}
+            onClick={() => { setQ(""); setTopics([]); setDiff(null); setPlatform(null); setStatus("all"); setVideoOnly(false); }}
             className="flex items-center gap-1 rounded-lg px-2 py-2 text-sm text-muted hover:text-fg"
           >
             <X size={14} /> Clear
@@ -207,6 +221,11 @@ export default function ProblemBrowser({ problems, blind75 }: { problems: Proble
               <span className="block truncate font-medium">
                 {tab === "blind75" ? <span className="mr-2 text-muted">{i + 1}.</span> : null}
                 {p.number && (p.section === "leetcode" || p.section === "mine") ? <span className="mr-1.5 font-mono text-xs text-muted">#{p.number}</span> : null}
+                {videos.has(p.id) ? (
+                  <span title="Video attached" className="mr-1.5 inline-flex align-[-2px] text-accent">
+                    <Video size={15} aria-label="Video attached" />
+                  </span>
+                ) : null}
                 {p.title}
               </span>
               <span className="block truncate text-xs text-muted">{p.topics.join(" · ")}</span>
@@ -231,6 +250,24 @@ export default function ProblemBrowser({ problems, blind75 }: { problems: Proble
       </div>
     </div>
   );
+}
+
+/** Ids of the questions with an attached video; refreshed when the tab becomes visible again. */
+function useVideoIds(): Set<string> {
+  const [ids, setIds] = useState<Set<string>>(() => new Set());
+  useEffect(() => {
+    let live = true;
+    const load = () =>
+      fetch("/api/me/videos", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : []))
+        .then((list: string[]) => { if (live) setIds(new Set(list)); })
+        .catch(() => {});
+    const onVisible = () => { if (document.visibilityState === "visible") load(); };
+    load();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { live = false; document.removeEventListener("visibilitychange", onVisible); };
+  }, []);
+  return ids;
 }
 
 function Select({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: [string, string][] }) {

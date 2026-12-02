@@ -48,7 +48,12 @@ The app creates its table on first use. Nothing else to set up.
    - leave `APP_URL`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` and `YOUTUBE_API_KEY` empty for a moment
 4. Create it. The first build takes around 5 to 10 minutes. When it is live, note its address, for example `https://java-interview-prep.onrender.com`.
 
-Plan: `render.yaml` uses **Starter** (about $7 a month, always on). You can switch the service to **Free**, but it sleeps after 15 minutes without visits (the next visit waits about a minute) and compiles Java noticeably slower.
+Plan: `render.yaml` uses **Free**. Render says no card is needed, though it sometimes asks for one as an anti-fraud check (free services are not charged). Expect two things on Free:
+
+- It sleeps after 15 minutes without visits, so the first visit after a break waits about a minute.
+- It has only a small slice of a CPU, so running tests can take tens of seconds and a first code trace a couple of minutes (later views of the same trace are instant). `JAVA_SLOWDOWN=6` stretches the time limits to match.
+
+To make it faster later: in the service's **Settings**, change the instance type to **Starter** (about $7 a month, always on, about five times the CPU), then set `JAVA_SLOWDOWN` to `1` under **Environment**.
 
 ## 4. Create the GitHub sign-in app
 
@@ -103,6 +108,7 @@ Render rebuilds and redeploys automatically.
 | `ALLOWED_USERS` | GitHub usernames that may sign in |
 | `AUTH_SECRET` | Signs the session cookie (Render generates it). Changing it signs everyone out |
 | `JAVA_RUN_HEAP`, `MAX_JAVA_JOBS`, `JAVA_TOOL_OPTIONS` | Java memory and concurrency. The defaults suit a 512 MB plan; on 2 GB you can use `JAVA_RUN_HEAP=512m` and `MAX_JAVA_JOBS=2` |
+| `JAVA_SLOWDOWN` | Multiplies the compile, run and trace time limits. `6` on Free, `1` on Starter or faster |
 | `YOUTUBE_API_KEY` | Optional: "Find one automatically" on the Video tab |
 
 ## Try the container on your own computer

@@ -67,6 +67,11 @@ export async function getVideo(user: string, problemId: string): Promise<string 
   return typeof v === "string" ? v : null;
 }
 
+/** Ids of the questions this person attached a video to. */
+export async function getVideoIds(user: string): Promise<string[]> {
+  return Object.keys(await kv.all(user, "video"));
+}
+
 export async function setVideo(user: string, problemId: string, videoId: string | null): Promise<void> {
   if (videoId) await kv.set(user, "video", problemId, videoId);
   else await kv.del(user, "video", problemId);

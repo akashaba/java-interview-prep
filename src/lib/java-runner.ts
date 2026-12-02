@@ -19,6 +19,9 @@ export const SOLUTIONS_MAIN = path.resolve(
 );
 /** Heap for running tests; keep it small on a 512 MB host. */
 const RUN_HEAP = process.env.JAVA_RUN_HEAP ?? "512m";
+/** Multiplies every time limit; raise it on a slow host (Render Free has about 0.1 CPU). */
+const SLOWDOWN = Math.max(1, Number(process.env.JAVA_SLOWDOWN) || 1);
+const ms = (n: number) => Math.round(n * SLOWDOWN);
 const JAVA_HOME_BIN = process.env.JAVA_HOME ? path.join(process.env.JAVA_HOME, "bin") : "";
 const bin = (name: string) => {
   const exe = process.platform === "win32" ? `${name}.exe` : name;
@@ -80,7 +83,7 @@ function ensureShim(): Promise<void> {
     shimReady = (async () => {
       if (existsSync(path.join(SHIM_OUT, "Tracer.class"))) return;
       await fs.mkdir(SHIM_OUT, { recursive: true });
-      const r = await run(bin("javac"), ["-encoding", "UTF-8", "-d", SHIM_OUT, ...listJava(RUNNER_SRC)], APP_ROOT, 60_000);
+      const r = await run(bin("javac"), ["-encoding", "UTF-8", "-d", SHIM_OUT, ...listJava(RUNNER_SRC)], APP_ROOT, ms(60_000));
       if (r.code !== 0) { shimReady = null; throw new Error("Could not compile test runner: " + r.stderr); }
     })();
   }
@@ -148,7 +151,7 @@ export async function runJavaTests(input: RunInput): Promise<RunResponse> {
         userFile, testFile,
       ],
       dir,
-      60_000,
+      ms(60_000),
     );
     if (compile.code !== 0) {
       const errs = (compile.stderr || compile.stdout).split(dir + path.sep + "src" + path.sep).join("");
@@ -158,9 +161,9 @@ export async function runJavaTests(input: RunInput): Promise<RunResponse> {
     const fqcn = input.pkg ? `${input.pkg}.${input.testClassName}` : input.testClassName;
     const exec = await run(
       bin("java"),
-      ["-Xss16m", `-Xmx${RUN_HEAP}`, "-Dfile.encoding=UTF-8", "-cp", outDir + sep + SHIM_OUT, "TestRunner", fqcn, "4000"],
+      ["-Xss16m", `-Xmx${RUN_HEAP}`, "-Dfile.encoding=UTF-8", "-cp", outDir + sep + SHIM_OUT, "TestRunner", fqcn, String(ms(4000))],
       dir,
-      30_000,
+      ms(30_000),
     );
     const results: TestResult[] = [];
     const other: string[] = [];
@@ -174,7 +177,7 @@ export async function runJavaTests(input: RunInput): Promise<RunResponse> {
       } else if (line.trim()) other.push(line);
     }
     let stderr = exec.stderr;
-    if (exec.timedOut) stderr = "Process killed after 30s.\n" + stderr;
+    if (exec.timedOut) stderr = `Process killed after ${ms(30_000) / 1000}s.\n` + stderr;
     return {
       ok: results.length > 0 && results.every((r) => r.status === "passed" || r.status === "skipped"),
       phase: "done",
@@ -227,7 +230,7 @@ export async function traceJava(input: TraceInput): Promise<TraceResponse> {
         userFile, testFile,
       ],
       dir,
-      60_000,
+      ms(60_000),
     );
     if (compile.code !== 0) {
       const errs = (compile.stderr || compile.stdout).split(dir + path.sep + "src" + path.sep).join("");
@@ -240,7 +243,7 @@ export async function traceJava(input: TraceInput): Promise<TraceResponse> {
       bin("java"),
       ["-cp", SHIM_OUT, "Tracer", outDir + sep + SHIM_OUT, fqcn, input.testMethod, String(input.maxSteps ?? 400), ...patterns],
       dir,
-      60_000,
+      ms(60_000),
     );
     const line = exec.stdout.split(/\r?\n/).find((l) => l.startsWith("{"));
     if (!line) return { steps: [], truncated: false, error: exec.timedOut ? "Tracing took too long." : exec.stderr.slice(0, 2000) || "No trace produced." };
